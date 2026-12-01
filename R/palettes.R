@@ -22,7 +22,10 @@
 #' `og_basemaps()`: base maps that show the sea floor, and none: EMODnet's sea floor (its 2020 base layer, the first
 #' and the one a map opens on), the same darkened, EMODnet's lighter atlas (v12), and Esri's ocean, which reaches beyond
 #' Europe's seas. Each is a picture with the place and sea names of a Carto style over it, Positron's on the light ones
-#' and Dark Matter's on the dark. A base map that shows a flat sea is left out: the depth is the subject.
+#' and Dark Matter's on the dark. Then four plain ones with no names over them, where the layers carry the colour:
+#' Esri's dark and light grey canvases (`dark`, `light`), its satellite picture (`satellite`) and OpenStreetMap
+#' (`osm`). None needs a key. A base map with `dark = TRUE` has a dark ground (`dark`, `satellite`, `emodnet_dark`):
+#' the time panel ([og_time()]) is dark on it.
 #'
 #' @return A list, each element with `id` and `label`: a palette with `source`, `colors` and `use` (`"grid"`,
 #'   `"depth"` or both); a base map with `style` (a MapLibre style's address) or `tiles` (a raster address) with
@@ -297,12 +300,22 @@ og_basemaps <- function() {
     list(id = "emodnet", label = "Sea floor (EMODnet)", maxzoom = 10, attribution = emodnet, labels = light,
          tiles = floor),
     list(id = "emodnet_dark", label = "Sea floor, dark (EMODnet)", maxzoom = 10, attribution = emodnet, labels = dark,
-         tiles = floor, background = "#15191d",
+         tiles = floor, background = "#15191d", dark = TRUE,
          paint = list("raster-brightness-max" = 0.42, "raster-saturation" = -0.35, "raster-contrast" = 0.15)),
     list(id = "emodnet_light", label = "Sea floor, light (EMODnet)", maxzoom = 12, attribution = emodnet,
          labels = light, tiles = "https://tiles.emodnet-bathymetry.eu/v12/mean_atlas_land/web_mercator/{z}/{x}/{y}.png"),
     list(id = "ocean", label = "Ocean (Esri)", maxzoom = 13, attribution = esri, labels = light,
          tiles = "https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}"),
+    # plain canvases, the points and lines carrying the colour: a dark and a light grey, and the satellite's picture
+    # and OpenStreetMap, none needing a key. `dark` says the ground is dark: the time panel then draws dark too
+    list(id = "dark", label = "Dark grey (Esri)", maxzoom = 16, attribution = esri, background = "#1c1d1f", dark = TRUE,
+         tiles = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"),
+    list(id = "light", label = "Light grey (Esri)", maxzoom = 16, attribution = esri,
+         tiles = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"),
+    list(id = "satellite", label = "Satellite (Esri)", maxzoom = 19, attribution = esri, background = "#10151c", dark = TRUE,
+         tiles = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"),
+    list(id = "osm", label = "OpenStreetMap", maxzoom = 19, attribution = "\u00a9 OpenStreetMap contributors",
+         tiles = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"),
     list(id = "none", label = "None")
   )
 }

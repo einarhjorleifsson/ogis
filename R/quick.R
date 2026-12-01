@@ -58,7 +58,14 @@
     }
     base
   } else {
-    .og_quick_data(rows, lon, lat, time, by_q, base)
+    # rows of the layer's own: where the map has no data of its own to name the group (og_map() with none, then
+    # og_time(data = , by = )), the time panel's group is the layer's too if its rows have that column, so the page
+    # shows on it the panel's vessel alone, as on a map started from the data
+    from <- base
+    if (is.null(from$by) && !is.null(state$time$config$by)) {
+      from <- c(from, list(by = state$time$config$by))
+    }
+    .og_quick_data(rows, lon, lat, time, by_q, from)
   }
   if (!groups) {
     ctx$groups <- character() # ogis's layer functions read no group_by(): `choose` names the lists

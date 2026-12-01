@@ -186,16 +186,25 @@ test_that("the config keeps one-element arrays as arrays", {
   expect_length(m$config$palettes, 18) # twelve for the grid, seven looks for a depth, deep in both
   expect_equal(
     vapply(m$config$basemaps, `[[`, "", "id"),
-    c("emodnet", "emodnet_dark", "emodnet_light", "ocean", "none")
+    c("emodnet", "emodnet_dark", "emodnet_light", "ocean", "dark", "light", "satellite", "osm", "none")
   )
 })
 
-test_that("the base maps are those that show the sea floor, each a picture with names over it", {
+test_that("the base maps are those that show the sea floor, each a picture with names over it, then four plain ones", {
   b <- og_basemaps()
   names(b) <- vapply(b, `[[`, "", "id")
   # a map opens on EMODnet's sea floor; none is the one that is not a map
   expect_equal(names(b)[1], "emodnet")
-  for (id in setdiff(names(b), "none")) {
+  # the plain ones: a picture alone, no names over it and no key in its address; which are dark
+  plain <- c("dark", "light", "satellite", "osm")
+  for (id in plain) {
+    expect_match(b[[id]]$tiles, "^https://.*\\{z\\}.*\\{x\\}|^https://.*\\{z\\}/\\{y\\}/\\{x\\}")
+    expect_no_match(b[[id]]$tiles, "token|key=", ignore.case = TRUE)
+    expect_null(b[[id]]$labels)
+    expect_true(nzchar(b[[id]]$attribution))
+  }
+  expect_identical(names(Filter(function(x) isTRUE(x$dark), b)), c("emodnet_dark", "dark", "satellite"))
+  for (id in setdiff(names(b), c("none", plain))) {
     expect_match(b[[id]]$tiles, "^https://.*\\{z\\}.*\\{x\\}|^https://.*\\{z\\}/\\{y\\}/\\{x\\}")
     expect_match(b[[id]]$labels, "^https://basemaps\\.cartocdn\\.com/gl/.*/style\\.json$")
     expect_true(nzchar(b[[id]]$attribution))
@@ -1899,11 +1908,11 @@ test_that("a lane's value has one colour in every span: named, else a layer's, e
   expect_equal(unname(fills(m)[["1"]][c("Fishing", "Other")]), c("#FF0000", "#666666"))
   expect_equal(unname(fills(m)[["2"]]), unname(fills(m0)[["2"]]))
   expect_equal(unname(fills(m0)[["1"]][c("Fishing", "Other")]), paired[1:2])
-  # og_tracks() adds its pings after its panel: its activity lane takes the pings' colours (Okabe-Ito, the commoner
-  # first), in each vessel's span
+  # og_tracks() names its classes' colours for the lanes (fishing the band's teal, the rest a dark grey), in each
+  # vessel's span: a named value's colour comes before a layer's
   m <- og_tracks(d, effort = FALSE)
   for (v in c("EX_1", "EX_12")) {
-    expect_equal(unname(fills(m, v)[["1"]][c("Other", "Fishing")]), c("#E69F00", "#56B4E9"))
+    expect_equal(unname(fills(m, v)[["1"]][c("Other", "Fishing")]), c("#33383F", "#1F7A99"))
   }
   # a table's intervals with no label have no colour of their own
   tab <- data.frame(vid = "EX_1", start = min(d$time[d$vid == "EX_1"]), end = max(d$time[d$vid == "EX_1"]))

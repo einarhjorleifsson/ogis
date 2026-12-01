@@ -16,10 +16,27 @@ track_pings <- function() {
         one("B", 1, "OTB", "2020-05-02 04:00", 10.3))
 }
 
+test_that("og_tracks(): given a map, its pings still show the panel's vessel alone", {
+  skip_if_no_spatial()
+  # a map with no data of its own (for its base maps, say): the pings carry the panel's vessel as on a map started
+  # from the pings, so a window shows the chosen vessel's positions and not every vessel's of those hours
+  own <- og_tracks(track_pings(), effort = FALSE)$config$time$layers
+  given <- og_tracks(og_map(), pings = track_pings(), effort = FALSE)$config$time$layers
+  expect_identical(own[[1]]$by, "vid")
+  expect_identical(given, own)
+  # a layer of other rows that lack the vessel is left as it is
+  m <- og_point(og_tracks(og_map(), pings = track_pings(), effort = FALSE),
+                data = data.frame(lon = 10, lat = 60, time = as.POSIXct("2020-05-01", tz = "UTC")), id = "other")
+  expect_null(Filter(function(l) l$id == "other", m$config$time$layers)[[1]]$by)
+})
+
 test_that("og_tracks(): the track, the pings by speed or by what the vessel did, a panel of speed with its trips, the effort", {
   skip_if_no_spatial()
   m <- og_tracks(track_pings())
-  expect_identical(vapply(m$config$layers, `[[`, "", "id"), c("cells", "pings"))
+  expect_identical(vapply(m$config$layers, `[[`, "", "id"), c("cells", "band", "pings"))
+  # with no map given, the page opens on the dark base map
+  expect_identical(m$config$basemaps[[1]]$id, "dark")
+  expect_true(m$config$basemaps[[1]]$dark)
   tp <- m$config$time
   expect_identical(vapply(tp$vessels, `[[`, "", "value"), c("A", "B"))
   # a vessel's trips, known by the vessel too
@@ -28,16 +45,32 @@ test_that("og_tracks(): the track, the pings by speed or by what the vessel did,
   expect_setequal(vapply(tp$lanes, `[[`, "", "label"), c("behaviour", "trip"))
   # the pings are the panel's rows: its own points are not drawn over them
   expect_false(tp$dots)
-  # the pings coloured by speed in Inferno, black the slowest, or by what the vessel was doing; slow or fast on top
-  p <- m$config$layers[[2]]
+  # the pings coloured by speed, the slowest the lightest, or by what the vessel was doing (fishing a warm yellow,
+  # the rest a grey); slow or fast on top
+  p <- m$config$layers[[3]]
   expect_identical(vapply(p$variants$options, `[[`, "", "value"), c("speed", "behaviour"))
   inferno <- function(paint) { cc <- unlist(paint[["circle-color"]]); cc[grepl("^#", cc)][1:9] }
-  expect_identical(inferno(p$style[[1]]$paint), grDevices::hcl.colors(9, "Inferno"))
+  expect_identical(inferno(p$style[[1]]$paint), .og_track_speed)
+  cls <- unlist(p$variants$options[[2]]$paint[[1]][["circle-color"]])
+  expect_identical(unname(cls[which(cls == "Fishing") + 1]), "#FBD54A")
+  expect_identical(unname(cls[which(cls == "Other") + 1]), "#8B93A1")
   expect_identical(p$state[[1]]$id, "ontop")
+  # a band under the fishing stretches alone, in the lanes' colour for fishing; the pings and the band show the
+  # panel's vessel
+  b <- m$config$layers[[2]]
+  expect_identical(vapply(b$legend, `[[`, "", "label"), "Fishing")
+  expect_identical(unique(unname(unlist(b$legend[[1]]$swatch))), "#1F7A99")
+  expect_setequal(vapply(tp$layers, function(l) paste(l$id, l$by), ""), c("band vid", "pings vid"))
+  lane <- m$time$series("A", "all")$lanes[["1"]]
+  expect_setequal(unique(as.character(lane$fill)), c("#1F7A99", "#33383F"))
+  # no band where it is turned off, or where no value is a class
+  expect_identical(vapply(og_tracks(track_pings(), effort = FALSE, band = FALSE)$config$layers, `[[`, "", "id"), "pings")
+  d2 <- transform(track_pings(), behaviour = ifelse(behaviour == "Fishing", "towing", "sailing"))
+  expect_identical(vapply(og_tracks(d2, effort = FALSE)$config$layers, `[[`, "", "id"), "pings")
   # with no activity, by speed alone
   q <- og_tracks(track_pings()[, setdiff(names(track_pings()), "behaviour")], effort = FALSE)$config$layers[[1]]
   expect_null(q$variants)
-  expect_identical(inferno(q$style[[1]]$paint), grDevices::hcl.colors(9, "Inferno"))
+  expect_identical(inferno(q$style[[1]]$paint), .og_track_speed)
   # the effort: the fishing pings' hours by cell, vessel, gear and year, following the panel's vessel
   cl <- m$layers$cells
   expect_identical(cl$config$follow, list(id = "cells_follow", vessel = "cells_vid", gear = "cells_gear"))
@@ -46,7 +79,7 @@ test_that("og_tracks(): the track, the pings by speed or by what the vessel did,
   expect_identical(mt$follow, list(A = "GN", B = "OTB"))
   expect_setequal(mt$options$cells_gear$value, c("GN", "OTB"))
   # no effort; the effort given; the arguments passed on to og_cells()
-  expect_identical(vapply(og_tracks(track_pings(), effort = FALSE)$config$layers, `[[`, "", "id"), "pings")
+  expect_identical(vapply(og_tracks(track_pings(), effort = FALSE)$config$layers, `[[`, "", "id"), c("band", "pings"))
   expect_identical(og_tracks(track_pings(), palette = "blues")$layers$cells$config$start$palette, "blues")
 })
 
@@ -101,6 +134,33 @@ test_that("in the page (a bundle), the effort follows the panel's vessel: its ow
   expect_identical(st(), list(vessel = "A", vid = "", gear = ""))
 })
 
+test_that("in the page, og_tracks() opens dark: the base map, the time panel with it, a thin line, the band under the pings", {
+  skip_if_no_spatial()
+  skip_if_no_chrome()
+  dir <- withr::local_tempdir()
+  og_bundle(og_tracks(track_pings(), effort = FALSE), dir, overwrite = TRUE)
+  b <- open_page(paste0(serve_dir(dir), "index.html"))
+  expect_true(wait_until(function() isTRUE(page_eval(b, "typeof map !== 'undefined' && !!map.getLayer('og-time-line') && !!map.getLayer('pings-dot') && !!document.getElementById('t-vessel').value")), 40))
+  look <- function() page_eval(b, paste(
+    "({ base: document.querySelector('#bases input:checked').value, dark: document.body.classList.contains('base-dark'),",
+    "   panel: getComputedStyle(document.getElementById('timep')).backgroundColor,",
+    "   line: map.getPaintProperty('og-time-line', 'line-width'), casing: map.getPaintProperty('og-time-case', 'line-width'),",
+    "   order: map.getStyle().layers.map(l => l.id).filter(i => /^(band|pings|og-time-line)/.test(i)).join(' '),",
+    "   vessel: JSON.stringify(map.getFilter('pings-dot')).includes('\"vid\"') })"))
+  v <- look()
+  expect_identical(v$base, "dark")
+  expect_true(v$dark)
+  expect_identical(v$panel, "rgb(23, 24, 26)")
+  expect_identical(c(v$line, v$casing), c(0.8, 1.8))
+  # the band under the joining line, the pings over both
+  expect_identical(v$order, "band-line og-time-line pings-dot")
+  expect_true(v$vessel)
+  # a light base map: the panel light again
+  page_eval(b, "(() => { const r = document.querySelector('#bases input[value=\"light\"]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); return true; })()")
+  expect_true(wait_until(function() identical(look()$panel, "rgb(255, 255, 255)"), 20))
+  expect_false(look()$dark)
+})
+
 test_that("compare: two columns as lanes, and marks where one has a ping the other has not, or gives it otherwise", {
   skip_if_no_spatial()
   d <- track_pings()
@@ -126,7 +186,7 @@ test_that("the pings named, with no map, start one; something else in the map's 
   skip_if_no_spatial()
   m <- og_tracks(pings = track_pings(), effort = FALSE)
   expect_s3_class(m, "og_map")
-  expect_identical(vapply(m$config$layers, `[[`, "", "id"), "pings")
+  expect_identical(vapply(m$config$layers, `[[`, "", "id"), c("band", "pings"))
   expect_identical(vapply(m$config$time$vessels, `[[`, "", "value"), c("A", "B"))
   expect_error(og_tracks(track_pings(), pings = track_pings()), "`map` is an og_map\\(\\); the pings go to `pings`")
 })

@@ -19,6 +19,7 @@ og_tracks(
   lanes = NULL,
   marks = NULL,
   compare = NULL,
+  band = TRUE,
   fishing = NULL,
   effort = TRUE,
   cell = 0.01,
@@ -48,6 +49,9 @@ Each is a lane, and the panel marks, each a row of its own, the pings that one h
 trip by one method alone), and, where the two share their values (\code{"fishing"} in both), the pings they give
 differently.}
 
+\item{band}{Whether the stretches of \code{activity} that are fishing, hauling or setting (values beginning "fish",
+"haul" or "set", any case) have a band under the track. \code{TRUE} by default; there is none without \code{activity}.}
+
 \item{fishing}{The values of \code{activity} that are fishing, for the effort: by default those beginning "fish" (any
 case), or \code{TRUE} in a logical column.}
 
@@ -70,11 +74,17 @@ The map.
 \code{og_tracks()} draws vessel tracks, a row a ping, for a look at what a track's processing made of them: a time panel
 under the map with a vessel's speed over time and lanes of what it was doing and of its trips (a vessel chosen
 there, then one of its trips), the map showing the path and pings of the window shown on the chart, the pings
-coloured by speed in Inferno, black the slowest, or by what the vessel was doing (in the lane's colours), and slow
-or fast pings on top (\emph{On top}); and the fishing effort by cell, summed from the fishing pings' hours, showing the
-chosen vessel's, its gear's or the fleet's (\code{\link[=og_cells]{og_cells()}}'s \code{follow}).
+coloured by speed, the slowest the lightest, or by what the vessel was doing, and slow or fast pings on top (\emph{On
+top}); a band under the stretches where it was fishing, hauling or setting; and the fishing effort by cell, summed
+from the fishing pings' hours, showing the chosen vessel's, its gear's or the fleet's (\code{\link[=og_cells]{og_cells()}}'s \code{follow}).
 }
 \details{
+The map opens on a dark base map, and the colours are chosen for it. A slow ping is what a reader looks for, so
+the speed runs from a pale yellow (slow) through orange and red to a purple (fast), every colour lighter than the
+ground. A band is a muted teal (fishing, hauling) or violet (setting), darker than any ping on it: it says what a
+stretch is, and the pings keep their own colour. The lanes take the bands' colours, so a teal stretch of a lane is
+the teal band on the map. Given a map of one's own (\code{map}), its base maps are kept.
+
 The columns are found by their names: ramb's (\code{vid}, \code{time}, \code{lon}, \code{lat}, \code{speed}, \code{voyage_key} or \code{trip_id},
 \code{gear}, \code{hours}, and \code{behaviour} or \code{activity}) or upper-case ones (\code{VESSEL_ID}, \code{DATE_TIME}, \code{LONGITUDE}, \code{LATITUDE}, \code{SPEED},
 \code{TRIP_ID}, \code{ACTIVITY}, \code{GEAR}), or given.

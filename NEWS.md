@@ -1,3 +1,43 @@
+# ogis 2026.12.01.1
+
+New defaults for `og_tracks()`, tried first on pages of its own, and four more base maps. The
+maintainer (2026-12-01): "once we get the default right across the maps, we will use that as the base in ogis", then
+"move the new defaults into ogis".
+
+* **Four base maps that need no key** in `og_basemaps()`: `dark` and `light` (Esri's dark and light grey canvases),
+  `satellite` (Esri's World Imagery) and `osm` (OpenStreetMap). A base map may say it is `dark`; `dark`,
+  `satellite` and `emodnet_dark` do. Mapbox's styles need a token and CARTO's raster tiles came stamped "API key
+  required", so neither is listed. Every other map opens as before, on the first of its base maps.
+* **`og_tracks()` opens on the dark base map** when it starts the map itself. Given a map, it keeps that map's base
+  maps.
+* **The time panel is dark on a dark base map**: its ground the map's, the chart's axes and grid light, the first
+  column's line a light blue; light again on a light base map. The maintainer: "the background on the time plot
+  needs to follow. also the colours."
+* **The line joining a window's pings is thin**: white, 0.8 pixels, over a black one of 1.8 (1.5 over 3.5 before),
+  for every map with a time panel. The maintainer: "only draw a thin line joining points".
+* **`og_tracks()`: the speed from a pale yellow (slow) to a purple (fast)**, in place of Inferno, black the slowest.
+  A slow ping is what a reader looks for, and Inferno's slow end is lost on a dark map (the maintainer: "magma is
+  also not nice on a black background"). Every colour is lighter than the ground and than a band.
+* **`og_tracks(band = TRUE)`: a band under the stretches of a class.** Each run of pings whose `activity` begins
+  "fish", "haul" or "set" has a wide, see-through line under it, a muted teal (fishing, hauling) or violet
+  (setting), the pings on top in their own colour. The maintainer: "the 'haul' band as a background ... then the
+  points colored by speed or whatever on top"; a bright cyan outshone the pings ("cyan is obviously not the right
+  colour"). `band = FALSE` for none.
+* **`og_tracks()`: a class has one colour by its value.** As pings (*Colour by* the activity): fishing or hauling a
+  warm yellow, setting a pink, the rest ("not fishing", "other") a grey; any other value Okabe-Ito's. As a lane:
+  the band's colour, the rest a dark grey, in every lane that holds the value.
+* **`og_tracks()`: its pings 3 to 16 pixels across** (`og_point(size = c(3, 16))`; 2 to 8 before): 2 pixels read too
+  faint on a trip of 10 km.
+
+# ogis 2026.12.01
+
+* **`og_tracks()` given a map: the pings show the chosen vessel alone.** `og_tracks(map, pings = )`, the map one
+  with no data of its own (`og_map()` with base maps of one's own, say), drew in a window every vessel's positions
+  of those hours: the pings carried the time but not the vessel among the fields the time panel filters on. Found
+  2026-12-01 on a page of several vessels, where a trip showed the others' dots off its track. A layer given rows
+  of its own on a map with no data now takes the time panel's group (`og_time(by = )`) where its rows have that
+  column, as it takes the map's on a map started from data. A layer whose rows lack the column is as before.
+
 # ogis 2026.11.26.3
 
 * **Documentation only.** `og_tracks()`' help, its error for `compare`, a test's name and the tracks article call its
