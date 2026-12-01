@@ -1,3 +1,13 @@
+# ogis 2026.12.01.2
+
+* **`og_tracks()`: the effort's cells in `moss` on a dark map.** A new grid palette, `moss`, runs from a dim green a
+  shade off a dark ground (low) to a pale one (high). `og_tracks()` uses it for the effort where the map is dark
+  (the one it makes, or a map given whose first base map is dark), unless `palette` is given. magma, the default
+  before, runs light to dark for a light base map: on the dark one its highest cells were black on black and its
+  lowest a pale yellow among the slow pings' yellow. The maintainer (2026-12-01): "fix the effort cells palette for
+  the dark map". Three were tried on the page, a blue, a violet and this green; the green stays apart from the
+  bands' teal and violet and from the warm pings. `og_cells()` on its own opens on magma as before.
+
 # ogis 2026.12.01.1
 
 New defaults for `og_tracks()`, tried first on pages of its own, and four more base maps. The

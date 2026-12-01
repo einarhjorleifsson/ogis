@@ -26,13 +26,15 @@ A palette of your own, given to \code{\link[=og_map]{og_map()}}'s \code{palettes
 offered to the grid.
 }
 \description{
-\code{og_palettes()}: eighteen palettes, each marked by \code{use} for the grid's colours, a depth's or both.
+\code{og_palettes()}: nineteen palettes, each marked by \code{use} for the grid's colours, a depth's or both.
 }
 \details{
 \itemize{
-\item For the grid, twelve of nine colours, light (low) to dark (high). The first ten change in lightness steadily
-(OKLab), from viridisLite (magma, viridis, plasma) and tidyterra (deep, scotland, population_dens, etopo1_bathy,
-colombia_bathy, gn_yl, blues); the last two, terrain palettes, rise and fall in lightness.
+\item For the grid, thirteen of nine colours. Ten run light (low) to dark (high), for a light base map, and change in
+lightness steadily (OKLab): from viridisLite (magma, viridis, plasma) and tidyterra (deep, scotland,
+population_dens, etopo1_bathy, colombia_bathy, gn_yl, blues). \code{moss} runs the other way, for a dark base map: a
+dim green a shade off the ground (low) to a pale one (high), where a palette that ends dark loses its highest
+cells; \code{\link[=og_tracks]{og_tracks()}}' effort opens on it. The last two, terrain palettes, rise and fall in lightness.
 \item For a depth, seven looks, the colours a dem layer offers by default (its \code{colour$palettes}), shallow to deep:
 \code{quiet}, pale cyan-grey to mid grey-blue, low in chroma and stopping at mid lightness, so the relief's shading
 reads through it (the default); \code{seabed}, sand shading into mud seen through the water, a look and not a

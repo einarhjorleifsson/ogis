@@ -14,7 +14,7 @@
 #'
 #' The map opens on a dark base map, and the colours are chosen for it. A slow ping is what a reader looks for, so
 #' the speed runs from a pale yellow (slow) through orange and red to a purple (fast), every colour lighter than the
-#' ground. A band is a muted teal (fishing, hauling) or violet (setting), darker than any ping on it: it says what a
+#' ground. The effort's cells are a quiet green, dim where little and pale where much. A band is a muted teal (fishing, hauling) or violet (setting), darker than any ping on it: it says what a
 #' stretch is, and the pings keep their own colour. The lanes take the bands' colours, so a teal stretch of a lane is
 #' the teal band on the map. Given a map of one's own (`map`), its base maps are kept.
 #'
@@ -47,7 +47,7 @@
 #' @param time_label The clock the times are on, shown beside them in the panel ("UTC" by default; "as written" for a
 #'   file whose zone is not known).
 #' @param title The page's title.
-#' @param ... More for [og_cells()]: `palette`, `sizes`, `follow`, ...
+#' @param ... More for [og_cells()]: `palette` (on a dark map `"moss"` by default, dim to pale), `sizes`, `follow`, ...
 #' @return The map.
 #' @seealso [og_time()], [og_cells()]; ramb, which makes trips, fishing and hours of a track.
 #' @export
@@ -173,6 +173,12 @@ og_tracks <- function(
             span = if (!is.null(trip)) c(trip = "og_trip"), time_label = time_label, title = title,
             dots = FALSE)
   }
+  # the effort's colours on a dark map (the one made here, or a map given whose first base map is dark): `moss`, dim
+  # to pale, unless `palette` is given; magma and the others end dark, and their highest cells are lost on it
+  on_dark <- is.null(map) || isTRUE(attr(map, "quick")$pending$basemaps[[1]]$dark)
+  more <- list(...)
+  if (on_dark && is.null(more$palette)) more$palette <- "moss"
+  effort_cells <- function(m, d, ...) do.call(og_cells, c(list(m, d, name = "Fishing effort", ...), more))
   # with no map given, one that opens on the dark base map, which the colours here are chosen for
   if (is.null(map)) {
     bases <- og_basemaps()
@@ -183,7 +189,7 @@ og_tracks <- function(
 
   # the effort by cell: the fishing pings' hours, by vessel, gear and year
   if (is.data.frame(effort) || inherits(effort, "tbl_lazy") || (is.character(effort) && length(effort) == 1)) {
-    m <- og_cells(m, effort, name = "Fishing effort", ...)
+    m <- effort_cells(m, effort)
   } else if (isTRUE(effort)) {
     if (is.null(hours) || is.null(activity)) {
       stop("og_tracks(): the effort is summed from the fishing pings' hours: the pings need `activity` and `hours` (ramb's rb_add_effort() gives them), or `effort = FALSE`.",
@@ -210,8 +216,7 @@ og_tracks <- function(
     } else {
       cells <- dplyr::summarise(dplyr::group_by(cells, dplyr::across(-"hours")), hours = sum(hours), n = dplyr::n(),
                                 .groups = "drop")
-      m <- og_cells(m, cells, name = "Fishing effort", labels = c(vid = "Vessel", gear = "Gear", year = "Years",
-                                                                  hours = "Hours", n = "Pings"), ...)
+      m <- effort_cells(m, cells, labels = c(vid = "Vessel", gear = "Gear", year = "Years", hours = "Hours", n = "Pings"))
     }
   } else if (!isFALSE(effort)) {
     stop("og_tracks(): `effort` is TRUE, FALSE or a table of cells.", call. = FALSE)

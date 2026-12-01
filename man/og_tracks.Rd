@@ -65,7 +65,7 @@ file whose zone is not known).}
 
 \item{title}{The page's title.}
 
-\item{...}{More for \code{\link[=og_cells]{og_cells()}}: \code{palette}, \code{sizes}, \code{follow}, ...}
+\item{...}{More for \code{\link[=og_cells]{og_cells()}}: \code{palette} (on a dark map \code{"moss"} by default, dim to pale), \code{sizes}, \code{follow}, ...}
 }
 \value{
 The map.
@@ -81,7 +81,7 @@ from the fishing pings' hours, showing the chosen vessel's, its gear's or the fl
 \details{
 The map opens on a dark base map, and the colours are chosen for it. A slow ping is what a reader looks for, so
 the speed runs from a pale yellow (slow) through orange and red to a purple (fast), every colour lighter than the
-ground. A band is a muted teal (fishing, hauling) or violet (setting), darker than any ping on it: it says what a
+ground. The effort's cells are a quiet green, dim where little and pale where much. A band is a muted teal (fishing, hauling) or violet (setting), darker than any ping on it: it says what a
 stretch is, and the pings keep their own colour. The lanes take the bands' colours, so a teal stretch of a lane is
 the teal band on the map. Given a map of one's own (\code{map}), its base maps are kept.
 

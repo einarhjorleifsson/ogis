@@ -3,11 +3,13 @@
 
 #' The palettes and base maps of a map
 #'
-#' `og_palettes()`: eighteen palettes, each marked by `use` for the grid's colours, a depth's or both.
+#' `og_palettes()`: nineteen palettes, each marked by `use` for the grid's colours, a depth's or both.
 #'
-#' * For the grid, twelve of nine colours, light (low) to dark (high). The first ten change in lightness steadily
-#'   (OKLab), from viridisLite (magma, viridis, plasma) and tidyterra (deep, scotland, population_dens, etopo1_bathy,
-#'   colombia_bathy, gn_yl, blues); the last two, terrain palettes, rise and fall in lightness.
+#' * For the grid, thirteen of nine colours. Ten run light (low) to dark (high), for a light base map, and change in
+#'   lightness steadily (OKLab): from viridisLite (magma, viridis, plasma) and tidyterra (deep, scotland,
+#'   population_dens, etopo1_bathy, colombia_bathy, gn_yl, blues). `moss` runs the other way, for a dark base map: a
+#'   dim green a shade off the ground (low) to a pale one (high), where a palette that ends dark loses its highest
+#'   cells; [og_tracks()]' effort opens on it. The last two, terrain palettes, rise and fall in lightness.
 #' * For a depth, seven looks, the colours a dem layer offers by default (its `colour$palettes`), shallow to deep:
 #'   `quiet`, pale cyan-grey to mid grey-blue, low in chroma and stopping at mid lightness, so the relief's shading
 #'   reads through it (the default); `seabed`, sand shading into mud seen through the water, a look and not a
@@ -200,6 +202,13 @@ og_palettes <- function() {
         "#5932FF",
         "#0000FF"
       )
+    ),
+    # for a dark base map: a dim green a shade off the ground (low) to a pale one (high), cool beside warm points
+    p(
+      "moss",
+      "ogis",
+      c("#1F2B26", "#24443A", "#2A5E4E", "#327963", "#429478", "#5FAE8F", "#89C7AB", "#B8DECB", "#E6F5EC"),
+      label = "moss (for a dark map)"
     ),
     p(
       "high_relief",

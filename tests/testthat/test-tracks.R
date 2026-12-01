@@ -81,6 +81,12 @@ test_that("og_tracks(): the track, the pings by speed or by what the vessel did,
   # no effort; the effort given; the arguments passed on to og_cells()
   expect_identical(vapply(og_tracks(track_pings(), effort = FALSE)$config$layers, `[[`, "", "id"), c("band", "pings"))
   expect_identical(og_tracks(track_pings(), palette = "blues")$layers$cells$config$start$palette, "blues")
+  # the effort's colours: on the dark map made here, moss (dim to pale); a palette given kept; on a map given whose
+  # first base map is light, og_cells()' own
+  expect_identical(m$layers$cells$config$start$palette, "moss")
+  expect_identical(og_tracks(og_map(), pings = track_pings())$layers$cells$config$start$palette, "magma")
+  dark_first <- og_map(basemaps = Filter(function(b) b$id %in% c("dark", "none"), og_basemaps()))
+  expect_identical(og_tracks(dark_first, pings = track_pings())$layers$cells$config$start$palette, "moss")
 })
 
 test_that("ramb's voyage_key is a trip's key as it is, taken before its trip_id", {

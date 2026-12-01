@@ -183,7 +183,7 @@ test_that("the config keeps one-element arrays as arrays", {
   expect_match(j, '"about":["about1"]', fixed = TRUE)
   expect_match(j, '"text-field":["zoom"]', fixed = TRUE)
   expect_match(j, '"filter":["==",["get","k"],"v"]', fixed = TRUE)
-  expect_length(m$config$palettes, 18) # twelve for the grid, seven looks for a depth, deep in both
+  expect_length(m$config$palettes, 19) # thirteen for the grid, seven looks for a depth, deep in both
   expect_equal(
     vapply(m$config$basemaps, `[[`, "", "id"),
     c("emodnet", "emodnet_dark", "emodnet_light", "ocean", "dark", "light", "satellite", "osm", "none")
@@ -975,13 +975,13 @@ test_that("a dem layer's colour controls: defaults filled in, each value checked
   expect_equal(offered(list(palette = "rainbow"), palettes = c(og_palettes(), mine))$palettes, c("rainbow", looks))
   quiet2 <- list(list(id = "quiet", label = "quiet, mine", colors = c("#ffffff", "#000000")))
   p <- og_map(og_section("g", "G", list(l)), palettes = c(og_palettes(), quiet2))$config$palettes
-  expect_length(p, 18)
-  expect_equal(p[[13]]$label, "quiet, mine")
+  expect_length(p, 19)
+  expect_equal(p[[14]]$label, "quiet, mine")
   # the grid's palettes and a depth's, by `use`
   use <- vapply(og_palettes(), function(p) paste(p$use, collapse = "+"), "")
   expect_equal(unname(use[vapply(og_palettes(), `[[`, "", "id") %in% looks]),
                c("grid+depth", rep("depth", 6)))
-  expect_equal(sum(grepl("grid", use)), 12)
+  expect_equal(sum(grepl("grid", use)), 13)
   given <- og_layer("depth", "dem", tiles = dem, style = colour_style,
                         colour = list(palette = "blues", cut = 20, cut_as = "grey", mode = "bands"))$config$colour
   expect_equal(given[c("palette", "cut", "cut_as", "mode")], list(palette = "blues", cut = 20, cut_as = "grey", mode = "bands"))
