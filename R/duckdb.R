@@ -266,10 +266,29 @@
 }
 
 .og_as_lazy <- function(x, con) {
-  if (inherits(x, "tbl_lazy")) {
+  if (!inherits(x, "tbl_lazy")) {
+    x <- dplyr::tbl(con, .og_register(con, x))
+  }
+  .og_plain_time(x)
+}
+
+# Times with a time zone (TIMESTAMP WITH TIME ZONE, as DuckDB reads a CSV's "2023-02-12T07:53:00Z") as plain UTC
+# timestamps: DuckDB 1.5 cannot subtract their epochs (a binder error, or R's crash), and a cast would shift them by
+# the session's zone where ICU is loaded. epoch_us() and make_timestamp() keep the instant whatever the zone
+.og_plain_time <- function(x) {
+  con <- dbplyr::remote_con(x)
+  ty <- DBI::dbGetQuery(con, sprintf("DESCRIBE SELECT * FROM (%s)", .og_sql(x)))
+  tz <- ty$column_name[ty$column_type == "TIMESTAMP WITH TIME ZONE"]
+  if (!length(tz)) {
     return(x)
   }
-  dplyr::tbl(con, .og_register(con, x))
+  groups <- dplyr::group_vars(x)
+  q <- function(s) as.character(DBI::dbQuoteIdentifier(con, s))
+  y <- dplyr::tbl(con, dplyr::sql(sprintf(
+    "SELECT * REPLACE (%s) FROM (%s)",
+    paste(sprintf("make_timestamp(epoch_us(%s)) AS %s", q(tz), q(tz)), collapse = ", "), .og_sql(x)
+  )))
+  if (length(groups)) dplyr::group_by(y, dplyr::across(dplyr::all_of(groups))) else y
 }
 
 .og_sql <- function(x) as.character(dbplyr::sql_render(dplyr::ungroup(x)))

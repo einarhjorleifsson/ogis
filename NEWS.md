@@ -1,3 +1,9 @@
+# ogis 2026.12.02.7
+
+* **Times with a time zone taken as they come.** A table whose times are DuckDB's `TIMESTAMP WITH TIME ZONE` (a CSV's
+  `2023-02-12T07:53:00Z`, as `duckdbfs::open_dataset()` reads it) is taken as plain UTC times on the way in. Before,
+  `og_tracks()` stopped on it with a binder error, and a query of DuckDB 1.5 on such times could end R.
+
 # ogis 2026.12.02.6
 
 * **The pings' size set in the page.** `og_tracks()`' *Pings* has a *Size* slider, the pings' size times 0.5 to 3,
