@@ -159,7 +159,11 @@ and others).
   limits widened) and `units`; 2026.12.02.3, *Selection* on top of the
   side panel and the joining line among the layers, pushed 2026-12-02 at
   6bfd850; 2026.12.02.4, an sf line or area passed at full precision,
-  local, the whole suite passing): 2026.12.01,
+  pushed at e489d2b; 2026.12.02.5, `og_tracks(ping_size = )`, 6 px at
+  the least; 2026.12.02.6, a *Size* slider under *Pings*; 2026.12.02.7,
+  times with a time zone taken as plain UTC; 2026.12.02.8,
+  `og_basemaps(first = )`; all local, the whole suite passing):
+  2026.12.01,
   [`og_tracks()`](https://einarhjorleifsson.github.io/ogis/reference/og_tracks.md)
   given a map shows the chosen vessel’s pings alone (a layer with rows
   of its own takes the time panel’s group on a map with no data);

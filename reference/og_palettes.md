@@ -8,8 +8,15 @@ colours, a depth's or both.
 ``` r
 og_palettes()
 
-og_basemaps()
+og_basemaps(first = NULL)
 ```
+
+## Arguments
+
+- first:
+
+  The `id` of the base map to put first, the one a map opens on; by
+  default the list's own order.
 
 ## Value
 
@@ -78,7 +85,8 @@ where the layers carry the colour: Esri's dark and light grey canvases
 (`osm`). None needs a key. A base map with `dark = TRUE` has a dark
 ground (`dark`, `satellite`, `emodnet_dark`): the time panel
 ([`og_time()`](https://einarhjorleifsson.github.io/ogis/reference/og_time.md))
-is dark on it.
+is dark on it. `og_basemaps("dark")` puts the one named first, the one a
+map opens on.
 
 ## Examples
 

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ogis</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.02.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.02.8</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,9 +48,17 @@
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">og_palettes</span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">og_basemaps</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">og_basemaps</span><span class="op">(</span>first <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
+    <div class="section level2">
+    <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
+
+
+<dl><dt id="arg-first">first<a class="anchor" aria-label="anchor" href="#arg-first"></a></dt>
+<dd><p>The <code>id</code> of the base map to put first, the one a map opens on; by default the list's own order.</p></dd>
+
+</dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list, each element with <code>id</code> and <code>label</code>: a palette with <code>source</code>, <code>colors</code> and <code>use</code> (<code>"grid"</code>,
@@ -92,7 +100,7 @@ Europe's seas. Each is a picture with the place and sea names of a Carto style o
 and Dark Matter's on the dark. Then four plain ones with no names over them, where the layers carry the colour:
 Esri's dark and light grey canvases (<code>dark</code>, <code>light</code>), its satellite picture (<code>satellite</code>) and OpenStreetMap
 (<code>osm</code>). None needs a key. A base map with <code>dark = TRUE</code> has a dark ground (<code>dark</code>, <code>satellite</code>, <code>emodnet_dark</code>):
-the time panel (<code><a href="og_time.html">og_time()</a></code>) is dark on it.</p>
+the time panel (<code><a href="og_time.html">og_time()</a></code>) is dark on it. <code>og_basemaps("dark")</code> puts the one named first, the one a map opens on.</p>
     </div>
 
     <div class="section level2">

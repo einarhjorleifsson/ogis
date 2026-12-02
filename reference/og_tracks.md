@@ -37,6 +37,7 @@ og_tracks(
   cell = 0.01,
   span_open = c("whole", "first", "last"),
   speed_unit = NULL,
+  ping_size = c(6, 16),
   time_label = "UTC",
   title = "Tracks",
   ...
@@ -121,6 +122,13 @@ og_tracks(
   The speed's unit (`"kn"`), shown after the last step of the pings'
   legend and in their popup: by default the column's own, where the data
   give one.
+
+- ping_size:
+
+  The pings' diameter in pixels: two numbers, the least and the most, a
+  size that follows the zoom (6 to 16 by default; the least where the
+  pings stop lying on one another, growing as a size on the ground
+  would), or one, a size that stays.
 
 - time_label:
 

@@ -1,5 +1,38 @@
 # Changelog
 
+## ogis 2026.12.02.8
+
+- **`og_basemaps(first = )`**: the base map named first, the one a map
+  opens on, `og_map(basemaps = og_basemaps("dark"))`, so a script need
+  not reorder the list itself.
+
+## ogis 2026.12.02.7
+
+- **Times with a time zone taken as they come.** A table whose times are
+  DuckDB’s `TIMESTAMP WITH TIME ZONE` (a CSV’s `2023-02-12T07:53:00Z`,
+  as `duckdbfs::open_dataset()` reads it) is taken as plain UTC times on
+  the way in. Before,
+  [`og_tracks()`](https://einarhjorleifsson.github.io/ogis/reference/og_tracks.md)
+  stopped on it with a binder error, and a query of DuckDB 1.5 on such
+  times could end R.
+
+## ogis 2026.12.02.6
+
+- **The pings’ size set in the page.**
+  [`og_tracks()`](https://einarhjorleifsson.github.io/ogis/reference/og_tracks.md)’
+  *Pings* has a *Size* slider, the pings’ size times 0.5 to 3, kept in
+  the link (`pings_size=2`) (the maintainer, 2026-12-02, asked whether
+  the reader can set it).
+
+## ogis 2026.12.02.5
+
+- **Larger pings in
+  [`og_tracks()`](https://einarhjorleifsson.github.io/ogis/reference/og_tracks.md),
+  and their size chosen.** The pings are 6 pixels across at the least (3
+  before), growing with the zoom to 16; `og_tracks(ping_size = )` sets
+  the two bounds, or one size that stays (the maintainer, 2026-12-02: “I
+  want bigger minimum ping size”).
+
 ## ogis 2026.12.02.4
 
 - **An sf line or area is drawn where it is.** A layer given as an sf
