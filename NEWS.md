@@ -1,3 +1,9 @@
+# ogis 2026.12.02.5
+
+* **Larger pings in `og_tracks()`, and their size chosen.** The pings are 6 pixels across at the least (3 before),
+  growing with the zoom to 16; `og_tracks(ping_size = )` sets the two bounds, or one size that stays (the
+  maintainer, 2026-12-02: "I want bigger minimum ping size").
+
 # ogis 2026.12.02.4
 
 * **An sf line or area is drawn where it is.** A layer given as an sf table of lines or areas had its coordinates

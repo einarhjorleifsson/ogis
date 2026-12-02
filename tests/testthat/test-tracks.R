@@ -354,3 +354,15 @@ test_that("in the page (served), the effort's tiles come for a vessel whose id h
   expect_true(wait_until(drawn, 40))
   expect_identical(page_eval(b, "document.getElementById('cells_vid').value"), "vessel 4")
 })
+
+test_that("og_tracks(): the pings are 6 px across at the least by default, and `ping_size` sets the bounds", {
+  skip_if_no_spatial()
+  radius <- function(m) {
+    r <- unlist(m$config$layers[[3]]$style[[1]]$paint[["circle-radius"]])
+    v <- suppressWarnings(as.numeric(r)); v <- v[!is.na(v)]
+    v[c(length(v) - 2, length(v))] # the radius at the least and at the most
+  }
+  expect_equal(radius(og_tracks(track_pings())), c(3, 8))
+  expect_equal(radius(og_tracks(track_pings(), ping_size = c(8, 20))), c(4, 10))
+  expect_error(og_tracks(track_pings(), ping_size = c(10, 5)), "least first")
+})

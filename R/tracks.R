@@ -48,6 +48,9 @@
 #'   first trip, or `"last"`, its latest; as [og_time()]'s.
 #' @param speed_unit The speed's unit (`"kn"`), shown after the last step of the pings' legend and in their popup:
 #'   by default the column's own, where the data give one.
+#' @param ping_size The pings' diameter in pixels: two numbers, the least and the most, a size that follows the zoom
+#'   (6 to 16 by default; the least where the pings stop lying on one another, growing as a size on the ground would),
+#'   or one, a size that stays.
 #' @param time_label The clock the times are on, shown beside them in the panel ("UTC" by default; "as written" for a
 #'   file whose zone is not known).
 #' @param title The page's title.
@@ -66,9 +69,14 @@ og_tracks <- function(
   map = NULL, pings = NULL,
   vessel = NULL, time = NULL, lon = NULL, lat = NULL, speed = NULL, activity = NULL, trip = NULL, gear = NULL,
   hours = NULL, lanes = NULL, marks = NULL, compare = NULL, band = TRUE, fishing = NULL, effort = TRUE, cell = 0.01,
-  span_open = c("whole", "first", "last"), speed_unit = NULL, time_label = "UTC", title = "Tracks", ...
+  span_open = c("whole", "first", "last"), speed_unit = NULL, ping_size = c(6, 16), time_label = "UTC", title = "Tracks",
+  ...
 ) {
   span_open <- match.arg(span_open)
+  if (!is.numeric(ping_size) || !length(ping_size) %in% 1:2 || anyNA(ping_size) || any(ping_size <= 0) ||
+      (length(ping_size) == 2 && ping_size[1] > ping_size[2])) {
+    stop("og_tracks(): `ping_size` is a diameter in pixels, or two, the least and the most, the least first.", call. = FALSE)
+  }
   if (!inherits(map, "og_map")) {
     # the pings as the first argument, or by name with no map; anything else in the map's place is refused
     if (!is.null(map) && !is.null(pings)) {
@@ -271,7 +279,7 @@ og_tracks <- function(
   }
   og_point(m, data = x,
            colour = !!(if (!is.null(activity)) rlang::expr(c(!!sym(speed[1]), !!sym(activity))) else sym(speed[1])),
-           palette = pal, size = c(3, 16), popup = !!popup, name = "Pings",
+           palette = pal, size = !!ping_size, popup = !!popup, name = "Pings",
            units = if (!is.null(speed_unit)) stats::setNames(rep(speed_unit, length(speed)), speed))
 }
 
