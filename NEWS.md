@@ -1,3 +1,11 @@
+# ogis 2026.12.02
+
+* **The time panel: a switch for the joining line, and larger labels.** *Joining line*, under *Time* in the side
+  panel, takes the line that joins the window's rows off the map and puts it back; a link keeps it (`tline=0`). The
+  chart's axis labels, its readout and the lanes' labels are 15 pixels (12 before) in a darker ink, the lanes 24
+  pixels high (20), and the chart's left margin takes the longest lane label whole (up to 170 pixels), where a long
+  one was squeezed. On a dark base map the lanes' labels are pale.
+
 # ogis 2026.12.01.2
 
 * **`og_tracks()`: the effort's cells in `moss` on a dark map.** A new grid palette, `moss`, runs from a dim green a

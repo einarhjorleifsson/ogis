@@ -167,6 +167,36 @@ test_that("in the page, og_tracks() opens dark: the base map, the time panel wit
   expect_false(look()$dark)
 })
 
+test_that("in the page, the joining line has a switch, kept in the link", {
+  skip_if_no_spatial()
+  skip_if_no_chrome()
+  dir <- withr::local_tempdir()
+  og_bundle(og_tracks(track_pings(), effort = FALSE), dir, overwrite = TRUE)
+  url <- paste0(serve_dir(dir), "index.html")
+  ready <- "typeof map !== 'undefined' && !!map.getLayer('og-time-line') && !!document.getElementById('t-vessel').value"
+  look <- function(b) page_eval(b, paste(
+    "({ box: document.getElementById('t-line')?.checked ?? null, link: location.search,",
+    "   line: map.getLayoutProperty('og-time-line', 'visibility') ?? 'visible',",
+    "   casing: map.getLayoutProperty('og-time-case', 'visibility') ?? 'visible' })"))
+  b <- open_page(url)
+  expect_true(wait_until(function() isTRUE(page_eval(b, ready)), 40))
+  v <- look(b)
+  expect_true(v$box)
+  expect_identical(c(v$line, v$casing), c("visible", "visible"))
+  expect_false(grepl("tline", v$link))
+  page_eval(b, "(() => { document.getElementById('t-line').click(); return true; })()")
+  expect_true(wait_until(function() grepl("tline=0", look(b)$link), 20))
+  v <- look(b)
+  expect_false(v$box)
+  expect_identical(c(v$line, v$casing), c("none", "none"))
+  # the link opens with the line off
+  b2 <- open_page(paste0(url, "?tline=0"))
+  expect_true(wait_until(function() isTRUE(page_eval(b2, ready)), 40))
+  v <- look(b2)
+  expect_false(v$box)
+  expect_identical(c(v$line, v$casing), c("none", "none"))
+})
+
 test_that("compare: two columns as lanes, and marks where one has a ping the other has not, or gives it otherwise", {
   skip_if_no_spatial()
   d <- track_pings()

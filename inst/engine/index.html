@@ -166,7 +166,7 @@
   .t-mark i { display: inline-block; width: 4px; height: 12px; }
   .t-step { padding: 1px 7px; }
   #t-info { position: absolute; top: 3px; left: 10px; right: 10px; z-index: 1; pointer-events: none; color: #222;
-            font-size: 12px; line-height: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            font-size: 15px; line-height: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
             font-variant-numeric: tabular-nums; }
   #t-chart { flex: 1; min-height: 0; overflow: hidden; }
   #t-lanes { display: block; width: 100%; flex: none; cursor: pointer; }
@@ -207,6 +207,7 @@
           <button id="t-span-next" class="t-step" data-tt="chooseNext">›</button></div>
         <div class="row" id="t-cols-row" hidden><label data-t="tCols"></label><span id="t-cols"></span></div>
         <div class="row" id="t-marks-row" hidden><label data-t="tMarks"></label><span id="t-marks"></span></div>
+        <div class="row"><label class="auto" style="margin-left:0"><input type="checkbox" id="t-line" checked><span data-t="tLine"></span></label></div>
         <div class="row"><button id="t-whole" data-t="tWholeBtn" data-tt="tWholeTip"></button></div>
       </div>
     </details>
@@ -282,7 +283,7 @@ const ENGINE_TEXTS = {
   findPlaceholder: "Find…", findCount: "{1} found; the {2} nearest the view's centre listed, whole matches first",
   findNone: "none found", findHere: "here", findFailed: "the search did not load",
   rowLoading: "loading the row…", rowNone: "the row did not come", rowYes: "yes", rowNo: "no", rowVideo: "video",
-  gTime: "Time", tVessel: "Group", tSpan: "Span", tCols: "Columns", tMarks: "Marks", tWholeBtn: "Whole span", tWholeTip: "Show the whole span; a double click on the chart does the same",
+  gTime: "Time", tVessel: "Group", tSpan: "Span", tCols: "Columns", tMarks: "Marks", tLine: "Joining line", tWholeBtn: "Whole span", tWholeTip: "Show the whole span; a double click on the chart does the same",
   tWhole: "whole ({1})", tLoading: "loading…", tFailed: "the rows did not come: {1}",
   tWindow: "{1} to {2}{3} · {4} rows", tThinned: "1 in {1} drawn on the map", tNone: "nothing in this span",
   tDrag: "Drag across the chart to choose a time; double click for the whole span",
@@ -1365,6 +1366,7 @@ function setBase(id) {
   const b = BASEMAPS.find(x => x.id === id) ?? BASEMAPS[0];
   // a dark base map (og_basemaps()' `dark`): the time panel dark with it
   document.body.classList.toggle("base-dark", !!b.dark);
+  try { TU?.redraw(false, false); } catch (e) {}   // the lanes' labels in the panel's ink
   map.setStyle(baseStyle(b), { transformStyle: (prev, next) => {
     next = compose(b, next);
     if (!prev) return next;
@@ -1531,6 +1533,7 @@ function addressNow() {
     const v = tVes(), t = TS.t;
     put("tv", v.value, TP.vessels[0].value);
     put("tspan", $("t-span").value, v.span);
+    if (!$("t-line").checked) q.set("tline", "0");
     if (TW && t.length && (TW[0] > t[0] || TW[1] < t[t.length - 1])) q.set("tw", `${Math.floor(TW[0])},${Math.ceil(TW[1])}`);
   }
   put("base", document.querySelector("#bases input:checked")?.value, BASEMAPS[0].id);
@@ -2652,7 +2655,7 @@ if (G) {
 // a pixel column from their least value to their most, over the x-range shown, so the chart needs no thinning.
 // pings drawn on the map at most (none: every one); a silence that breaks the line (s; og_time(max_gap_s = ), none by
 // default); a lane's height
-const T_MAX = TP?.thin ?? Infinity, T_GAP = TP?.max_gap_s ?? Infinity, LANE_H = 20;
+const T_MAX = TP?.thin ?? Infinity, T_GAP = TP?.max_gap_s ?? Infinity, LANE_H = 24, T_FONT = "15px system-ui";
 const T_COLS = ["#2c5d87", "#d95f02", "#1b9e77", "#7570b3", "#e7298a", "#66a61e"];   // the page's blue, then Dark2
 // a mark column's colour, the first red as before; then colours apart from the lines' and from each other on the dark
 // base map and the white chart
@@ -2698,6 +2701,9 @@ function tFind(a, after = false) {
 function timeSetup(q) {
   document.body.classList.add("has-time");
   $("timep").hidden = false;
+  // the line joining the window's pings, off by its switch (kept in the address as tline=0)
+  $("t-line").checked = q.get("tline") !== "0";
+  $("t-line").addEventListener("change", () => { tLineShow(); addressNow(); });
   tLayers();
   tVessels();
   const v0 = TP.vessels.find(v => v.value === q.get("tv")) ?? TP.vessels[0];
@@ -2799,7 +2805,11 @@ function tLayers() {
                  paint: { "circle-radius": 9, "circle-opacity": 0, "circle-stroke-color": "#000", "circle-stroke-width": 5 } });
   map.addLayer({ id: "og-time-hover-in", type: "circle", source: "og-time-hover",
                  paint: { "circle-radius": 9, "circle-opacity": 0, "circle-stroke-color": "#fff", "circle-stroke-width": 2.5 } });
+  tLineShow();
   tPlace();
+}
+function tLineShow() {
+  for (const id of T_OWN.slice(0, 2)) if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", $("t-line").checked ? "visible" : "none");
 }
 // The panel's layers in their place, again as each of the map's layers is added (one whose data come late goes over
 // them): its pings, rings and hover over every other layer, under the verdicts' marks and the notes' pins; its line
@@ -2877,7 +2887,11 @@ async function tChart() {
       g.push([Math.round(u.valToPos(t[i], "x", true)) + 1, Math.round(u.valToPos(t[i + 1], "x", true))]);
     return g;
   };
-  const axis = { font: "12px system-ui", stroke: "#333", grid: { stroke: "#eceff2" }, ticks: { stroke: "#c8ccd0" } };
+  // the left margin takes the longest lane label whole, up to a limit
+  const mc = document.createElement("canvas").getContext("2d");
+  mc.font = T_FONT;
+  const left = Math.min(170, Math.max(70, ...TP.lanes.map(l => Math.ceil(mc.measureText(tr(l.label)).width) + 16)));
+  const axis = { font: T_FONT, stroke: "#111", grid: { stroke: "#eceff2" }, ticks: { stroke: "#c8ccd0" } };
   // the time axis on the data's own clock, ISO dates and 24-hour times: years, months, days, or times with the date
   // where the day changes
   const timeTicks = (u, splits, ax, space, incr) => splits.map((v, j) => {
@@ -2892,11 +2906,11 @@ async function tChart() {
     tzDate: ts => uPlot.tzDate(new Date(ts * 1e3), "Etc/UTC"),
     legend: { show: false },
     // room for the readout (#t-info) over the plot, and under it a row of ticks for each mark column
-    padding: [24 + (TP.marks.length > 1 ? TP.marks.length * T_MARK_ROW : 0), null, null, null],
+    padding: [28 + (TP.marks.length > 1 ? TP.marks.length * T_MARK_ROW : 0), null, null, null],
     cursor: { drag: { x: true, y: false }, points: { size: 8 }, dataIdx: (u, sidx, idx) => tPinned ?? idx },
     scales: { x: { time: true } },
-    axes: [{ ...axis, values: timeTicks, size: 44, space: 70 },
-           { ...axis, scale: "y0", size: 64, stroke: T_COLS[0] },
+    axes: [{ ...axis, values: timeTicks, size: 52, space: 90 },
+           { ...axis, scale: "y0", size: left, stroke: T_COLS[0] },
            ...(TP.cols.length > 1 ? [{ ...axis, scale: "y1", side: 1, size: 60, grid: { show: false }, stroke: T_COLS[1] }] : [])],
     series: [{}, ...TP.cols.map((c, i) => ({
       label: tr(c.label), scale: `y${i}`, stroke: T_COLS[i % T_COLS.length], width: 1.25, gaps, points: { show: false },
@@ -3004,12 +3018,12 @@ function tDrawLanes(u) {
   cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
   const c = cv.getContext("2d");
   c.scale(dpr, dpr);
-  c.font = "12px system-ui"; c.textBaseline = "middle";
+  c.font = T_FONT; c.textBaseline = "middle";
   const off = u.over.getBoundingClientRect().left - cv.getBoundingClientRect().left, pw = u.over.clientWidth;
   const a = u.scales.x.min, b = u.scales.x.max;
   L.forEach((lane, k) => {
     const d = TS.lanes?.[lane.id], y = k * LANE_H;
-    c.fillStyle = "#5f6b76"; c.textAlign = "right";
+    c.fillStyle = document.body.classList.contains("base-dark") ? "#d6dae0" : "#2c3640"; c.textAlign = "right";
     c.fillText(tr(lane.label), off - 6, y + LANE_H / 2, off - 8);
     if (!d) return;
     // a value's colour is the one R gave it (og_time(lane_palette = )), the same in every span; an interval with no
