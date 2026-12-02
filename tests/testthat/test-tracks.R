@@ -230,6 +230,27 @@ test_that("in the page, the time panel is taller under many lanes", {
   expect_equal(h(6) - h(0), 6 * 24)
 })
 
+test_that("in the page, the vessel and the trip are chosen above the time and the layers; the joining line is among the layers", {
+  skip_if_no_spatial()
+  skip_if_no_chrome()
+  dir <- withr::local_tempdir()
+  og_bundle(og_tracks(track_pings(), effort = FALSE), dir, overwrite = TRUE)
+  b <- open_page(paste0(serve_dir(dir), "index.html"))
+  expect_true(wait_until(function() isTRUE(page_eval(b, "typeof map !== 'undefined' && !!map.getLayer('og-time-line') && !!document.getElementById('t-vessel').value")), 40))
+  v <- page_eval(b, paste(
+    "(() => { const g = id => document.getElementById(id)?.closest('.group')?.id ?? null;",
+    "  const kids = [...document.getElementById('groups').children].filter(e => !e.hidden).map(e => e.id);",
+    "  const rows = [...document.getElementById('lyr-pings').parentElement.children].map(e => e.id);",
+    "  return { first: kids[0], order: kids.join(' '), vessel: g('t-vessel'), span: g('t-span'), whole: g('t-whole'),",
+    "           line: g('t-line'), pings: g('pings'), after: rows.indexOf('lyr-t-line') - rows.indexOf('lyr-pings') }; })()"))
+  expect_identical(v$first, "g-pick")
+  expect_identical(c(v$vessel, v$span), c("g-pick", "g-pick"))
+  expect_identical(v$whole, "g-time")
+  expect_identical(v$line, v$pings)
+  expect_identical(v$after, 1L)
+  expect_true(regexpr("g-pick", v$order) < regexpr("g-time", v$order))
+})
+
 test_that("in the page, the joining line has a switch, kept in the link", {
   skip_if_no_spatial()
   skip_if_no_chrome()

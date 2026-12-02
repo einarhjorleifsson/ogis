@@ -1,3 +1,11 @@
+# ogis 2026.12.02.3
+
+* **The side panel of a map with a time panel, in the order it is read.** The group and its span (a vessel, a trip)
+  are chosen in a section of their own, *Selection*, above everything else; *Time* keeps the chart's columns, marks
+  and *Whole span*. The joining line's switch is a row among the layers, after the last layer that shows the panel's
+  rows (the maintainer, 2026-12-02: the selection "should be above the time and the space layer selection", the
+  line's switch "in the same place as the ping selection").
+
 # ogis 2026.12.02.2
 
 * **A legend's steps round, with a unit.** A column coloured by number has its default limits (the 1st and 99th

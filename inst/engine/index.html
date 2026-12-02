@@ -197,17 +197,23 @@
   <!-- a search over the layers' texts (search = ), shown when a layer has one -->
   <div id="find" hidden><input id="find-q" type="search" autocomplete="off" data-tp="findPlaceholder"><ol id="find-hits"></ol></div>
   <div id="groups">
-    <!-- the time panel's controls (og_time()), shown when the map has one -->
-    <details class="group" id="g-time" open hidden>
-      <summary data-t="gTime"></summary>
+    <!-- what the page shows (og_time()): a group and one of its spans, above the time's and the layers' controls -->
+    <details class="group" id="g-pick" open hidden>
+      <summary data-t="gPick"></summary>
       <div class="body">
         <div class="row"><label for="t-vessel" data-t="tVessel"></label><select id="t-vessel"></select></div>
         <div class="row" id="t-span-row"><label for="t-span" data-t="tSpan"></label>
           <button id="t-span-prev" class="t-step" data-tt="chooseBack">‹</button><select id="t-span"></select>
           <button id="t-span-next" class="t-step" data-tt="chooseNext">›</button></div>
+      </div>
+    </details>
+    <!-- the time panel's controls (og_time()), shown when the map has one -->
+    <details class="group" id="g-time" open hidden>
+      <summary data-t="gTime"></summary>
+      <div class="body">
         <div class="row" id="t-cols-row" hidden><label data-t="tCols"></label><span id="t-cols"></span></div>
         <div class="row" id="t-marks-row" hidden><label data-t="tMarks"></label><span id="t-marks"></span></div>
-        <div class="row"><label class="auto" style="margin-left:0"><input type="checkbox" id="t-line" checked><span data-t="tLine"></span></label></div>
+        <div class="layer" id="lyr-t-line"><div class="head"><input id="t-line" type="checkbox" checked><label for="t-line" data-t="tLine"></label></div></div>
         <div class="row"><button id="t-whole" data-t="tWholeBtn" data-tt="tWholeTip"></button></div>
       </div>
     </details>
@@ -283,7 +289,7 @@ const ENGINE_TEXTS = {
   findPlaceholder: "Find…", findCount: "{1} found; the {2} nearest the view's centre listed, whole matches first",
   findNone: "none found", findHere: "here", findFailed: "the search did not load",
   rowLoading: "loading the row…", rowNone: "the row did not come", rowYes: "yes", rowNo: "no", rowVideo: "video",
-  gTime: "Time", tVessel: "Group", tSpan: "Span", tCols: "Columns", tMarks: "Marks", tLine: "Joining line", tWholeBtn: "Whole span", tWholeTip: "Show the whole span; a double click on the chart does the same",
+  gPick: "Selection", gTime: "Time", tVessel: "Group", tSpan: "Span", tCols: "Columns", tMarks: "Marks", tLine: "Joining line", tWholeBtn: "Whole span", tWholeTip: "Show the whole span; a double click on the chart does the same",
   tWhole: "whole ({1})", tLoading: "loading…", tFailed: "the rows did not come: {1}",
   tWindow: "{1} to {2}{3} · {4} rows", tThinned: "1 in {1} drawn on the map", tNone: "nothing in this span",
   tDrag: "Drag across the chart to choose a time; double click for the whole span",
@@ -1157,9 +1163,15 @@ for (const S of SETS) {
 // its spans named as the map names them (a trip, a voyage), and no list where every vessel has only its whole series
 if (TP) {
   $("g-time").hidden = false;
+  $("g-pick").hidden = false;
+  $("groups").prepend($("g-pick"));
+  // the joining line among the layers: after the last layer that shows the panel's rows, else the first group's last
+  const tRows = (TP.layers ?? []).map(x => $("lyr-" + x.id)).filter(Boolean);
+  const tBody = document.querySelector("#groups details.group:not(#g-pick):not(#g-time):not(#g-notes):not(#g-base) .body");
+  if (tRows.length) tRows[tRows.length - 1].after($("lyr-t-line")); else if (tBody) tBody.append($("lyr-t-line"));
   // the group's list named by its column (a vessel, a float, an animal), "Group" where there is none
-  if (TP.by) $("g-time").querySelector('label[for="t-vessel"]').dataset.t = TP.by_label ?? TP.by;
-  if (TP.span_label) $("g-time").querySelector('label[for="t-span"]').dataset.t = TP.span_label;
+  if (TP.by) $("g-pick").querySelector('label[for="t-vessel"]').dataset.t = TP.by_label ?? TP.by;
+  if (TP.span_label) $("g-pick").querySelector('label[for="t-span"]').dataset.t = TP.span_label;
   $("t-span-row").hidden = TP.vessels.every(v => v.spans.length < 2);
 }
 if (NOTES) $("g-notes").hidden = false;   // from the start, so the sidebar does not move when the notes come
