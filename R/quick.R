@@ -345,7 +345,9 @@ og_add_layer <- function(map, layer, section = "Layers") {
         g <- sf::st_transform(g, 4326)
       }
       rows <- sf::st_drop_geometry(rows)
-      rows$og_wkt <- sf::st_as_text(g)
+      # at full precision: st_as_text() writes R's seven significant digits by default, a metre in degrees, which
+      # moved every corner and could fold a valid outline over itself
+      rows$og_wkt <- sf::st_as_text(g, digits = 15)
       wkt <- TRUE
     }
   }

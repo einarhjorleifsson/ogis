@@ -673,3 +673,16 @@ test_that("a palette by column, for a choice of colours: each column its own, a 
   pl <- (og_map(d) |> og_path(group = vid, time = time, colour = speed, palette = list(speed = "inferno")))$config$layers[[1]]
   expect_identical(hexes(pl$style[[1]]$paint)[1:9], grDevices::hcl.colors(9, "Inferno"))
 })
+
+test_that("an sf shape reaches the map at its own coordinates, not at seven significant digits", {
+  skip_if_no_spatial()
+  skip_if_not_installed("sf")
+  # corners a few metres apart: written as text at R's seven digits they would fall on 13.48469 and 13.4847
+  xy <- cbind(c(13.484601, 13.484694, 13.484655, 13.484601), c(43.609412, 43.609458, 43.609533, 43.609412))
+  s <- sf::st_sf(id = 1L, geometry = sf::st_sfc(sf::st_polygon(list(xy)), crs = 4326))
+  m <- og_polygon(s, whole = TRUE)
+  g <- jsonlite::fromJSON(m$layers[[1]]$data(), simplifyVector = FALSE)
+  got <- do.call(rbind, lapply(g$features[[1]]$geometry$coordinates[[1]], unlist))
+  expect_setequal(round(got[, 1], 6), xy[, 1])
+  expect_setequal(round(got[, 2], 6), xy[, 2])
+})

@@ -1,3 +1,11 @@
+# ogis 2026.12.02.4
+
+* **An sf line or area is drawn where it is.** A layer given as an sf table of lines or areas had its coordinates
+  cut to seven significant digits on the way to the map (five decimals at a longitude of 13, about a metre): every
+  corner moved, and an outline with close corners could fold over itself and stop the layer with DuckDB's
+  *TopologyException: side location conflict*. The shapes are now passed at full precision. Points, and data
+  that are not sf, were not affected.
+
 # ogis 2026.12.02.3
 
 * **The side panel of a map with a time panel, in the order it is read.** The group and its span (a vessel, a trip)
