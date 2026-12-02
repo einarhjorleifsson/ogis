@@ -1,3 +1,8 @@
+# ogis 2026.12.02.6
+
+* **The pings' size set in the page.** `og_tracks()`' *Pings* has a *Size* slider, the pings' size times 0.5 to 3,
+  kept in the link (`pings_size=2`) (the maintainer, 2026-12-02, asked whether the reader can set it).
+
 # ogis 2026.12.02.5
 
 * **Larger pings in `og_tracks()`, and their size chosen.** The pings are 6 pixels across at the least (3 before),

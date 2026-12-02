@@ -280,7 +280,25 @@ og_tracks <- function(
   og_point(m, data = x,
            colour = !!(if (!is.null(activity)) rlang::expr(c(!!sym(speed[1]), !!sym(activity))) else sym(speed[1])),
            palette = pal, size = !!ping_size, popup = !!popup, name = "Pings",
-           units = if (!is.null(speed_unit)) stats::setNames(rep(speed_unit, length(speed)), speed))
+           units = if (!is.null(speed_unit)) stats::setNames(rep(speed_unit, length(speed)), speed)) |>
+    .og_track_resize("pings")
+}
+
+# A slider in the page under a point layer, its size times 0.5 to 3 (the maintainer, 2026-12-02: the pings' least
+# size set by the reader too, not only by `ping_size`)
+.og_track_resize <- function(m, id) {
+  r <- list(value = 1, min = 0.5, max = 3, step = 0.25)
+  # in the layer's own config too, and in the map's state, from which the map is made again as a layer is added after
+  m$layers[[id]]$config$resize <- r
+  q <- attr(m, "quick")
+  if (!is.null(q)) {
+    j <- which(vapply(q$layers, function(l) identical(l$config$id, id), NA))
+    q$layers[[j]]$config$resize <- r
+    attr(m, "quick") <- q
+  }
+  i <- which(vapply(m$config$layers, function(l) identical(l$id, id), NA))
+  m$config$layers[[i]]$resize <- r
+  m
 }
 
 # The speed's colours on a dark ground, slow to fast: a pale yellow, through orange and red, to a purple

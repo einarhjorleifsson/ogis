@@ -366,3 +366,38 @@ test_that("og_tracks(): the pings are 6 px across at the least by default, and `
   expect_equal(radius(og_tracks(track_pings(), ping_size = c(8, 20))), c(4, 10))
   expect_error(og_tracks(track_pings(), ping_size = c(10, 5)), "least first")
 })
+
+test_that("in the page, the pings' size is set with a slider under Pings, kept in the link", {
+  skip_if_no_spatial()
+  skip_if_no_chrome()
+  m <- og_tracks(track_pings(), effort = FALSE)
+  expect_identical(m$config$layers[[length(m$config$layers)]]$resize$value, 1)
+  # kept as a layer is added after
+  m2 <- og_point(m, data.frame(lon = -20, lat = 64), name = "More", id = "more")
+  expect_identical(Filter(function(l) l$id == "pings", m2$config$layers)[[1]]$resize$value, 1)
+  sid <- m$config$layers[[length(m$config$layers)]]$style[[1]]$id
+  dir <- withr::local_tempdir()
+  og_bundle(m, dir, overwrite = TRUE)
+  url <- paste0(serve_dir(dir), "index.html")
+  ready <- "typeof map !== 'undefined' && !!map.getLayer('pings-dot') && !!document.getElementById('pings-size')"
+  # the radius at the least and at the most of the zoom's stops, and the link
+  look <- function(b) page_eval(b, paste(
+    "(() => { const r = map.getPaintProperty('pings-dot', 'circle-radius');",
+    "  return { lo: r[4], hi: r[r.length - 1], link: location.search,",
+    "           group: document.getElementById('pings-size').closest('.layer').id }; })()"))
+  b <- open_page(url)
+  expect_true(wait_until(function() isTRUE(page_eval(b, ready)), 40))
+  v0 <- look(b)
+  expect_identical(v0$group, "lyr-pings")
+  expect_false(grepl("pings_size", v0$link))
+  page_eval(b, paste(
+    "(() => { const el = document.getElementById('pings-size'); el.value = '2';",
+    "  el.dispatchEvent(new Event('input')); return true; })()"))
+  expect_true(wait_until(function() grepl("pings_size=2", look(b)$link), 20))
+  v <- look(b)
+  expect_equal(c(v$lo, v$hi), 2 * c(v0$lo, v0$hi))
+  # the link opens at that size
+  b2 <- open_page(paste0(url, v$link))
+  expect_true(wait_until(function() isTRUE(page_eval(b2, ready)), 40))
+  expect_equal(look(b2)$lo, 2 * v0$lo)
+})

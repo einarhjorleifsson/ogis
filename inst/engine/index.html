@@ -274,7 +274,7 @@ const ENGINE_TEXTS = {
   cScale: "Scale", cLog: "log", cLinear: "linear", cMode: "Colours as", cRamp: "a ramp", cBands: "bands",
   cCut: "Shallower than", cNone: "none", cCutAs: "drawn", cClear: "clear", cGrey: "grey",
   cFitTip: "Floor and cap at the 2nd and 98th percentiles of the values in view", cFitNone: "no values in view to fit to",
-  cEqual: "equal shares", cAuto: "follow the view", kAuto: "levels from the view",
+  cEqual: "equal shares", cAuto: "follow the view", kAuto: "levels from the view", pSize: "Size",
   kAutoTip: "About a dozen lines at round values near the view's quantiles, so they fall where the area is; unticked, the fixed spacing",
   sAuto: "intensity from the view", sAutoTip: "The intensity fitted to the view's relief each time the map settles: stronger where the seabed is gentle; setting it by hand stops it", cAutoTip: "Fit the floor and cap to the view each time it settles; setting either by hand stops it",
   loading: "loading tiles…", zoom: "zoom", refused: "the server refused tiles (HTTP {1})",
@@ -1071,6 +1071,10 @@ function layerRow(l) {
   if (l.variants) row.insertAdjacentHTML("beforeend", `<div class="when-on"><div class="row">` +
     `<label for="${l.id}-by" data-t="${esc(l.variants.label ?? "")}"></label><select id="${l.id}-by">` +
     l.variants.options.map(o => `<option value="${esc(o.value)}" data-t="${esc(o.label)}"></option>`).join("") + "</select></div></div>");
+  // a point layer's size, a factor on its radius (og_tracks()' pings)
+  if (l.resize) row.insertAdjacentHTML("beforeend", `<div class="when-on"><div class="row">` +
+    `<label for="${l.id}-size" data-t="pSize"></label><input type="range" id="${l.id}-size" min="${l.resize.min}"` +
+    ` max="${l.resize.max}" step="${l.resize.step}" value="${l.resize.value}"><span id="${l.id}-size-v"></span></div></div>`);
   // the layer's state, values its styles read: a list to choose from, or a checkbox
   for (const s of l.state ?? []) row.insertAdjacentHTML("beforeend", `<div class="when-on"><div class="row">` + (s.options
     ? `<label for="${l.id}-s-${s.id}" data-t="${esc(s.label)}"></label><select id="${l.id}-s-${s.id}">` +
@@ -1445,6 +1449,10 @@ Promise.all([BUNDLE ? BUNDLE.meta : fetch("/meta").then(r => r.json()), styleLoa
     $(l.id).checked = !l.visible; $("lyr-" + l.id).classList.toggle("off", !$(l.id).checked);
   }
   for (const l of OTHER) if (l.variants && l.variants.options.some(o => o.value === q.get(l.id + "_by"))) $(l.id + "-by").value = q.get(l.id + "_by");
+  for (const l of OTHER) if (l.resize && q.get(l.id + "_size") !== null) {
+    const v = +q.get(l.id + "_size");
+    if (v >= l.resize.min && v <= l.resize.max) $(l.id + "-size").value = v;
+  }
   for (const l of OTHER) for (const s of l.state ?? []) {
     const v = q.get(stateKey(l, s)), el = $(`${l.id}-s-${s.id}`);
     if (s.options) { if (s.options.some(o => String(o.value) === v)) el.value = v; }
@@ -1518,6 +1526,7 @@ function addressNow() {
   }
   for (const l of LAYERS) if (!$(l.id).disabled && $(l.id).checked !== !!l.visible) q.set(l.id, $(l.id).checked ? "1" : "0");
   for (const l of OTHER) if (l.variants) put(l.id + "_by", $(l.id + "-by").value, l.variants.options[0].value);
+  for (const l of OTHER) if (l.resize) put(l.id + "_size", String(+$(l.id + "-size").value), String(l.resize.value));
   for (const l of OTHER) for (const s of l.state ?? []) {
     const text = v => s.options ? String(v) : v ? "1" : "0";
     put(stateKey(l, s), text(stateNow(l, s)), text(s.default));
@@ -1589,7 +1598,7 @@ function addLayer(l, meta) {
       map.addLayer(spec, before);
     }
     if (TP) tPlace();   // the time panel's layers in their place among them
-    applyVariant(l); applyColour(l); applyShade(l); applyChoice(l); showLayer(l); countText(l); layerDone(l);
+    applyVariant(l); applySize(l); applyColour(l); applyShade(l); applyChoice(l); showLayer(l); countText(l); layerDone(l);
     if (shadeFollowing(l)) followShade(l);
     if (following(l)) fitColour(l, true);
     else if (l.colour?.fit && $(`${l.id}-cscale`).value === "equal") fitColour(l, true, true);
@@ -1696,6 +1705,28 @@ function applyVariant(l) {
   }
 }
 for (const l of OTHER) if (l.variants) $(l.id + "-by").addEventListener("change", () => { popup?.remove(); applyVariant(l); });
+// A point layer's size: each circle style's radius as configured, its sizes times the factor chosen. A radius that
+// follows the zoom keeps its stops, the zoom being the input of a top-level interpolate only
+function scaleRadius(r, k) {
+  if (typeof r === "number") return r * k;
+  if (Array.isArray(r) && (r[0] === "interpolate" || r[0] === "step")) {
+    const out = r.slice(), first = r[0] === "interpolate" ? 4 : 2;
+    if (r[0] === "step") out[2] = scaleRadius(r[2], k);
+    for (let i = first; i < out.length; i += 2) out[i] = scaleRadius(out[i], k);
+    return out;
+  }
+  return r === undefined ? r : ["*", k, r];
+}
+function applySize(l) {
+  if (!l.resize) return;
+  const k = +$(l.id + "-size").value || 1;
+  $(l.id + "-size-v").textContent = `\u00d7${k}`;
+  for (const st of l.style) {
+    const r = st.paint?.["circle-radius"];
+    if (st.type === "circle" && r !== undefined && map.getLayer(st.id)) map.setPaintProperty(st.id, "circle-radius", scaleRadius(r, k));
+  }
+}
+for (const l of OTHER) if (l.resize) $(l.id + "-size").addEventListener("input", () => { applySize(l); });
 // A layer's state: each control's value in MapLibre's global state as <id>_<name>, read by the layer's styles; it is
 // the style's, so it stays through a change of base map, and nothing is fetched again
 function stateKey(l, s) { return `${l.id}_${s.id}`; }
