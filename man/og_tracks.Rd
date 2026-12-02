@@ -6,7 +6,7 @@
 \usage{
 og_tracks(
   map = NULL,
-  pings = NULL,
+  data = NULL,
   vessel = NULL,
   time = NULL,
   lon = NULL,
@@ -34,7 +34,7 @@ og_tracks(
 \arguments{
 \item{map}{A map the pipe makes (\code{\link[=og_map]{og_map()}}), or the pings, which start one.}
 
-\item{pings}{The pings: a data frame, a lazy DuckDB table, or a parquet file's path; given here with no map, they
+\item{data}{The pings: a data frame, a lazy DuckDB table, or a parquet file's path; given here with no map, they
 start one, as in the map's place.}
 
 \item{vessel, time, lon, lat, speed, activity, trip, gear, hours}{The columns, as strings, where their names are not found:

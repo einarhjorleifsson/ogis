@@ -23,7 +23,7 @@
 #' `TRIP_ID`, `ACTIVITY`, `GEAR`), or given.
 #'
 #' @param map A map the pipe makes ([og_map()]), or the pings, which start one.
-#' @param pings The pings: a data frame, a lazy DuckDB table, or a parquet file's path; given here with no map, they
+#' @param data The pings: a data frame, a lazy DuckDB table, or a parquet file's path; given here with no map, they
 #'   start one, as in the map's place.
 #' @param vessel,time,lon,lat,speed,activity,trip,gear,hours The columns, as strings, where their names are not found:
 #'   the vessel, the time, the position, the speed (more than one: the first shown, the others ticked on in the panel;
@@ -66,12 +66,13 @@
 #'   og_tracks(effort = FALSE)
 #' }
 og_tracks <- function(
-  map = NULL, pings = NULL,
+  map = NULL, data = NULL,
   vessel = NULL, time = NULL, lon = NULL, lat = NULL, speed = NULL, activity = NULL, trip = NULL, gear = NULL,
   hours = NULL, lanes = NULL, marks = NULL, compare = NULL, band = TRUE, fishing = NULL, effort = TRUE, cell = 0.01,
   span_open = c("whole", "first", "last"), speed_unit = NULL, ping_size = c(6, 16), time_label = "UTC", title = "Tracks",
   ...
 ) {
+  pings <- data
   span_open <- match.arg(span_open)
   if (!is.numeric(ping_size) || !length(ping_size) %in% 1:2 || anyNA(ping_size) || any(ping_size <= 0) ||
       (length(ping_size) == 2 && ping_size[1] > ping_size[2])) {
@@ -80,7 +81,7 @@ og_tracks <- function(
   if (!inherits(map, "og_map")) {
     # the pings as the first argument, or by name with no map; anything else in the map's place is refused
     if (!is.null(map) && !is.null(pings)) {
-      stop("og_tracks(): `map` is an og_map(); the pings go to `pings`.", call. = FALSE)
+      stop("og_tracks(): `map` is an og_map(); the pings go to `data`.", call. = FALSE)
     }
     if (is.null(pings)) pings <- map
     map <- NULL

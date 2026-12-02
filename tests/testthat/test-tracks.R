@@ -21,11 +21,11 @@ test_that("og_tracks(): given a map, its pings still show the panel's vessel alo
   # a map with no data of its own (for its base maps, say): the pings carry the panel's vessel as on a map started
   # from the pings, so a window shows the chosen vessel's positions and not every vessel's of those hours
   own <- og_tracks(track_pings(), effort = FALSE)$config$time$layers
-  given <- og_tracks(og_map(), pings = track_pings(), effort = FALSE)$config$time$layers
+  given <- og_tracks(og_map(), data = track_pings(), effort = FALSE)$config$time$layers
   expect_identical(own[[1]]$by, "vid")
   expect_identical(given, own)
   # a layer of other rows that lack the vessel is left as it is
-  m <- og_point(og_tracks(og_map(), pings = track_pings(), effort = FALSE),
+  m <- og_point(og_tracks(og_map(), data = track_pings(), effort = FALSE),
                 data = data.frame(lon = 10, lat = 60, time = as.POSIXct("2020-05-01", tz = "UTC")), id = "other")
   expect_null(Filter(function(l) l$id == "other", m$config$time$layers)[[1]]$by)
 })
@@ -84,9 +84,9 @@ test_that("og_tracks(): the track, the pings by speed or by what the vessel did,
   # the effort's colours: on the dark map made here, moss (dim to pale); a palette given kept; on a map given whose
   # first base map is light, og_cells()' own
   expect_identical(m$layers$cells$config$start$palette, "moss")
-  expect_identical(og_tracks(og_map(), pings = track_pings())$layers$cells$config$start$palette, "magma")
+  expect_identical(og_tracks(og_map(), data = track_pings())$layers$cells$config$start$palette, "magma")
   dark_first <- og_map(basemaps = Filter(function(b) b$id %in% c("dark", "none"), og_basemaps()))
-  expect_identical(og_tracks(dark_first, pings = track_pings())$layers$cells$config$start$palette, "moss")
+  expect_identical(og_tracks(dark_first, data = track_pings())$layers$cells$config$start$palette, "moss")
 })
 
 test_that("ramb's voyage_key is a trip's key as it is, taken before its trip_id", {
@@ -304,11 +304,11 @@ test_that("compare: two columns as lanes, and marks where one has a ping the oth
 
 test_that("the pings named, with no map, start one; something else in the map's place is refused", {
   skip_if_no_spatial()
-  m <- og_tracks(pings = track_pings(), effort = FALSE)
+  m <- og_tracks(data = track_pings(), effort = FALSE)
   expect_s3_class(m, "og_map")
   expect_identical(vapply(m$config$layers, `[[`, "", "id"), c("band", "pings"))
   expect_identical(vapply(m$config$time$vessels, `[[`, "", "value"), c("A", "B"))
-  expect_error(og_tracks(track_pings(), pings = track_pings()), "`map` is an og_map\\(\\); the pings go to `pings`")
+  expect_error(og_tracks(track_pings(), data = track_pings()), "`map` is an og_map\\(\\); the pings go to `data`")
 })
 
 test_that("served: a vessel's id with a space or a plus reaches the effort's tiles and the panel's series", {
@@ -416,4 +416,12 @@ test_that("og_tracks(): times with a time zone (a CSV's '...Z', read by DuckDB) 
   expect_equal(dplyr::pull(y, time), p$time)
   m <- og_tracks(x, effort = FALSE)
   expect_identical(vapply(m$config$time$vessels, `[[`, "", "value"), c("A", "B"))
+})
+
+test_that("og_tracks(): the pings are `data`, as in the layer functions", {
+  skip_if_no_spatial()
+  ids <- function(m) vapply(m$config$time$vessels, `[[`, "", "value")
+  expect_identical(ids(og_tracks(data = track_pings(), effort = FALSE)), c("A", "B"))
+  expect_identical(ids(og_tracks(og_map(), data = track_pings(), effort = FALSE)), c("A", "B"))
+  expect_identical(ids(og_tracks(og_map(), track_pings(), effort = FALSE)), c("A", "B"))
 })
