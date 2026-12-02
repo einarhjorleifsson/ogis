@@ -1,5 +1,13 @@
 # Changelog
 
+## ogis 2026.12.02.9
+
+- **`og_tracks(data = )`.** The pings are `data`, as in the layer
+  functions (`og_point(map, data)`), where they were `pings` (the
+  maintainer, 2026-12-02). Code that names `pings =` must say `data =`;
+  given by position, `og_tracks(x)` or `og_tracks(map, x)`, nothing
+  changes.
+
 ## ogis 2026.12.02.8
 
 - **`og_basemaps(first = )`**: the base map named first, the one a map

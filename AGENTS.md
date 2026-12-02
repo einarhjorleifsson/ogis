@@ -162,7 +162,8 @@ and others).
   pushed at e489d2b; 2026.12.02.5, `og_tracks(ping_size = )`, 6 px at
   the least; 2026.12.02.6, a *Size* slider under *Pings*; 2026.12.02.7,
   times with a time zone taken as plain UTC; 2026.12.02.8,
-  `og_basemaps(first = )`; all local, the whole suite passing):
+  `og_basemaps(first = )`, pushed at d8c8362; 2026.12.02.9,
+  `og_tracks(data = )` (`pings` gone), local, the whole suite passing):
   2026.12.01,
   [`og_tracks()`](https://einarhjorleifsson.github.io/ogis/reference/og_tracks.md)
   given a map shows the chosen vessel’s pings alone (a layer with rows

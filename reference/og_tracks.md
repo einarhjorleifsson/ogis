@@ -18,7 +18,7 @@ fleet's
 ``` r
 og_tracks(
   map = NULL,
-  pings = NULL,
+  data = NULL,
   vessel = NULL,
   time = NULL,
   lon = NULL,
@@ -52,7 +52,7 @@ og_tracks(
   ([`og_map()`](https://einarhjorleifsson.github.io/ogis/reference/og_map.md)),
   or the pings, which start one.
 
-- pings:
+- data:
 
   The pings: a data frame, a lazy DuckDB table, or a parquet file's
   path; given here with no map, they start one, as in the map's place.
