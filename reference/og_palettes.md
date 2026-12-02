@@ -1,6 +1,6 @@
 # The palettes and base maps of a map
 
-`og_palettes()`: eighteen palettes, each marked by `use` for the grid's
+`og_palettes()`: nineteen palettes, each marked by `use` for the grid's
 colours, a depth's or both.
 
 ## Usage
@@ -39,11 +39,16 @@ offered to the grid.
 
 ## Details
 
-- For the grid, twelve of nine colours, light (low) to dark (high). The
-  first ten change in lightness steadily (OKLab), from viridisLite
-  (magma, viridis, plasma) and tidyterra (deep, scotland,
-  population_dens, etopo1_bathy, colombia_bathy, gn_yl, blues); the last
-  two, terrain palettes, rise and fall in lightness.
+- For the grid, thirteen of nine colours. Ten run light (low) to dark
+  (high), for a light base map, and change in lightness steadily
+  (OKLab): from viridisLite (magma, viridis, plasma) and tidyterra
+  (deep, scotland, population_dens, etopo1_bathy, colombia_bathy, gn_yl,
+  blues). `moss` runs the other way, for a dark base map: a dim green a
+  shade off the ground (low) to a pale one (high), where a palette that
+  ends dark loses its highest cells;
+  [`og_tracks()`](https://einarhjorleifsson.github.io/ogis/reference/og_tracks.md)'
+  effort opens on it. The last two, terrain palettes, rise and fall in
+  lightness.
 
 - For a depth, seven looks, the colours a dem layer offers by default
   (its `colour$palettes`), shallow to deep: `quiet`, pale cyan-grey to
@@ -67,8 +72,13 @@ sea floor (its 2020 base layer, the first and the one a map opens on),
 the same darkened, EMODnet's lighter atlas (v12), and Esri's ocean,
 which reaches beyond Europe's seas. Each is a picture with the place and
 sea names of a Carto style over it, Positron's on the light ones and
-Dark Matter's on the dark. A base map that shows a flat sea is left out:
-the depth is the subject.
+Dark Matter's on the dark. Then four plain ones with no names over them,
+where the layers carry the colour: Esri's dark and light grey canvases
+(`dark`, `light`), its satellite picture (`satellite`) and OpenStreetMap
+(`osm`). None needs a key. A base map with `dark = TRUE` has a dark
+ground (`dark`, `satellite`, `emodnet_dark`): the time panel
+([`og_time()`](https://einarhjorleifsson.github.io/ogis/reference/og_time.md))
+is dark on it.
 
 ## Examples
 
@@ -76,10 +86,11 @@ the depth is the subject.
 vapply(og_palettes(), `[[`, "", "id")
 #>  [1] "magma"           "viridis"         "plasma"          "deep"           
 #>  [5] "scotland"        "population_dens" "etopo1_bathy"    "colombia_bathy" 
-#>  [9] "gn_yl"           "blues"           "high_relief"     "bcyr"           
-#> [13] "quiet"           "seabed"          "chart"           "grey"           
-#> [17] "drained"         "haxby"          
+#>  [9] "gn_yl"           "blues"           "moss"            "high_relief"    
+#> [13] "bcyr"            "quiet"           "seabed"          "chart"          
+#> [17] "grey"            "drained"         "haxby"          
 vapply(og_basemaps(), `[[`, "", "id")
 #> [1] "emodnet"       "emodnet_dark"  "emodnet_light" "ocean"        
-#> [5] "none"         
+#> [5] "dark"          "light"         "satellite"     "osm"          
+#> [9] "none"         
 ```

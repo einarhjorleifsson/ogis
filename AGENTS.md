@@ -149,6 +149,33 @@ and fishycode (`~/stasi/fishycode`) holds the designs and choices:
 The studies are under `$FISHYDATA/archive/` (`2026-11-11-rebelrebel-*`
 and others).
 
+## State (2026-12-01)
+
+- **Local, not pushed** (commits on `main` after 424c1b3; 2026.12.01.2,
+  the effort in `moss` on a dark map; 2026.12.02, a switch for the time
+  panel’s joining line and its labels larger; 2026.12.02.1, `span_open`,
+  the panel taller under many lanes, `by_label` and the comparison marks
+  told apart; 2026.12.02.2, a numeric legend’s steps round (the default
+  limits widened) and `units`; 2026.12.02.3, *Selection* on top of the
+  side panel and the joining line among the layers, the whole suite
+  passing): 2026.12.01,
+  [`og_tracks()`](https://einarhjorleifsson.github.io/ogis/reference/og_tracks.md)
+  given a map shows the chosen vessel’s pings alone (a layer with rows
+  of its own takes the time panel’s group on a map with no data);
+  2026.12.01.1, new defaults at the maintainer’s word (“move the new
+  defaults into ogis”): four key-free base maps (`dark`, `light`,
+  `satellite`, `osm`),
+  [`og_tracks()`](https://einarhjorleifsson.github.io/ogis/reference/og_tracks.md)
+  opening on `dark` with the speed from pale yellow to purple, a band
+  under fishing, hauling and setting stretches, a class’s colours by its
+  value, pings 3 to 16 pixels, the joining line thin and the time panel
+  dark on a dark base map. `devtools::test()`: 1,851 pass but one test’s
+  two expectations of the old lane colours, since updated (its file and
+  test-tracks.R pass, 859). `devtools::check()` and the tracks article’s
+  build not run. Installed 2026.12.01.1 from the local tree
+  (`devtools::install()`). The colours are Claude’s choices, tried on
+  the page; the maintainer has not judged them.
+
 ## State (2026-11-26)
 
 - **`main`** is at 2026.11.26.3 on GitHub, pushed on 2026-11-26 at the

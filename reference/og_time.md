@@ -22,6 +22,7 @@ og_time(
   lanes = NULL,
   lane_palette = NULL,
   span = NULL,
+  span_open = c("whole", "first", "last"),
   max_gap_s = NULL,
   span_max = 3e+06,
   time_label = "UTC",
@@ -33,6 +34,7 @@ og_time(
   lat = NULL,
   time = NULL,
   by = NULL,
+  by_label = NULL,
   title = "Track",
   port = NULL
 )
@@ -106,6 +108,14 @@ og_time(
   behaviour, belongs in `lanes`. `NULL`, the default, offers the whole
   series alone.
 
+- span_open:
+
+  The span a group opens on, with `span`: `"whole"`, its whole series
+  (the default; where that is more than `span_max` rows, its latest
+  span), `"first"`, its first span, or `"last"`, its latest. The whole
+  series stays in the list. For a page read a unit at a time (a trip, a
+  haul).
+
 - max_gap_s:
 
   A silence between two rows longer than this many seconds breaks the
@@ -175,6 +185,11 @@ og_time(
 
   The column whose values each have a series, a name or a string: by
   default the map's (a path's `group`), else one series of all the rows.
+
+- by_label:
+
+  What the group's select is called in the page: by default the column's
+  name.
 
 - title, port:
 

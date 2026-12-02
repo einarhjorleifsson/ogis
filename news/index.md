@@ -1,5 +1,136 @@
 # Changelog
 
+## ogis 2026.12.02.3
+
+- **The side panel of a map with a time panel, in the order it is
+  read.** The group and its span (a vessel, a trip) are chosen in a
+  section of their own, *Selection*, above everything else; *Time* keeps
+  the chart’s columns, marks and *Whole span*. The joining line’s switch
+  is a row among the layers, after the last layer that shows the panel’s
+  rows (the maintainer, 2026-12-02: the selection “should be above the
+  time and the space layer selection”, the line’s switch “in the same
+  place as the ping selection”).
+
+## ogis 2026.12.02.2
+
+- **A legend’s steps round, with a unit.** A column coloured by number
+  has its default limits (the 1st and 99th percentile) widened to four
+  round steps, so the legend reads 0, 4, 8, 12, 16 where it read 0.152,
+  3.88, 7.6, 11.3, 15; the colours stand at the widened limits. `limits`
+  given are kept, and so are a log or an equal stretch, dates and times.
+  `units = c(speed = "kn")`, on every layer function, gives a column’s
+  unit in place of the data’s: it follows the legend’s last step and the
+  column’s name in a popup. `og_tracks(speed_unit = )` does so for the
+  speed.
+
+## ogis 2026.12.02.1
+
+- **A page read a unit at a time.** `og_time(span_open = )` and
+  `og_tracks(span_open = )`: a group opens on its whole series
+  (`"whole"`, as before), on its first span (`"first"`) or its latest
+  (`"last"`); the whole series stays in the list. The time panel is
+  taller by every lane after the second, to 62 % of the page, so the
+  chart keeps its height under many lanes.
+- **Names in the page.** `og_time(by_label = )` names the group’s
+  select;
+  [`og_tracks()`](https://einarhjorleifsson.github.io/ogis/reference/og_tracks.md)
+  calls it *Vessel* (the column’s name, `vid`, before). In
+  `og_tracks(compare = )`, a source held against two others has its
+  marks told apart: *validated only (against threshold)*.
+
+## ogis 2026.12.02
+
+- **The time panel: a switch for the joining line, and larger labels.**
+  *Joining line*, under *Time* in the side panel, takes the line that
+  joins the window’s rows off the map and puts it back; a link keeps it
+  (`tline=0`). The chart’s axis labels, its readout and the lanes’
+  labels are 15 pixels (12 before) in a darker ink, the lanes 24 pixels
+  high (20), and the chart’s left margin takes the longest lane label
+  whole (up to 170 pixels), where a long one was squeezed. On a dark
+  base map the lanes’ labels are pale.
+
+## ogis 2026.12.01.2
+
+- **[`og_tracks()`](https://einarhjorleifsson.github.io/ogis/reference/og_tracks.md):
+  the effort’s cells in `moss` on a dark map.** A new grid palette,
+  `moss`, runs from a dim green a shade off a dark ground (low) to a
+  pale one (high).
+  [`og_tracks()`](https://einarhjorleifsson.github.io/ogis/reference/og_tracks.md)
+  uses it for the effort where the map is dark (the one it makes, or a
+  map given whose first base map is dark), unless `palette` is given.
+  magma, the default before, runs light to dark for a light base map: on
+  the dark one its highest cells were black on black and its lowest a
+  pale yellow among the slow pings’ yellow. The maintainer (2026-12-01):
+  “fix the effort cells palette for the dark map”. Three were tried on
+  the page, a blue, a violet and this green; the green stays apart from
+  the bands’ teal and violet and from the warm pings.
+  [`og_cells()`](https://einarhjorleifsson.github.io/ogis/reference/og_cells.md)
+  on its own opens on magma as before.
+
+## ogis 2026.12.01.1
+
+New defaults for
+[`og_tracks()`](https://einarhjorleifsson.github.io/ogis/reference/og_tracks.md),
+tried first on pages of its own, and four more base maps. The maintainer
+(2026-12-01): “once we get the default right across the maps, we will
+use that as the base in ogis”, then “move the new defaults into ogis”.
+
+- **Four base maps that need no key** in
+  [`og_basemaps()`](https://einarhjorleifsson.github.io/ogis/reference/og_palettes.md):
+  `dark` and `light` (Esri’s dark and light grey canvases), `satellite`
+  (Esri’s World Imagery) and `osm` (OpenStreetMap). A base map may say
+  it is `dark`; `dark`, `satellite` and `emodnet_dark` do. Mapbox’s
+  styles need a token and CARTO’s raster tiles came stamped “API key
+  required”, so neither is listed. Every other map opens as before, on
+  the first of its base maps.
+- **[`og_tracks()`](https://einarhjorleifsson.github.io/ogis/reference/og_tracks.md)
+  opens on the dark base map** when it starts the map itself. Given a
+  map, it keeps that map’s base maps.
+- **The time panel is dark on a dark base map**: its ground the map’s,
+  the chart’s axes and grid light, the first column’s line a light blue;
+  light again on a light base map. The maintainer: “the background on
+  the time plot needs to follow. also the colours.”
+- **The line joining a window’s pings is thin**: white, 0.8 pixels, over
+  a black one of 1.8 (1.5 over 3.5 before), for every map with a time
+  panel. The maintainer: “only draw a thin line joining points”.
+- **[`og_tracks()`](https://einarhjorleifsson.github.io/ogis/reference/og_tracks.md):
+  the speed from a pale yellow (slow) to a purple (fast)**, in place of
+  Inferno, black the slowest. A slow ping is what a reader looks for,
+  and Inferno’s slow end is lost on a dark map (the maintainer: “magma
+  is also not nice on a black background”). Every colour is lighter than
+  the ground and than a band.
+- **`og_tracks(band = TRUE)`: a band under the stretches of a class.**
+  Each run of pings whose `activity` begins “fish”, “haul” or “set” has
+  a wide, see-through line under it, a muted teal (fishing, hauling) or
+  violet (setting), the pings on top in their own colour. The
+  maintainer: “the ‘haul’ band as a background … then the points colored
+  by speed or whatever on top”; a bright cyan outshone the pings (“cyan
+  is obviously not the right colour”). `band = FALSE` for none.
+- **[`og_tracks()`](https://einarhjorleifsson.github.io/ogis/reference/og_tracks.md):
+  a class has one colour by its value.** As pings (*Colour by* the
+  activity): fishing or hauling a warm yellow, setting a pink, the rest
+  (“not fishing”, “other”) a grey; any other value Okabe-Ito’s. As a
+  lane: the band’s colour, the rest a dark grey, in every lane that
+  holds the value.
+- **[`og_tracks()`](https://einarhjorleifsson.github.io/ogis/reference/og_tracks.md):
+  its pings 3 to 16 pixels across** (`og_point(size = c(3, 16))`; 2 to 8
+  before): 2 pixels read too faint on a trip of 10 km.
+
+## ogis 2026.12.01
+
+- **[`og_tracks()`](https://einarhjorleifsson.github.io/ogis/reference/og_tracks.md)
+  given a map: the pings show the chosen vessel alone.**
+  `og_tracks(map, pings = )`, the map one with no data of its own
+  ([`og_map()`](https://einarhjorleifsson.github.io/ogis/reference/og_map.md)
+  with base maps of one’s own, say), drew in a window every vessel’s
+  positions of those hours: the pings carried the time but not the
+  vessel among the fields the time panel filters on. Found 2026-12-01 on
+  a page of several vessels, where a trip showed the others’ dots off
+  its track. A layer given rows of its own on a map with no data now
+  takes the time panel’s group (`og_time(by = )`) where its rows have
+  that column, as it takes the map’s on a map started from data. A layer
+  whose rows lack the column is as before.
+
 ## ogis 2026.11.26.3
 
 - **Documentation only.**

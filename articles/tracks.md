@@ -58,11 +58,14 @@ What to look at:
   against the speed: a trip should leave a harbour and come back to one.
   A trip is known by its vessel and ramb’s number for it, which starts
   again each year.
-- **Speed and what the vessel was doing.** The pings are coloured by
-  speed, black the slowest (Inferno); *On top* draws the slow or the
-  fast pings over the others. *Colour by* behaviour shows what the
-  vessel was doing, in the colours of the lane *behaviour*: fishing at
-  slow, steady speed, steaming fast between.
+- **Speed and what the vessel was doing.** The map opens dark. The pings
+  are coloured by speed, the slowest the lightest (a pale yellow,
+  through red, to a purple for the fastest); *On top* draws the slow or
+  the fast pings over the others. A band lies under the stretches where
+  the vessel was fishing, the same colour as *Fishing* in the lane
+  *behaviour*. *Colour by* behaviour colours the pings by what the
+  vessel was doing instead: fishing at slow, steady speed, steaming fast
+  between.
 - **The effort.** *Show* follows the panel’s vessel: its own effort, its
   gear’s, or the whole fleet’s. *Cells* sets their size, live: about a
   pixel at each zoom, or 0.01 to 0.5 degrees at every zoom, a c-square

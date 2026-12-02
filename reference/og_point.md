@@ -32,6 +32,7 @@ og_point(
   legend = TRUE,
   popup = TRUE,
   labels = NULL,
+  units = NULL,
   codes = NULL,
   hover = NULL,
   choose = NULL,
@@ -59,6 +60,7 @@ og_line(
   legend = TRUE,
   popup = TRUE,
   labels = NULL,
+  units = NULL,
   codes = NULL,
   hover = NULL,
   choose = NULL,
@@ -90,6 +92,7 @@ og_segment(
   legend = TRUE,
   popup = TRUE,
   labels = NULL,
+  units = NULL,
   codes = NULL,
   hover = NULL,
   choose = NULL,
@@ -118,6 +121,7 @@ og_polygon(
   legend = TRUE,
   popup = TRUE,
   labels = NULL,
+  units = NULL,
   codes = NULL,
   hover = NULL,
   choose = NULL,
@@ -153,6 +157,7 @@ og_text(
   legend = FALSE,
   popup = FALSE,
   labels = NULL,
+  units = NULL,
   codes = NULL,
   hover = NULL,
   choose = NULL,
@@ -288,6 +293,12 @@ og_text(
   entry of data-dict.tidyverse.org's format in its metadata, as
   [`og_example()`](https://einarhjorleifsson.github.io/ogis/reference/og_example.md)'s
   files hold), else the column's name.
+
+- units:
+
+  The columns' units, in place of the data's: `c(speed = "kn")`. A unit
+  follows the last step of the legend of a column coloured by number,
+  and the column's name in a popup.
 
 - codes:
 

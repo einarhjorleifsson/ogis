@@ -4,11 +4,12 @@
 track's processing made of them: a time panel under the map with a
 vessel's speed over time and lanes of what it was doing and of its trips
 (a vessel chosen there, then one of its trips), the map showing the path
-and pings of the window shown on the chart, the pings coloured by speed
-in Inferno, black the slowest, or by what the vessel was doing (in the
-lane's colours), and slow or fast pings on top (*On top*); and the
-fishing effort by cell, summed from the fishing pings' hours, showing
-the chosen vessel's, its gear's or the fleet's
+and pings of the window shown on the chart, the pings coloured by speed,
+the slowest the lightest, or by what the vessel was doing, and slow or
+fast pings on top (*On top*); a band under the stretches where it was
+fishing, hauling or setting; and the fishing effort by cell, summed from
+the fishing pings' hours, showing the chosen vessel's, its gear's or the
+fleet's
 ([`og_cells()`](https://einarhjorleifsson.github.io/ogis/reference/og_cells.md)'s
 `follow`).
 
@@ -30,9 +31,12 @@ og_tracks(
   lanes = NULL,
   marks = NULL,
   compare = NULL,
+  band = TRUE,
   fishing = NULL,
   effort = TRUE,
   cell = 0.01,
+  span_open = c("whole", "first", "last"),
+  speed_unit = NULL,
   time_label = "UTC",
   title = "Tracks",
   ...
@@ -83,6 +87,13 @@ og_tracks(
   and, where the two share their values (`"fishing"` in both), the pings
   they give differently.
 
+- band:
+
+  Whether the stretches of `activity` that are fishing, hauling or
+  setting (values beginning "fish", "haul" or "set", any case) have a
+  band under the track. `TRUE` by default; there is none without
+  `activity`.
+
 - fishing:
 
   The values of `activity` that are fishing, for the effort: by default
@@ -99,6 +110,18 @@ og_tracks(
 
   The cells' side in degrees, when the effort is summed here.
 
+- span_open:
+
+  With `trip`, what a vessel opens on: `"whole"`, its whole series (the
+  default), `"first"`, its first trip, or `"last"`, its latest; as
+  [`og_time()`](https://einarhjorleifsson.github.io/ogis/reference/og_time.md)'s.
+
+- speed_unit:
+
+  The speed's unit (`"kn"`), shown after the last step of the pings'
+  legend and in their popup: by default the column's own, where the data
+  give one.
+
 - time_label:
 
   The clock the times are on, shown beside them in the panel ("UTC" by
@@ -112,13 +135,24 @@ og_tracks(
 
   More for
   [`og_cells()`](https://einarhjorleifsson.github.io/ogis/reference/og_cells.md):
-  `palette`, `sizes`, `follow`, ...
+  `palette` (on a dark map `"moss"` by default, dim to pale), `sizes`,
+  `follow`, ...
 
 ## Value
 
 The map.
 
 ## Details
+
+The map opens on a dark base map, and the colours are chosen for it. A
+slow ping is what a reader looks for, so the speed runs from a pale
+yellow (slow) through orange and red to a purple (fast), every colour
+lighter than the ground. The effort's cells are a quiet green, dim where
+little and pale where much. A band is a muted teal (fishing, hauling) or
+violet (setting), darker than any ping on it: it says what a stretch is,
+and the pings keep their own colour. The lanes take the bands' colours,
+so a teal stretch of a lane is the teal band on the map. Given a map of
+one's own (`map`), its base maps are kept.
 
 The columns are found by their names: ramb's (`vid`, `time`, `lon`,
 `lat`, `speed`, `voyage_key` or `trip_id`, `gear`, `hours`, and
@@ -141,7 +175,7 @@ og_example("dansk") |>
   dplyr::filter(vessel_id %in% c("EX_1", "EX_12")) |>
   og_tracks(effort = FALSE)
 #> <og_map> Tracks
-#>   layers: pings (geojson)
+#>   layers: band (geojson), pings (geojson)
 #>   time panel: speed over time, 2 groups; lanes: behaviour
 # }
 ```
