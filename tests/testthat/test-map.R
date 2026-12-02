@@ -2385,3 +2385,11 @@ test_that("a choice's option may name a base map, shown while it is the one valu
   expect_error(og_map(og_section("g", "G", list(v)), choose = ch(NA_character_)), "base")
   expect_error(og_map(og_section("g", "G", list(v)), choose = ch("")), "base")
 })
+
+test_that("og_basemaps(first = ) puts the one named first, the one a map opens on", {
+  ids <- function(b) vapply(b, `[[`, "", "id")
+  expect_identical(ids(og_basemaps("dark"))[1], "dark")
+  expect_setequal(ids(og_basemaps("dark")), ids(og_basemaps()))
+  expect_identical(ids(og_basemaps()), ids(.og_basemaps_all()))
+  expect_error(og_basemaps("nowhere"), "`first` is one of")
+})

@@ -1,3 +1,8 @@
+# ogis 2026.12.02.8
+
+* **`og_basemaps(first = )`**: the base map named first, the one a map opens on, `og_map(basemaps =
+  og_basemaps("dark"))`, so a script need not reorder the list itself.
+
 # ogis 2026.12.02.7
 
 * **Times with a time zone taken as they come.** A table whose times are DuckDB's `TIMESTAMP WITH TIME ZONE` (a CSV's

@@ -27,7 +27,9 @@
 #' and Dark Matter's on the dark. Then four plain ones with no names over them, where the layers carry the colour:
 #' Esri's dark and light grey canvases (`dark`, `light`), its satellite picture (`satellite`) and OpenStreetMap
 #' (`osm`). None needs a key. A base map with `dark = TRUE` has a dark ground (`dark`, `satellite`, `emodnet_dark`):
-#' the time panel ([og_time()]) is dark on it.
+#' the time panel ([og_time()]) is dark on it. `og_basemaps("dark")` puts the one named first, the one a map opens on.
+#'
+#' @param first The `id` of the base map to put first, the one a map opens on; by default the list's own order.
 #'
 #' @return A list, each element with `id` and `label`: a palette with `source`, `colors` and `use` (`"grid"`,
 #'   `"depth"` or both); a base map with `style` (a MapLibre style's address) or `tiles` (a raster address) with
@@ -298,7 +300,19 @@ og_palettes <- function() {
 
 #' @rdname og_palettes
 #' @export
-og_basemaps <- function() {
+og_basemaps <- function(first = NULL) {
+  b <- .og_basemaps_all()
+  if (is.null(first)) {
+    return(b)
+  }
+  ids <- vapply(b, `[[`, "", "id")
+  if (!is.character(first) || length(first) != 1 || !first %in% ids) {
+    stop(sprintf("og_basemaps(): `first` is one of %s.", paste(ids, collapse = ", ")), call. = FALSE)
+  }
+  c(b[ids == first], b[ids != first])
+}
+
+.og_basemaps_all <- function() {
   emodnet <- "Sea floor \u00a9 EMODnet Bathymetry Consortium (CC BY 4.0)"
   esri <- "Tiles \u00a9 Esri and its sources"
   light <- "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json"

@@ -7,7 +7,10 @@
 \usage{
 og_palettes()
 
-og_basemaps()
+og_basemaps(first = NULL)
+}
+\arguments{
+\item{first}{The \code{id} of the base map to put first, the one a map opens on; by default the list's own order.}
 }
 \value{
 A list, each element with \code{id} and \code{label}: a palette with \code{source}, \code{colors} and \code{use} (\code{"grid"},
@@ -53,7 +56,7 @@ Europe's seas. Each is a picture with the place and sea names of a Carto style o
 and Dark Matter's on the dark. Then four plain ones with no names over them, where the layers carry the colour:
 Esri's dark and light grey canvases (\code{dark}, \code{light}), its satellite picture (\code{satellite}) and OpenStreetMap
 (\code{osm}). None needs a key. A base map with \code{dark = TRUE} has a dark ground (\code{dark}, \code{satellite}, \code{emodnet_dark}):
-the time panel (\code{\link[=og_time]{og_time()}}) is dark on it.
+the time panel (\code{\link[=og_time]{og_time()}}) is dark on it. \code{og_basemaps("dark")} puts the one named first, the one a map opens on.
 }
 \examples{
 vapply(og_palettes(), `[[`, "", "id")
