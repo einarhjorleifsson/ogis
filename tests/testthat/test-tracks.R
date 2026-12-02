@@ -167,6 +167,58 @@ test_that("in the page, og_tracks() opens dark: the base map, the time panel wit
   expect_false(look()$dark)
 })
 
+test_that("span_open: a vessel opens on its whole series, its first trip or its latest", {
+  skip_if_no_spatial()
+  open_on <- function(...) {
+    v <- og_tracks(track_pings(), effort = FALSE, ...)$time$config$vessels[[1]]
+    c(v$span, v$spans[[2]]$value, v$spans[[length(v$spans)]]$value)
+  }
+  w <- open_on()
+  expect_identical(w[1], "all")
+  f <- open_on(span_open = "first")
+  expect_identical(f[1], f[2])
+  l <- open_on(span_open = "last")
+  expect_identical(l[1], l[3])
+  expect_false(identical(f[1], l[1]))
+  expect_error(og_tracks(track_pings(), span_open = "middle"), "should be one of")
+  # no trips: the whole series, whatever is asked
+  d <- track_pings()
+  d$trip_id <- NULL
+  expect_identical(og_tracks(d, effort = FALSE, span_open = "first")$time$config$vessels[[1]]$span, "all")
+})
+
+test_that("the group's select is called Vessel, and a source compared twice has its marks told apart", {
+  skip_if_no_spatial()
+  d <- track_pings()
+  d$o1 <- d$behaviour
+  d$o2 <- d$behaviour
+  d$o1[5] <- NA
+  d$o2[3] <- NA
+  cf <- og_tracks(d, effort = FALSE, compare = list(c(mine = "behaviour", one = "o1"), c(mine = "behaviour", two = "o2")))$time$config
+  expect_identical(cf$by_label, "Vessel")
+  labs <- vapply(cf$marks, function(x) x$label, "")
+  expect_true(all(c("mine only (against one)", "mine only (against two)") %in% labs))
+  expect_false(anyDuplicated(labs) > 0)
+  # one pair: the names as they were
+  one <- og_tracks(d, effort = FALSE, compare = c(mine = "behaviour", one = "o1"))$time$config
+  expect_true("mine only" %in% vapply(one$marks, function(x) x$label, ""))
+})
+
+test_that("in the page, the time panel is taller under many lanes", {
+  skip_if_no_spatial()
+  skip_if_no_chrome()
+  h <- function(lanes) {
+    dir <- withr::local_tempdir()
+    d <- track_pings()
+    for (k in seq_len(lanes)) d[[paste0("l", k)]] <- d$behaviour
+    og_bundle(og_tracks(d, effort = FALSE, lanes = if (lanes) paste0("l", seq_len(lanes))), dir, overwrite = TRUE)
+    b <- open_page(paste0(serve_dir(dir), "index.html"))
+    expect_true(wait_until(function() isTRUE(page_eval(b, "typeof map !== 'undefined' && !!map.getLayer('og-time-line') && !!document.getElementById('t-vessel').value")), 40))
+    page_eval(b, "document.getElementById('timep').getBoundingClientRect().height")
+  }
+  expect_equal(h(6) - h(0), 6 * 24)
+})
+
 test_that("in the page, the joining line has a switch, kept in the link", {
   skip_if_no_spatial()
   skip_if_no_chrome()

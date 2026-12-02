@@ -11,6 +11,7 @@ og_time(
   lanes = NULL,
   lane_palette = NULL,
   span = NULL,
+  span_open = c("whole", "first", "last"),
   max_gap_s = NULL,
   span_max = 3e+06,
   time_label = "UTC",
@@ -22,6 +23,7 @@ og_time(
   lat = NULL,
   time = NULL,
   by = NULL,
+  by_label = NULL,
   title = "Track",
   port = NULL
 )
@@ -59,6 +61,10 @@ for \code{lanes}, named as a column is with \verb{list(legs = <table>)}. A span 
 to its end, those whose value is missing too. Spans that overlap are reported: a state that comes and goes, such as behaviour,
 belongs in \code{lanes}. \code{NULL}, the default, offers the whole series alone.}
 
+\item{span_open}{The span a group opens on, with \code{span}: \code{"whole"}, its whole series (the default; where that is
+more than \code{span_max} rows, its latest span), \code{"first"}, its first span, or \code{"last"}, its latest. The whole series
+stays in the list. For a page read a unit at a time (a trip, a haul).}
+
 \item{max_gap_s}{A silence between two rows longer than this many seconds breaks the panel's line, on the chart
 and on the map, and a lane's run of one value. By default a path's (\code{\link[=og_path]{og_path()}}'s \code{max_gap_s}) when the map has
 one already, else \code{Inf}: nothing broken, so no gap is hidden.}
@@ -91,6 +97,8 @@ line (a run of the group, broken by a silence or a change of colour) is shown wh
 
 \item{by}{The column whose values each have a series, a name or a string: by default the map's (a path's
 \code{group}), else one series of all the rows.}
+
+\item{by_label}{What the group's select is called in the page: by default the column's name.}
 
 \item{title, port}{The page's title, and where the map is served when printed: set by the call that starts it.}
 }

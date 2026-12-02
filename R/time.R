@@ -34,6 +34,7 @@
 #' @param lon,lat,time The position and time columns: by default the map's, else `"lon"`, `"lat"` and `"time"`.
 #' @param by The column whose values each have a series, a name or a string: by default the map's (a path's
 #'   `group`), else one series of all the rows.
+#' @param by_label What the group's select is called in the page: by default the column's name.
 #' @param title,port The page's title, and where the map is served when printed: set by the call that starts it.
 #' @param col The numeric columns drawn over time, a name, a string or `c()` of them; the first shown.
 #' @param marks Columns that mark rows, as `col`: a logical column marks its `TRUE` rows, any other its values that
@@ -60,6 +61,9 @@
 #'   for `lanes`, named as a column is with `list(legs = <table>)`. A span holds every row of its group from its start
 #'   to its end, those whose value is missing too. Spans that overlap are reported: a state that comes and goes, such as behaviour,
 #'   belongs in `lanes`. `NULL`, the default, offers the whole series alone.
+#' @param span_open The span a group opens on, with `span`: `"whole"`, its whole series (the default; where that is
+#'   more than `span_max` rows, its latest span), `"first"`, its first span, or `"last"`, its latest. The whole series
+#'   stays in the list. For a page read a unit at a time (a trip, a haul).
 #' @param span_max The most rows the page holds at once: a group with more is offered by its spans, else by month.
 #'   The browser holds far more than the default is likely to meet: a series of 2.2 million rows loaded in about
 #'   8 seconds, most of it the transfer.
@@ -97,6 +101,7 @@ og_time <- function(
   lanes = NULL,
   lane_palette = NULL,
   span = NULL,
+  span_open = c("whole", "first", "last"),
   max_gap_s = NULL,
   span_max = 3000000,
   time_label = "UTC",
@@ -108,6 +113,7 @@ og_time <- function(
   lat = NULL,
   time = NULL,
   by = NULL,
+  by_label = NULL,
   title = "Track",
   port = NULL
 ) {
@@ -187,6 +193,7 @@ og_time <- function(
   }
   # the map's other layers show the window's rows (the maintainer, 2026-11-22: "By default I wanted only the trip
   # window proper to appear both in space and time"; the window by default, the maintainer's choice when asked)
+  span_open <- match.arg(span_open)
   if (identical(follow, c("window", "span"))) {
     follow <- "window"
   }
@@ -505,7 +512,13 @@ og_time <- function(
       t0 = vs$t0[j],
       t1 = vs$t1[j],
       # the whole series where it is held, else the latest span
-      span = if (whole) "all" else spans[[length(spans)]]$value,
+      span = if (whole && (span_open == "whole" || !length(own))) {
+        "all"
+      } else if (span_open == "first" && length(own)) {
+        own[[1]]$value
+      } else {
+        spans[[length(spans)]]$value
+      },
       spans = spans
     )
   })
@@ -590,6 +603,8 @@ og_time <- function(
   s$state$time <- list(
     config = list(
       by = ctx$by,
+      # none: the column's name
+      by_label = by_label,
       time_label = time_label,
       span_max = span_max,
       span_label = span_label,

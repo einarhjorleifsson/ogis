@@ -1158,7 +1158,7 @@ for (const S of SETS) {
 if (TP) {
   $("g-time").hidden = false;
   // the group's list named by its column (a vessel, a float, an animal), "Group" where there is none
-  if (TP.by) $("g-time").querySelector('label[for="t-vessel"]').dataset.t = TP.by;
+  if (TP.by) $("g-time").querySelector('label[for="t-vessel"]').dataset.t = TP.by_label ?? TP.by;
   if (TP.span_label) $("g-time").querySelector('label[for="t-span"]').dataset.t = TP.span_label;
   $("t-span-row").hidden = TP.vessels.every(v => v.spans.length < 2);
 }
@@ -2732,6 +2732,9 @@ function timeSetup(q) {
   $("t-whole").addEventListener("click", () => tSetWindow(null));
   $("t-cols").addEventListener("change", e => TU?.setSeries(+e.target.dataset.col + 1, { show: e.target.checked }));
   $("t-lanes").style.height = `${TP.lanes.length * LANE_H}px`;
+  // the panel taller by every lane after the second, to 62 % of the page, so the chart keeps its height under many
+  if (TP.lanes.length > 2) document.documentElement.style.setProperty("--timeh",
+    `min(62vh, calc(clamp(230px, 36vh, 360px) + ${(TP.lanes.length - 2) * LANE_H}px))`);
   $("t-lanes").addEventListener("click", e => { const h = tLaneAt(e); if (h) tSetWindow(h.pad); });
   $("t-lanes").addEventListener("mousemove", e => {
     const h = tLaneAt(e);

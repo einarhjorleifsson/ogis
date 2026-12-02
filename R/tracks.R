@@ -44,6 +44,8 @@
 #' @param effort The effort by cell: `TRUE`, summed from the fishing pings' `hours` by vessel, gear and year at `cell`
 #'   degrees; `FALSE`, none; or a table of cells for [og_cells()].
 #' @param cell The cells' side in degrees, when the effort is summed here.
+#' @param span_open With `trip`, what a vessel opens on: `"whole"`, its whole series (the default), `"first"`, its
+#'   first trip, or `"last"`, its latest; as [og_time()]'s.
 #' @param time_label The clock the times are on, shown beside them in the panel ("UTC" by default; "as written" for a
 #'   file whose zone is not known).
 #' @param title The page's title.
@@ -61,9 +63,10 @@
 og_tracks <- function(
   map = NULL, pings = NULL,
   vessel = NULL, time = NULL, lon = NULL, lat = NULL, speed = NULL, activity = NULL, trip = NULL, gear = NULL,
-  hours = NULL, lanes = NULL, marks = NULL, compare = NULL, band = TRUE, fishing = NULL, effort = TRUE, cell = 0.01, time_label = "UTC",
-  title = "Tracks", ...
+  hours = NULL, lanes = NULL, marks = NULL, compare = NULL, band = TRUE, fishing = NULL, effort = TRUE, cell = 0.01,
+  span_open = c("whole", "first", "last"), time_label = "UTC", title = "Tracks", ...
 ) {
+  span_open <- match.arg(span_open)
   if (!inherits(map, "og_map")) {
     # the pings as the first argument, or by name with no map; anything else in the map's place is refused
     if (!is.null(map) && !is.null(pings)) {
@@ -123,6 +126,7 @@ og_tracks <- function(
   # the pings one has and the other has not, and, where the two share their values, for those they give differently
   cmp_marks <- character()
   cmp_lanes <- character()
+  cmp_other <- character()
   pairs <- if (is.null(compare)) list() else if (is.list(compare)) compare else list(compare)
   for (i in seq_along(pairs)) {
     pr <- pairs[[i]]
@@ -149,8 +153,12 @@ og_tracks <- function(
     keep <- if (is.data.frame(x)) vapply(k, function(cn) any(!is.na(x[[cn]])), NA) else c(TRUE, TRUE, shared)
     cmp_marks <- c(cmp_marks, stats::setNames(k, c(paste(lab[1], "only"), paste(lab[2], "only"),
                                                    paste(lab[1], "\u2260", lab[2])))[keep])
+    cmp_other <- c(cmp_other, c(lab[2], lab[1], NA)[keep])
     cmp_lanes <- c(cmp_lanes, stats::setNames(pr, lab)[!pr %in% c(activity, trip, lanes)])
   }
+  # a source held against two others: its marks say against which
+  twice <- names(cmp_marks) %in% names(cmp_marks)[duplicated(names(cmp_marks))]
+  names(cmp_marks)[twice] <- sprintf("%s (against %s)", names(cmp_marks)[twice], cmp_other[twice])
   marks <- c(if (!is.null(marks)) if (is.null(names(marks))) stats::setNames(marks, marks) else marks, cmp_marks)
   if (!length(marks)) marks <- NULL
   popup <- unique(c("vid", "time", speed, activity, trip, gear, unlist(pairs)))
@@ -170,8 +178,8 @@ og_tracks <- function(
     og_time(m, col = !!speed, lanes = if (length(ln)) as.list(ln), marks = !!marks, data = data,
             lane_palette = if (length(lane_pal)) lane_pal,
             time = "time", by = !!sym("vid"),
-            span = if (!is.null(trip)) c(trip = "og_trip"), time_label = time_label, title = title,
-            dots = FALSE)
+            span = if (!is.null(trip)) c(trip = "og_trip"), span_open = span_open, time_label = time_label, title = title,
+            by_label = "Vessel", dots = FALSE)
   }
   # the effort's colours on a dark map (the one made here, or a map given whose first base map is dark): `moss`, dim
   # to pale, unless `palette` is given; magma and the others end dark, and their highest cells are lost on it

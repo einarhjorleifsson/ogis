@@ -23,6 +23,7 @@ og_tracks(
   fishing = NULL,
   effort = TRUE,
   cell = 0.01,
+  span_open = c("whole", "first", "last"),
   time_label = "UTC",
   title = "Tracks",
   ...
@@ -59,6 +60,9 @@ case), or \code{TRUE} in a logical column.}
 degrees; \code{FALSE}, none; or a table of cells for \code{\link[=og_cells]{og_cells()}}.}
 
 \item{cell}{The cells' side in degrees, when the effort is summed here.}
+
+\item{span_open}{With \code{trip}, what a vessel opens on: \code{"whole"}, its whole series (the default), \code{"first"}, its
+first trip, or \code{"last"}, its latest; as \code{\link[=og_time]{og_time()}}'s.}
 
 \item{time_label}{The clock the times are on, shown beside them in the panel ("UTC" by default; "as written" for a
 file whose zone is not known).}

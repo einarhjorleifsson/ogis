@@ -1,3 +1,13 @@
+# ogis 2026.12.02.1
+
+* **A page read a unit at a time.** `og_time(span_open = )` and `og_tracks(span_open = )`: a group opens on its whole
+  series (`"whole"`, as before), on its first span (`"first"`) or its latest (`"last"`); the whole series stays in
+  the list. The time panel is taller by every lane after the second, to 62 % of the page, so the chart keeps its
+  height under many lanes.
+* **Names in the page.** `og_time(by_label = )` names the group's select; `og_tracks()` calls it *Vessel* (the
+  column's name, `vid`, before). In `og_tracks(compare = )`, a source held against two others has its marks told
+  apart: *validated only (against threshold)*.
+
 # ogis 2026.12.02
 
 * **The time panel: a switch for the joining line, and larger labels.** *Joining line*, under *Time* in the side
