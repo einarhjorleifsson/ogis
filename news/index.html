@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ogis</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.02.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.02.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,6 +39,11 @@
       <small>Source: <a href="https://github.com/einarhjorleifsson/ogis/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2026.12.02.4" id="ogis-202612024">ogis 2026.12.02.4<a class="anchor" aria-label="anchor" href="#ogis-202612024"></a></h2>
+<ul><li>
+<strong>An sf line or area is drawn where it is.</strong> A layer given as an sf table of lines or areas had its coordinates cut to seven significant digits on the way to the map (five decimals at a longitude of 13, about a metre): every corner moved, and an outline with close corners could fold over itself and stop the layer with DuckDB’s <em>TopologyException: side location conflict</em>. The shapes are now passed at full precision. Points, and data that are not sf, were not affected.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2026.12.02.3" id="ogis-202612023">ogis 2026.12.02.3<a class="anchor" aria-label="anchor" href="#ogis-202612023"></a></h2>
 <ul><li>

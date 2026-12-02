@@ -157,8 +157,9 @@ and others).
   the panel taller under many lanes, `by_label` and the comparison marks
   told apart; 2026.12.02.2, a numeric legend’s steps round (the default
   limits widened) and `units`; 2026.12.02.3, *Selection* on top of the
-  side panel and the joining line among the layers, the whole suite
-  passing): 2026.12.01,
+  side panel and the joining line among the layers, pushed 2026-12-02 at
+  6bfd850; 2026.12.02.4, an sf line or area passed at full precision,
+  local, the whole suite passing): 2026.12.01,
   [`og_tracks()`](https://einarhjorleifsson.github.io/ogis/reference/og_tracks.md)
   given a map shows the chosen vessel’s pings alone (a layer with rows
   of its own takes the time panel’s group on a map with no data);
