@@ -1,3 +1,11 @@
+# ogis 2026.12.02.2
+
+* **A legend's steps round, with a unit.** A column coloured by number has its default limits (the 1st and 99th
+  percentile) widened to four round steps, so the legend reads 0, 4, 8, 12, 16 where it read 0.152, 3.88, 7.6, 11.3,
+  15; the colours stand at the widened limits. `limits` given are kept, and so are a log or an equal stretch, dates
+  and times. `units = c(speed = "kn")`, on every layer function, gives a column's unit in place of the data's: it
+  follows the legend's last step and the column's name in a popup. `og_tracks(speed_unit = )` does so for the speed.
+
 # ogis 2026.12.02.1
 
 * **A page read a unit at a time.** `og_time(span_open = )` and `og_tracks(span_open = )`: a group opens on its whole

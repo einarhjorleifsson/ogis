@@ -132,6 +132,7 @@
     groups = FALSE
   )
   ctx <- s$ctx_layer
+  ctx$dict <- .og_units(ctx$dict, a$units)
   own <- .og_own_choose(a$choose, ctx)
   con <- ctx$con
   q <- function(v) as.character(DBI::dbQuoteIdentifier(con, v))
@@ -184,7 +185,7 @@
   .og_column_palette(a$palette, NULL, cols)
   colours <- lapply(seq_along(cols), function(i) {
     .og_colour_by(con, src, paste0("og_c", i), paste0("og_c", i), .og_column_palette(a$palette, cols[i], cols),
-                  a$limits, a$stretch, types[[i]])
+                  a$limits, a$stretch, types[[i]], unit = ctx$dict[[cols[i]]]$unit)
   })
   s$state <- .og_keep_value_colours(s$state, cols, colours)
   default <- if (mark == "text") "#1b2a3a" else .og_okabe_ito[1]
@@ -753,6 +754,8 @@
 #' @param labels The columns' names as the popup shows them, in place of the data's: `c(speed = "Speed (knots)")`. By
 #'   default a data frame's column attributes (`label`, `units`) or a parquet file's own dictionary (an entry of
 #'   data-dict.tidyverse.org's format in its metadata, as [og_example()]'s files hold), else the column's name.
+#' @param units The columns' units, in place of the data's: `c(speed = "kn")`. A unit follows the last step of the
+#'   legend of a column coloured by number, and the column's name in a popup.
 #' @param codes The labels of a coded column's values, shown beside each code: a named list by column, each a named
 #'   vector (`c("6" = "bottom trawl")`) or a table of code and label; by default the dictionary's, where it has them.
 #' @param hover A column whose value is shown beside the pointer.
@@ -797,7 +800,7 @@ og_point <- function(
   map, data = NULL, lon = NULL, lat = NULL,
   colour = NULL, size = NULL, stroke = NULL, opacity = NULL, whole = NULL, thin = TRUE,
   palette = NULL, limits = NULL, stretch = NULL, legend = TRUE,
-  popup = TRUE, labels = NULL, codes = NULL, hover = NULL, choose = NULL, search = NULL,
+  popup = TRUE, labels = NULL, units = NULL, codes = NULL, hover = NULL, choose = NULL, search = NULL,
   name = NULL, id = NULL, info = NULL, section = "Layers", visible = TRUE,
   minzoom = NULL, maxzoom = NULL, ...
 ) {
@@ -805,7 +808,7 @@ og_point <- function(
     lon = lon, lat = lat, colour = rlang::enquo(colour), size = rlang::enquo(size), stroke = stroke, opacity = opacity,
     whole = whole, thin = thin,
     palette = palette, limits = limits, stretch = stretch, legend = legend, popup = rlang::enquo(popup),
-    labels = labels, codes = codes, hover = rlang::enquo(hover), choose = rlang::enquo(choose), search = rlang::enquo(search), name = name, id = id, info = info, section = section,
+    labels = labels, units = units, codes = codes, hover = rlang::enquo(hover), choose = rlang::enquo(choose), search = rlang::enquo(search), name = name, id = id, info = info, section = section,
     visible = visible, minzoom = minzoom, maxzoom = maxzoom
   ), rlang::enquos(...), "og_point")
   .og_scope()
@@ -818,14 +821,14 @@ og_line <- function(
   map, data = NULL,
   colour = NULL, linewidth = NULL, opacity = NULL, whole = NULL,
   palette = NULL, limits = NULL, stretch = NULL, legend = TRUE,
-  popup = TRUE, labels = NULL, codes = NULL, hover = NULL, choose = NULL, search = NULL,
+  popup = TRUE, labels = NULL, units = NULL, codes = NULL, hover = NULL, choose = NULL, search = NULL,
   name = NULL, id = NULL, info = NULL, section = "Layers", visible = TRUE,
   minzoom = NULL, maxzoom = NULL, ...
 ) {
   a <- .og_mark_args(list(
     colour = rlang::enquo(colour), linewidth = rlang::enquo(linewidth), opacity = opacity, whole = whole,
     palette = palette, limits = limits, stretch = stretch, legend = legend, popup = rlang::enquo(popup),
-    labels = labels, codes = codes, hover = rlang::enquo(hover), choose = rlang::enquo(choose), search = rlang::enquo(search), name = name, id = id, info = info, section = section,
+    labels = labels, units = units, codes = codes, hover = rlang::enquo(hover), choose = rlang::enquo(choose), search = rlang::enquo(search), name = name, id = id, info = info, section = section,
     visible = visible, minzoom = minzoom, maxzoom = maxzoom
   ), rlang::enquos(...), "og_line")
   .og_scope()
@@ -838,7 +841,7 @@ og_segment <- function(
   map, data = NULL, lon = NULL, lat = NULL, lon_end, lat_end,
   colour = NULL, linewidth = NULL, opacity = NULL, whole = NULL,
   palette = NULL, limits = NULL, stretch = NULL, legend = TRUE,
-  popup = TRUE, labels = NULL, codes = NULL, hover = NULL, choose = NULL, search = NULL,
+  popup = TRUE, labels = NULL, units = NULL, codes = NULL, hover = NULL, choose = NULL, search = NULL,
   name = NULL, id = NULL, info = NULL, section = "Layers", visible = TRUE,
   minzoom = NULL, maxzoom = NULL, ...
 ) {
@@ -847,7 +850,7 @@ og_segment <- function(
     lat_end = .og_one_col(rlang::enquo(lat_end), "lat_end"),
     colour = rlang::enquo(colour), linewidth = rlang::enquo(linewidth), opacity = opacity, whole = whole,
     palette = palette, limits = limits, stretch = stretch, legend = legend, popup = rlang::enquo(popup),
-    labels = labels, codes = codes, hover = rlang::enquo(hover), choose = rlang::enquo(choose), search = rlang::enquo(search), name = name, id = id, info = info, section = section,
+    labels = labels, units = units, codes = codes, hover = rlang::enquo(hover), choose = rlang::enquo(choose), search = rlang::enquo(search), name = name, id = id, info = info, section = section,
     visible = visible, minzoom = minzoom, maxzoom = maxzoom
   ), rlang::enquos(...), "og_segment")
   .og_scope()
@@ -860,14 +863,14 @@ og_polygon <- function(
   map, data = NULL,
   colour = NULL, fill = NULL, linewidth = NULL, opacity = NULL, whole = NULL,
   palette = NULL, limits = NULL, stretch = NULL, legend = TRUE,
-  popup = TRUE, labels = NULL, codes = NULL, hover = NULL, choose = NULL, search = NULL,
+  popup = TRUE, labels = NULL, units = NULL, codes = NULL, hover = NULL, choose = NULL, search = NULL,
   name = NULL, id = NULL, info = NULL, section = "Layers", visible = TRUE,
   minzoom = NULL, maxzoom = NULL, ...
 ) {
   a <- .og_mark_args(list(
     colour = rlang::enquo(colour), fill = rlang::enquo(fill), linewidth = rlang::enquo(linewidth),
     opacity = opacity, whole = whole, palette = palette, limits = limits, stretch = stretch, legend = legend,
-    popup = rlang::enquo(popup), labels = labels, codes = codes, hover = rlang::enquo(hover),
+    popup = rlang::enquo(popup), labels = labels, units = units, codes = codes, hover = rlang::enquo(hover),
     choose = rlang::enquo(choose), search = rlang::enquo(search), name = name, id = id,
     info = info, section = section, visible = visible, minzoom = minzoom, maxzoom = maxzoom
   ), rlang::enquos(...), "og_polygon")
@@ -882,7 +885,7 @@ og_text <- function(
   colour = NULL, size = NULL, opacity = NULL, whole = NULL, label,
   angle = NULL, priority = NULL, fontface = NULL, offset = NULL, overlap = FALSE,
   palette = NULL, limits = NULL, stretch = NULL, legend = FALSE,
-  popup = FALSE, labels = NULL, codes = NULL, hover = NULL, choose = NULL, search = NULL,
+  popup = FALSE, labels = NULL, units = NULL, codes = NULL, hover = NULL, choose = NULL, search = NULL,
   name = NULL, id = NULL, info = NULL, section = "Layers", visible = TRUE,
   minzoom = NULL, endzoom = NULL, maxzoom = NULL, ...
 ) {
@@ -892,7 +895,7 @@ og_text <- function(
     label = rlang::enquo(label), angle = rlang::enquo(angle), priority = rlang::enquo(priority),
     fontface = rlang::enquo(fontface), offset = rlang::enquo(offset), overlap = overlap,
     palette = palette, limits = limits, stretch = stretch, legend = legend,
-    popup = rlang::enquo(popup), labels = labels, codes = codes, hover = rlang::enquo(hover),
+    popup = rlang::enquo(popup), labels = labels, units = units, codes = codes, hover = rlang::enquo(hover),
     choose = rlang::enquo(choose), search = rlang::enquo(search), name = name, id = id,
     info = info, section = section, visible = visible, minzoom = rlang::enquo(minzoom), endzoom = rlang::enquo(endzoom),
     maxzoom = maxzoom
@@ -1071,7 +1074,7 @@ og_path <- function(
   map, data = NULL, lon = NULL, lat = NULL, group = NULL, time, max_gap_s = Inf,
   colour = NULL, linewidth = NULL, opacity = NULL, whole = NULL,
   palette = NULL, limits = NULL, stretch = NULL, legend = TRUE,
-  popup = TRUE, labels = NULL, codes = NULL, hover = NULL, choose = NULL,
+  popup = TRUE, labels = NULL, units = NULL, codes = NULL, hover = NULL, choose = NULL,
   name = NULL, id = NULL, info = NULL, section = "Layers", visible = TRUE,
   minzoom = NULL, maxzoom = NULL, ...
 ) {
@@ -1108,6 +1111,7 @@ og_path <- function(
   if (is.null(ctx$time) || !identical(ctx$time, tcol)) {
     stop(sprintf("og_path(): no column %s in the data to order the rows by.", tcol), call. = FALSE)
   }
+  ctx$dict <- .og_units(ctx$dict, units)
   con <- ctx$con
   q <- function(v) as.character(DBI::dbQuoteIdentifier(con, v))
   nm <- .og_layer_names(s$state, name, "Paths", id)
@@ -1155,7 +1159,7 @@ og_path <- function(
       lines_src)
   }
   colours <- if (length(cc)) {
-    .og_colour_by(con, lines_src, "og_c1", "og_c1", .og_column_palette(palette, cc, cc), limits, stretch, type)
+    .og_colour_by(con, lines_src, "og_c1", "og_c1", .og_column_palette(palette, cc, cc), limits, stretch, type, unit = ctx$dict[[cc]]$unit)
   }
   s$state <- .og_keep_value_colours(s$state, cc, list(colours))
   fixed <- if (is.null(col)) .og_okabe_ito[1] else if (!is.null(col$value)) .og_hex(col$value)
@@ -1368,6 +1372,17 @@ og_path <- function(
 .og_dict_merge <- function(a, b) {
   for (cc in names(b)) a[[cc]] <- utils::modifyList(b[[cc]], .og_or(a[[cc]], list()))
   a
+}
+
+# The call's `units` (column = unit) laid over the data's dictionary
+.og_units <- function(dict, units) {
+  if (is.null(units)) return(dict)
+  if (!is.character(units) || is.null(names(units)) || !all(nzchar(names(units)))) {
+    stop("`units` is a named character vector, a column's name to its unit: c(speed = \"kn\").", call. = FALSE)
+  }
+  dict <- .og_or(dict, list())
+  for (cc in names(units)) dict[[cc]] <- utils::modifyList(.og_or(dict[[cc]], list()), list(unit = units[[cc]]))
+  dict
 }
 
 # A layer's columns as its popup shows them: the call's `labels` (column = label) and `codes` (column = a named vector,

@@ -100,7 +100,7 @@ The studies are under `$FISHYDATA/archive/` (`2026-11-11-rebelrebel-*` and other
 
 ## State (2026-12-01)
 
-- **Local, not pushed** (commits on `main` after 424c1b3; 2026.12.01.2, the effort in `moss` on a dark map; 2026.12.02, a switch for the time panel's joining line and its labels larger; 2026.12.02.1, `span_open`, the panel taller under many lanes, `by_label` and the comparison marks told apart, the whole suite passing, 1,875): 2026.12.01, `og_tracks()` given a map shows the
+- **Local, not pushed** (commits on `main` after 424c1b3; 2026.12.01.2, the effort in `moss` on a dark map; 2026.12.02, a switch for the time panel's joining line and its labels larger; 2026.12.02.1, `span_open`, the panel taller under many lanes, `by_label` and the comparison marks told apart; 2026.12.02.2, a numeric legend's steps round (the default limits widened) and `units`, the whole suite passing, 1,883): 2026.12.01, `og_tracks()` given a map shows the
   chosen vessel's pings alone (a layer with rows of its own takes the time panel's group on a map with no data);
   2026.12.01.1, new defaults at the maintainer's word ("move the new defaults into ogis"): four key-free base maps
   (`dark`, `light`, `satellite`, `osm`), `og_tracks()` opening on `dark` with the speed from pale yellow to purple,

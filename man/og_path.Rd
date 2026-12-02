@@ -22,6 +22,7 @@ og_path(
   legend = TRUE,
   popup = TRUE,
   labels = NULL,
+  units = NULL,
   codes = NULL,
   hover = NULL,
   choose = NULL,
@@ -88,6 +89,9 @@ name, its unit beside it and its description behind it, where the data's diction
 \item{labels}{The columns' names as the popup shows them, in place of the data's: \code{c(speed = "Speed (knots)")}. By
 default a data frame's column attributes (\code{label}, \code{units}) or a parquet file's own dictionary (an entry of
 data-dict.tidyverse.org's format in its metadata, as \code{\link[=og_example]{og_example()}}'s files hold), else the column's name.}
+
+\item{units}{The columns' units, in place of the data's: \code{c(speed = "kn")}. A unit follows the last step of the
+legend of a column coloured by number, and the column's name in a popup.}
 
 \item{codes}{The labels of a coded column's values, shown beside each code: a named list by column, each a named
 vector (\code{c("6" = "bottom trawl")}) or a table of code and label; by default the dictionary's, where it has them.}

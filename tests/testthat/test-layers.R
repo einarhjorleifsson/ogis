@@ -15,7 +15,7 @@ test_that("every layer function takes its arguments in the plan's one order", {
     "colour", "fill", "size", "stroke", "linewidth", "opacity", "whole", "thin", "label",
     "angle", "priority", "fontface", "offset", "overlap", # a text's own looks
     "palette", "limits", "breaks", "stretch", "legend",
-    "popup", "labels", "codes", "hover", "choose", "search",
+    "popup", "labels", "units", "codes", "hover", "choose", "search",
     "name", "id", "info", "section", "visible",
     "minzoom", "endzoom", "maxzoom", "..."
   )
@@ -79,14 +79,26 @@ test_that("colours by the data: Okabe-Ito to eight values, Paired to twelve, Gla
   d <- data.frame(lon = 1:5 / 100, lat = 60, k = c("rare", "common", "common", "common", "mid"))
   d$k[5] <- "common"
   expect_equal(paint(og_point(d, colour = k))[["circle-color"]][[3]], "common")
-  # numbers: viridis over the 1st to 99th percentile, or the limits given
+  # numbers: viridis over the 1st to 99th percentile, widened to round steps, or the limits given
   n <- data.frame(lon = 1:101 / 100, lat = 60, v = 0:100)
   e <- paint(og_point(n, colour = v))[["circle-color"]]
   expect_equal(e[[1]], "case")
   stops <- e[[3]]
-  expect_equal(stops[[4]], 1)
+  expect_equal(stops[[4]], 0)
   expect_equal(stops[[5]], .og_viridis[1])
-  expect_equal(stops[[length(stops) - 1]], 99)
+  expect_equal(stops[[length(stops) - 1]], 100)
+  labs <- function(m) vapply(layer(m)$legend, `[[`, "", "label")
+  expect_identical(labs(og_point(n, colour = v)), c("\u2264 0", "25", "50", "75", "\u2265 100"))
+  # the percentiles 0.15 and 15.05: steps of 4 from 0
+  sp <- data.frame(lon = 1:1001 / 1e4, lat = 60, speed = seq(0, 15.2, length.out = 1001))
+  expect_identical(labs(og_point(sp, colour = speed)), c("\u2264 0", "4", "8", "12", "\u2265 16"))
+  # a unit, the call's or the column's own, after the last step
+  expect_identical(labs(og_point(sp, colour = speed, units = c(speed = "kn")))[5], "\u2265 16 kn")
+  attr(sp$speed, "units") <- "knots"
+  expect_identical(labs(og_point(sp, colour = speed))[5], "\u2265 16 knots")
+  expect_error(og_point(sp, colour = speed, units = "kn"), "named")
+  # limits given are kept as they are
+  expect_identical(labs(og_point(n, colour = v, limits = c(10, 50)))[c(1, 5)], c("\u2264 10", "\u2265 50"))
   e2 <- paint(og_point(n, colour = v, limits = c(10, 50)))[["circle-color"]][[3]]
   expect_equal(c(e2[[4]], e2[[length(e2) - 1]]), c(10, 50))
   expect_error(og_point(n, colour = v, limits = c(5, 1)), "lower first")

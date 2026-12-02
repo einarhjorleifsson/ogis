@@ -106,10 +106,24 @@
   list(values = vals[seq_len(k)], colours = vapply(pal[seq_len(k)], .og_hex, "", USE.NAMES = FALSE))
 }
 
+# Two limits widened to four round steps (1, 1.5, 2, 2.5, 3, 4, 5, 6 or 8 times a power of ten), from a multiple of the
+# step: 0.15 and 15.05 become 0 and 16. As they are where they are not two rising numbers
+.og_round_limits <- function(lim, round = TRUE) {
+  if (!round || length(lim) != 2 || anyNA(lim) || !all(is.finite(lim)) || !(lim[2] > lim[1])) return(lim)
+  raw <- (lim[2] - lim[1]) / 4
+  p <- 10^floor(log10(raw))
+  for (step in c(1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 15, 20) * p) {
+    lo <- floor(lim[1] / step + 1e-9) * step
+    if (step >= raw * (1 - 1e-9) && lo + 4 * step >= lim[2] - 1e-9 * step) return(c(lo, lo + 4 * step))
+  }
+  lim
+}
+
 # A column's colours and legend, read from the data on `con`: list(colour = a MapLibre expression, legend, kind).
 # `src` holds `column` as the tiles carry it, the property `prop`: text for discrete values, a number for continuous
 # ones (a date or a time as its seconds); `type` is the original column's (.og_column_type()).
-.og_colour_by <- function(con, src, column, prop, palette = NULL, limits = NULL, stretch = NULL, type = NULL) {
+.og_colour_by <- function(con, src, column, prop, palette = NULL, limits = NULL, stretch = NULL, type = NULL,
+                          unit = NULL) {
   q <- function(v) as.character(DBI::dbQuoteIdentifier(con, v))
   if (is.null(type)) {
     type <- .og_column_type(con, src, column)
@@ -151,7 +165,8 @@
     }
     limits
   } else {
-    unlist(v$lim)
+    # numbers on a linear stretch: widened to the nearest round steps, so the legend's five read 0, 4, 8, 12, 16
+    .og_round_limits(unlist(v$lim), round = stretch == "linear" && (is.null(type$format) || is.null(type$format(1))))
   }
   if (length(lim) != 2 || anyNA(lim)) {
     lim <- c(0, 1)
@@ -184,7 +199,8 @@
   legend <- lapply(c(1, 3, 5, 7, 9), function(j) {
     list(swatch = list(dot = pal[j]),
          label = paste0(if (j == 1) paste0(intToUtf8(8804), " ") else if (j == 9) paste0(intToUtf8(8805), " ") else "",
-                        type$format(stops[j]) %||% fmt(stops[j])))
+                        type$format(stops[j]) %||% fmt(stops[j]),
+                        if (j == 9 && is.character(unit) && length(unit) == 1 && nzchar(unit)) paste0(" ", unit)))
   })
   list(colour = colour, legend = legend, kind = "continuous", limits = lim, stretch = stretch, stops = stops)
 }

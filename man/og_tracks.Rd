@@ -24,6 +24,7 @@ og_tracks(
   effort = TRUE,
   cell = 0.01,
   span_open = c("whole", "first", "last"),
+  speed_unit = NULL,
   time_label = "UTC",
   title = "Tracks",
   ...
@@ -63,6 +64,9 @@ degrees; \code{FALSE}, none; or a table of cells for \code{\link[=og_cells]{og_c
 
 \item{span_open}{With \code{trip}, what a vessel opens on: \code{"whole"}, its whole series (the default), \code{"first"}, its
 first trip, or \code{"last"}, its latest; as \code{\link[=og_time]{og_time()}}'s.}
+
+\item{speed_unit}{The speed's unit (\code{"kn"}), shown after the last step of the pings' legend and in their popup:
+by default the column's own, where the data give one.}
 
 \item{time_label}{The clock the times are on, shown beside them in the panel ("UTC" by default; "as written" for a
 file whose zone is not known).}

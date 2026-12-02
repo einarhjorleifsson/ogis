@@ -204,6 +204,17 @@ test_that("the group's select is called Vessel, and a source compared twice has 
   expect_true("mine only" %in% vapply(one$marks, function(x) x$label, ""))
 })
 
+test_that("speed_unit: the unit after the last step of the pings' legend", {
+  skip_if_no_spatial()
+  leg <- function(...) {
+    ls <- og_tracks(track_pings(), effort = FALSE, ...)$config$layers
+    p <- ls[[which(vapply(ls, function(l) identical(l$id, "pings"), NA))]]
+    vapply(p$colour$options[[1]]$legend %||% p$legend, `[[`, "", "label")
+  }
+  expect_match(utils::tail(leg(speed_unit = "kn"), 1), " kn$")
+  expect_false(grepl("kn$", utils::tail(leg(), 1)))
+})
+
 test_that("in the page, the time panel is taller under many lanes", {
   skip_if_no_spatial()
   skip_if_no_chrome()
