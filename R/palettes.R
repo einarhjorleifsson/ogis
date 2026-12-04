@@ -47,8 +47,28 @@
 #'   offered to the grid.
 #' @export
 #' @examples
-#' vapply(og_palettes(), `[[`, "", "id")
-#' vapply(og_basemaps(), `[[`, "", "id")
+#' # The palettes, and what each is for
+#' p <- og_palettes()
+#' data.frame(id = vapply(p, `[[`, "", "id"),
+#'            use = vapply(p, function(x) paste(x$use, collapse = ", "), ""))
+#'
+#' # The base maps: the first is the one a map opens on
+#' b <- og_basemaps()
+#' data.frame(id = vapply(b, `[[`, "", "id"), label = vapply(b, `[[`, "", "label"))
+#'
+#' \donttest{
+#' positions <- og_example("trawlsurvey")
+#'
+#' # A map that opens on the dark grey base map, the others still to choose from
+#' og_map(positions, basemaps = og_basemaps("dark")) |> og_point(colour = speed)
+#'
+#' # Only two to choose from
+#' ids <- vapply(b, `[[`, "", "id")
+#' og_map(positions, basemaps = b[ids %in% c("light", "satellite")]) |> og_point()
+#'
+#' # A palette by name for a layer's colours
+#' positions |> og_point(colour = speed, palette = "plasma")
+#' }
 og_palettes <- function() {
   p <- function(id, source, colors, label = id, use = "grid") {
     list(id = id, label = label, source = source, colors = colors, use = use)

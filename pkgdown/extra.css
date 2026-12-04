@@ -1,0 +1,3 @@
+/* No "On this page" list beside a page (the maintainer, 2026-12-04): the text and its maps take the width */
+aside:has(#toc) { display: none; }
+main:has(+ aside #toc) { flex: 0 0 100%; width: 100%; max-width: 62rem; }

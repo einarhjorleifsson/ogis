@@ -88,20 +88,23 @@ Another vector layer, or a grid layer of \code{\link[=og_layer]{og_layer()}}'s n
 made by a server.
 }
 \examples{
-places <- sf::st_as_sf(
-  data.frame(name = c("Skagen", "Hirtshals"), lon = c(10.59, 9.96), lat = c(57.72, 57.59)),
-  coords = c("lon", "lat"), crs = 4326
-)
-layer <- og_layer(
-  "places", "geojson", label = "Places", data = places,
-  style = list(list(id = "places-dot", type = "circle", paint = list("circle-color" = "#d9822b"))),
-  popup = list(click = "places-dot", title = "name")
-)
-m <- og_map(og_section("ref", "Reference", list(layer)),
-            title = "Two harbours", view = list(center = c(10.3, 57.6), zoom = 8))
-d <- og_bundle(m, file.path(tempdir(), "two_harbours"), overwrite = TRUE)
-list.files(d, recursive = TRUE)
-# utils::browseURL(file.path(d, "index.html"))  # opens it in a browser
+\donttest{
+# A map as a folder: its index.html opens in a browser with no R and no server
+m <- og_map(og_example("trawlsurvey"), title = "Groundfish survey") |>
+  og_point(colour = c(behaviour, speed), popup = c(vid, time, speed), name = "Positions") |>
+  og_line(og_example("trawlsurveytows"), name = "Tows")
+dir <- og_bundle(m, file.path(tempdir(), "survey_map"), overwrite = TRUE)
+list.files(dir)
+# utils::browseURL(file.path(dir, "index.html"))  # opens it
+
+# To share it, share the folder: zipped, on a shared drive, or on a web server
+# utils::zip("survey_map.zip", dir)
+
+# Layers sent as tiles are written to a deepest zoom; a lower one makes a lighter folder
+pings <- og_map(og_example("dansk")) |> og_point(colour = behaviour, whole = FALSE)
+light <- og_bundle(pings, file.path(tempdir(), "pings_map"), maxzoom = 8, overwrite = TRUE)
+sum(file.size(list.files(light, recursive = TRUE, full.names = TRUE))) / 1e6  # MB
+}
 }
 \seealso{
 \code{\link[=og_serve]{og_serve()}}, which serves the map from this R session instead.

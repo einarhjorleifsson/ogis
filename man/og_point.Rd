@@ -301,12 +301,52 @@ data stay in DuckDB and reach the page as vector tiles, so a map of millions of 
 change in the page.
 }
 \examples{
+# At the console a map opens when printed; elsewhere its summary is printed.
 \donttest{
-m <- og_example("dansk") |>
-  og_point(colour = c(behaviour, speed), popup = c(vessel_id, time_stamp, speed))
-format(m)
-og_map(og_example("trawlsurveytows")) |> og_line(name = "Tows") |> format()
-og_example("dansk_harbours") |> og_polygon(fill = "#d9822b", popup = SI_HARB) |> format()
+positions <- og_example("trawlsurvey")
+tows <- og_example("trawlsurveytows")
+harbours <- og_example("dansk_harbours")
+
+# Points, coloured by a column: a legend, and a click shows the row
+positions |> og_point(colour = behaviour)
+
+# A number: its palette, the values at the palette's ends, and its unit
+positions |>
+  og_point(colour = speed, palette = "inferno", limits = c(0, 12), units = c(speed = "kn"))
+
+# Several columns to colour by, chosen in the side panel; the popup's columns named
+positions |>
+  og_point(colour = c(behaviour, speed), popup = c(vid, time, speed),
+           labels = c(vid = "Vessel", speed = "Speed"), name = "Positions")
+
+# Rows to show chosen in the side panel: vessels as boxes to tick, speed as a slider
+positions |> og_point(colour = behaviour, choose = c(vid, speed))
+
+# One colour, a size that stays, half see-through
+positions |> og_point(colour = "#00a5c8", size = 4, opacity = 0.5)
+
+# Rings: the fast positions ringed over the others
+og_map(positions) |>
+  og_point(colour = behaviour, name = "Positions") |>
+  og_point(dplyr::filter(positions, speed > 12), colour = "#00a5c8", size = 14, stroke = 2,
+           name = "Over 12 knots")
+
+# Lines, found by their id in the Find box
+og_map() |> og_line(tows, popup = id.lgs, search = id.lgs, name = "Tows")
+
+# Areas, filled; and their outlines alone
+harbours |> og_polygon(fill = "#d9822b", popup = SI_HARB)
+harbours |> og_polygon(fill = NA, colour = "#b2182b")
+
+# Text: each harbour's id written inside it
+og_map(view = list(bounds = c(8, 54.5, 13, 58))) |>
+  og_polygon(harbours, fill = "#d9822b", name = "Harbours") |>
+  og_text(harbours, label = SI_HARB, name = "Harbour ids")
+
+# Layers in two boxes of the side panel, one of them off when the page opens
+og_map(positions) |>
+  og_point(colour = behaviour, name = "Positions") |>
+  og_line(tows, name = "Tows", section = "Reference", visible = FALSE)
 }
 }
 \seealso{

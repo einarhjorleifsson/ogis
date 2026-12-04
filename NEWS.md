@@ -1,3 +1,24 @@
+# ogis 2026.12.04
+
+- **The documentation made practical**, in the manner of leaflet's (the maintainer: "ogis needs more practial
+  documentation both the function documentation examples as well as the articles. Details on how the left-sided menu
+  works"). *Get started* is now short: what ogis is, installing it, a map in four steps, and where to read next. Its
+  former sections moved, as they were, into articles by topic: *Layers* (new: a table of the layer functions, the
+  data they take, colour, size and opacity), *The sea floor*, *Values by cell, and place names*, and *Base maps*.
+- **Two new articles.** *The side panel* goes through the panel from its top to its foot, each control with the
+  argument behind it: a layer's row (`name`, `info`, `visible`), boxes (`section`), *Colour by* and *On top*,
+  choosing rows (`choose`, on the map and on a layer), *Find* (`search`), a click's popup, and the link that keeps
+  every choice. *Showing and sharing a map* sets printing, a document's chunk and `og_bundle()` side by side.
+- **Examples in the help pages** of `og_map()`, the layer functions, `og_path()`, `og_basemaps()`, `og_serve()` and
+  `og_bundle()` rewritten as short cases on the example data, each under a comment that says what it shows. All 29
+  example files run (`devtools::run_examples(run_donttest = TRUE)`).
+- **The site**: the articles grouped in its menu (*The basics*, *Kinds of map*, *Beyond*), and no "On this page"
+  list beside a page (the maintainer: "skp that altogether"; `pkgdown/extra.css`). The maps of the new articles
+  open on the dark grey base map, `og_basemaps("dark")`.
+- **Found, not fixed**: `og_map()` started from data (the pipe) drops `texts`, `languages`, `language`, `locales`,
+  `about`, `palette` and `palettes` without a word; they reach the page only from a map of `og_section()`s. The side
+  panel's article says so.
+
 # ogis 2026.12.02.9
 
 * **`og_tracks(data = )`.** The pings are `data`, as in the layer functions (`og_point(map, data)`), where they were

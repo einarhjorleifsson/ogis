@@ -41,22 +41,32 @@
 #' @examples
 #' # Opens a map in RStudio's Viewer (or a browser) when run by hand, e.g. by example(og_serve)
 #' if (interactive()) {
-#'   harbours <- og_layer(
-#'     "harbours", "vector", label = "Harbours",
-#'     tiles = og_tiles_table(og_example("dansk_harbours"), properties = "SI_HARB"),
-#'     style = list(list(id = "harbours-fill", type = "fill", "source-layer" = "features",
-#'                       paint = list("fill-color" = "#d9822b"))),
-#'     popup = list(click = "harbours-fill", title = "SI_HARB")
-#'   )
-#'   m <- og_map(og_section("ref", "Reference", list(harbours)),
-#'               title = "Danish harbours", view = list(center = c(10.5, 56), zoom = 7))
+#'   m <- og_map(og_example("trawlsurvey"), title = "Groundfish survey") |>
+#'     og_point(colour = c(behaviour, speed), name = "Positions")
+#'
+#'   # Printing a map serves it: these two lines do the same
+#'   m
 #'   og_serve(m)
-#'   # again, opening on the ocean base map (it replaces the first):
-#'   # og_serve(m, query = list(base = "ocean"))
-#'   # with notes pinned on the map, kept in a file:
-#'   # og_serve(m, notes = "harbour_notes.geojson"); og_notes("harbour_notes.geojson")
-#'   # og_stop() # when done
+#'
+#'   # At an address of your choosing, http://localhost:8800, beside the one above
+#'   og_serve(m, port = 8800)
+#'
+#'   # Opening as a reader left it: coloured by speed, on the dark base map (the names are those
+#'   # of the page's address, which the link button in the side panel copies)
+#'   og_serve(m, query = list(positions_by = "speed", base = "dark"))
+#'
+#'   # With notes pinned on the map by its readers, kept in a file and read in R
+#'   notes <- file.path(tempdir(), "survey_notes.geojson")
+#'   og_serve(m, notes = notes)
+#'   # og_notes(notes)
+#'
+#'   # Stop serving: the map on one port, then every map
+#'   og_stop(8800)
+#'   og_stop()
 #' }
+#'
+#' # In a script run by Rscript, keep serving until stopped (Ctrl-C):
+#' # og_serve(m, port = 8800, wait = TRUE)
 og_serve <- function(
   map,
   port = NULL,

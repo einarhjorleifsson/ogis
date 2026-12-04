@@ -697,6 +697,38 @@ og_section <- function(id, title = id, layers, open = TRUE) {
 #' @return An `og_map`: `config` (what the page is sent) and `layers`.
 #' @export
 #' @examples
+#' # At the console a map opens when printed; elsewhere its summary is printed.
+#' \donttest{
+#' positions <- og_example("trawlsurvey")
+#' tows <- og_example("trawlsurveytows")
+#'
+#' # A map from data: the layer functions draw its rows
+#' og_map(positions, title = "Groundfish survey") |>
+#'   og_path(group = vid, time = time, name = "Tracks") |>
+#'   og_point(colour = behaviour, name = "Positions")
+#'
+#' # A map with no data of its own: each layer brings its rows
+#' og_map(title = "Groundfish survey") |>
+#'   og_line(tows, name = "Tows") |>
+#'   og_point(positions, colour = behaviour, name = "Positions")
+#'
+#' # Opening on the dark base map, and on a view of your choosing (west, south, east, north)
+#' og_map(positions, basemaps = og_basemaps("dark"),
+#'        view = list(bounds = c(-25, 65, -21, 67))) |>
+#'   og_point(colour = speed)
+#'
+#' # Rows chosen for every layer at once, above the side panel's boxes: here by vessel
+#' og_map(positions, choose = vid) |>
+#'   og_path(group = vid, time = time, name = "Tracks") |>
+#'   og_point(colour = behaviour, name = "Positions")
+#'
+#' # A box of the side panel folded when the page opens, and its layer drawn under the others
+#' og_map(positions, sections = list(Reference = list(open = FALSE)), order = "tows") |>
+#'   og_point(colour = behaviour, name = "Positions") |>
+#'   og_line(tows, id = "tows", name = "Tows", section = "Reference")
+#' }
+#'
+#' # In MapLibre's own terms: layers made by hand, in sections
 #' harbours <- og_layer(
 #'   "harbours", "vector", label = "Harbours",
 #'   tiles = function(z, x, y) raw(0),

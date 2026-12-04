@@ -85,3 +85,23 @@ reference:
   - dansk_relief
   - trawlsurvey
   - trawlsurveytows
+
+articles:
+- title: "The basics"
+  navbar: ~
+  contents:
+  - articles/layers
+  - articles/side-panel
+  - articles/basemaps
+  - articles/share
+- title: "Kinds of map"
+  navbar: "Kinds of map"
+  contents:
+  - articles/labels
+  - articles/sea-floor
+  - articles/cells
+  - articles/tracks
+- title: "Beyond"
+  navbar: "Beyond"
+  contents:
+  - articles/own-page

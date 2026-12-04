@@ -135,9 +135,26 @@ tracks of drifters, tagged animals, gliders and ships. A silence longer than \co
 the column's value changes, each run in its value's colour, and stays joined across the change.
 }
 \examples{
+# At the console a map opens when printed; elsewhere its summary is printed.
 \donttest{
-m <- og_map(og_example("dansk")) |>
-  og_path(group = vessel_id, time = time_stamp, colour = behaviour, max_gap_s = 3600)
-format(m)
+positions <- og_example("trawlsurvey")
+
+# One line through each vessel's positions, in the order of time
+og_map(positions) |>
+  og_path(group = vid, time = time, name = "Tracks")
+
+# Broken where a vessel was silent for more than an hour, so no gap is drawn as sailed
+og_map(positions) |>
+  og_path(group = vid, time = time, max_gap_s = 3600)
+
+# Coloured by a column: the line is cut where the value changes, each run in its colour
+og_map(positions) |>
+  og_path(group = vid, time = time, colour = behaviour,
+          palette = c(hauling = "#c0392b", "not hauling" = "#95a5a6"))
+
+# The usual pair: the track under its positions, on the dark base map
+og_map(positions, basemaps = og_basemaps("dark")) |>
+  og_path(group = vid, time = time, colour = "#9aa7b4", name = "Tracks") |>
+  og_point(colour = speed, name = "Positions")
 }
 }
