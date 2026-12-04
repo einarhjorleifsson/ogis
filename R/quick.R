@@ -113,7 +113,7 @@
   list(
     data = p$data, choose_q = p$choose_q,
     layers = list(), tables = list(), boxes = list(), title = p$title, port = p$port, sections = p$sections,
-    order = p$order, view = p$view, basemaps = p$basemaps, scripts = state$scripts
+    order = p$order, view = p$view, basemaps = p$basemaps, page = p$page, scripts = state$scripts
   )
 }
 
@@ -546,7 +546,7 @@ og_add_layer <- function(map, layer, section = "Layers") {
       cfg
     },
     basemaps = state$basemaps %||% bases
-  )))
+  ), state$page))
   # the time panel (og_time()): its config for the page, its series for the server and its tables
   if (!is.null(state$time)) {
     m$config$time <- state$time$config

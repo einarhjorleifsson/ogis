@@ -1,3 +1,13 @@
+# ogis 2026.12.04.1
+
+- **A map started from data keeps the page's own settings.** `og_map(data, ...)` and `og_map()` with no data dropped
+  `texts`, `languages`, `language`, `locales`, `about`, `palette` and `palettes` without a word, so a map made with
+  the pipe had no About box, one language and the default palettes whatever was asked; they reached the page only
+  from a map of `og_section()`s. They are now kept until the layer functions make the map. Found while writing the
+  side panel's article, which shows both. Tried in a page: the language buttons, the title and a layer's name in
+  each language, the About box's paragraphs. The eight map scripts of a project that uses ogis give the same maps
+  before and after (their configs equal, a `choose`'s extents put in one order: DuckDB returns those in any).
+
 # ogis 2026.12.04
 
 - **The documentation made practical**, in the manner of leaflet's (the maintainer: "ogis needs more practial
@@ -15,9 +25,6 @@
 - **The site**: the articles grouped in its menu (*The basics*, *Kinds of map*, *Beyond*), and no "On this page"
   list beside a page (the maintainer: "skp that altogether"; `pkgdown/extra.css`). The maps of the new articles
   open on the dark grey base map, `og_basemaps("dark")`.
-- **Found, not fixed**: `og_map()` started from data (the pipe) drops `texts`, `languages`, `language`, `locales`,
-  `about`, `palette` and `palettes` without a word; they reach the page only from a map of `og_section()`s. The side
-  panel's article says so.
 
 # ogis 2026.12.02.9
 

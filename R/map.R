@@ -765,13 +765,23 @@ og_map <- function(
     if (...length() > 1) {
       stop("og_map(data) takes one table; its layers come from og_point() and the other layer functions.", call. = FALSE)
     }
+    # the page's own settings, those given, kept for the map the layer functions make
+    page <- list()
+    if (!missing(texts)) page$texts <- texts
+    if (!missing(languages)) page$languages <- languages
+    if (!missing(language)) page$language <- language
+    if (!missing(locales)) page$locales <- locales
+    if (!missing(about)) page$about <- about
+    if (!missing(palette)) page$palette <- palette
+    if (!missing(palettes)) page$palettes <- palettes
     return(structure(
       list(config = list(title = title), layers = list()),
       class = "og_map",
       # the map's own settings kept for its layers: a view given, base maps given
       quick = list(pending = list(data = first, choose_q = choose_q, title = title, port = NULL, sections = sections,
                                   order = .og_order_checked(order),
-                                  view = if (!missing(view)) view, basemaps = if (!missing(basemaps)) basemaps))
+                                  view = if (!missing(view)) view, basemaps = if (!missing(basemaps)) basemaps,
+                                  page = page))
     ))
   }
   choose <- rlang::eval_tidy(choose_q)

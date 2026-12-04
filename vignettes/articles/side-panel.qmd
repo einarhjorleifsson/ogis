@@ -53,14 +53,14 @@ Try it:
 |---|---|---|
 | Title | The page's name | `og_map(title = )` |
 | 🔗 | Copies a link to the map exactly as it now looks | always there |
-| Language buttons | Switch the page's language | `og_map(languages = )`, with two or more (see the end of this page) |
+| Language buttons | Switch the page's language | `og_map(languages = )`, with two or more |
 | *Find* | Searches a column's values and goes to the row | `search = ` on a layer |
 | Choices for the whole map | Pick which rows every layer shows | `og_map(choose = )` |
 | *Selection* and *Time* | The time panel's group, span and columns | `og_time()`, `og_tracks()` |
 | Boxes of layers | One row for each layer, in boxes that fold | `section = ` on a layer |
 | *Notes* | Notes pinned on a served map | `og_serve(notes = )` |
 | *Base map* | The base maps to choose from | `og_map(basemaps = )` |
-| *About* | A text about the map | `og_map(about = )` (see the end of this page) |
+| *About* | A text about the map | `og_map(about = )` |
 | Status line | "loading tiles…", then the zoom | always there |
 
 On a narrow screen, such as a phone, the panel starts closed behind a ☰ button, and ✕ closes it again.
@@ -196,18 +196,35 @@ og_serve(m, query = list(vid = "1277", positions_by = "speed", base = "dark"))
 The layer's part of a name is its `id`, made from its `name` in lower case ("Positions" is `positions`). Give `id`
 yourself when you want a name that stays put while the wording of `name` changes.
 
-## The title
+## A title, an About box and languages
 
-`title` names the page, at the top of the panel and on the browser's tab:
+`title` names the page, at the top of the panel and on the browser's tab. `about` adds a box at the foot of the
+panel for a text about the map: who made it, from what, and when. Its paragraphs are kept in `texts`, each under a
+name of your choosing, and `about` lists the names:
 
 ```{r}
-#| eval: false
-og_map(positions, title = "Groundfish survey, March 2019") |>
-  og_point(name = "Positions")
+#| out-height: 400px
+og_map(positions, title = "Groundfish survey, March 2019",
+       texts = list(what = "Positions of four vessels on the Icelandic groundfish survey in March 2019.",
+                    who = "Example data of the ogis package."),
+       about = c("what", "who"),
+       basemaps = dark) |>
+  og_point(colour = behaviour, name = "Positions")
 ```
 
-An *About* box (`about`) and a page in several languages (`languages`, `texts`) are, for now, only for a map put
-together from `og_section()`s and `og_layer()`s, not for one built with the pipe; `?og_map` describes them.
+`texts` is also how a page speaks two languages. Give a text once for each language under one name, use that name
+where the text would go (a title, a layer's `name` or `info`), and list the languages. The page then has a button
+for each, at the top of the panel:
+
+```{r}
+#| out-height: 400px
+og_map(positions, title = "title",
+       languages = c("en", "is"),
+       texts = list(title = list(en = "Groundfish survey", is = "Stofnmæling botnfiska"),
+                    pos = list(en = "Positions", is = "Staðsetningar")),
+       basemaps = dark) |>
+  og_point(colour = behaviour, name = "pos")
+```
 
 ## The sea floor, cells and tracks have controls of their own
 

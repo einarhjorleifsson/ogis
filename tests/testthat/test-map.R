@@ -2393,3 +2393,25 @@ test_that("og_basemaps(first = ) puts the one named first, the one a map opens o
   expect_identical(ids(og_basemaps()), ids(.og_basemaps_all()))
   expect_error(og_basemaps("nowhere"), "`first` is one of")
 })
+
+test_that("a map started from data keeps og_map()'s texts, languages, about and palettes", {
+  d <- data.frame(lon = c(10, 11), lat = c(56, 57), kind = c("a", "b"))
+  mine <- list(list(id = "mine", label = "Mine", source = "test", colors = c("#ffffff", "#000000")))
+  m <- og_map(d, title = "title", languages = c("en", "is"), language = "is",
+              locales = list(is = c("is-IS", "de-DE")),
+              texts = list(title = list(en = "A map", is = "Kort"), pos = list(en = "Places", is = "Staðir"),
+                           what = "About this map."),
+              about = "what", palettes = c(og_palettes(), mine)) |>
+    og_point(colour = kind, name = "pos")
+  expect_identical(unlist(m$config$languages), c("en", "is"))
+  expect_identical(m$config$language, "is")
+  expect_identical(unlist(m$config$locales$is), c("is-IS", "de-DE"))
+  expect_identical(unlist(m$config$about), "what")
+  expect_identical(m$config$texts$title$is, "Kort")
+  expect_identical(m$config$texts$pos$is, "Staðir")
+  expect_true("mine" %in% vapply(m$config$palettes, `[[`, "", "id"))
+  # with none given, the defaults, and a language that follows `languages`
+  m2 <- og_map(d, languages = c("is", "en")) |> og_point()
+  expect_identical(m2$config$language, "is")
+  expect_null(m2$config$about)
+})
