@@ -11,7 +11,8 @@
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><script src="ogis_files/libs/quarto-html/popper.min.js"></script><script src="ogis_files/libs/quarto-html/tippy.umd.min.js"></script><link href="ogis_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="ogis_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<script src="ogis_files/libs/og-map-5df5b60626c2-1/og-locate.js"></script><script src="ogis_files/libs/og-map-62dc0f755428-1/og-locate.js"></script><script src="ogis_files/libs/og-map-627ce9ad1913-1/og-locate.js"></script><script src="ogis_files/libs/og-map-e8cd1ce8f075-1/og-locate.js"></script><script src="ogis_files/libs/og-map-02dd6eb15a58-1/og-locate.js"></script><script src="ogis_files/libs/og-map-23f369fd480d-1/og-locate.js"></script><script src="ogis_files/libs/og-map-c9ecd7f84ede-1/og-locate.js"></script><script src="ogis_files/libs/og-map-ff513a9cbb2f-1/og-locate.js"></script><script src="ogis_files/libs/og-map-f239ecfc2847-1/og-locate.js"></script><script src="ogis_files/libs/og-map-e3de72339d86-1/og-locate.js"></script><script src="ogis_files/libs/og-map-e8f84e415fa7-1/og-locate.js"></script><script src="ogis_files/libs/og-map-19749404c59c-1/og-locate.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Get started">
+<script src="ogis_files/libs/og-map-e217611d8ca9-1/og-locate.js"></script><script src="ogis_files/libs/og-map-55860033b119-1/og-locate.js"></script><script src="ogis_files/libs/og-map-fb7dfc512a97-1/og-locate.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<meta property="og:title" content="Get started">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -21,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ogis</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.02.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.04.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -35,9 +36,19 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/labels.html">Labels</a></li>
-    <li><a class="dropdown-item" href="../articles/own-page.html">A page of your own</a></li>
+<li><a class="dropdown-item" href="../articles/layers.html">Layers</a></li>
+    <li><a class="dropdown-item" href="../articles/side-panel.html">The side panel</a></li>
+    <li><a class="dropdown-item" href="../articles/basemaps.html">Base maps</a></li>
+    <li><a class="dropdown-item" href="../articles/share.html">Showing and sharing a map</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Kinds of map</h6></li>
+    <li><a class="dropdown-item" href="../articles/labels.html">Labels</a></li>
+    <li><a class="dropdown-item" href="../articles/sea-floor.html">The sea floor</a></li>
+    <li><a class="dropdown-item" href="../articles/cells.html">Values by cell, and place names</a></li>
     <li><a class="dropdown-item" href="../articles/tracks.html">Vessel tracks</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Beyond</h6></li>
+    <li><a class="dropdown-item" href="../articles/own-page.html">A page of your own</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -70,228 +81,91 @@
 
 
 
-    <p>ogis draws maps on <a href="https://maplibre.org" class="external-link">MapLibre</a> from data that stay in DuckDB: a parquet file, a lazy table, a data frame or an sf object. A map is built with the pipe, a layer at a time, and every map below is live: pan it, zoom it, click a point.</p>
-<section class="level2"><h2 id="a-first-map">A first map<a class="anchor" aria-label="anchor" href="#a-first-map"></a>
-</h2>
-<p>The example data are the positions of four vessels on the Icelandic groundfish survey in March 2019, one row a position, with whether a tow was on.</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://einarhjorleifsson.github.io/ogis/">ogis</a></span><span class="op">)</span></span>
-<span><span class="va">positions</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/og_example.html">og_example</a></span><span class="op">(</span><span class="st">"trawlsurvey"</span><span class="op">)</span></span>
-<span><span class="va">positions</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/og_point.html">og_point</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">behaviour</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
-<iframe class="og-map" data-rr-map="og-map-5df5b60626c2" title="Map" style="width:100%;height:480px;border:1px solid #d9d9d9;border-radius:4px;display:block" loading="lazy"></iframe>
-</div>
-</div>
-<p><code>colour</code> takes a column written bare. Its values get a colour each and a legend; the map opens on the rows’ extent.</p>
-</section><section class="level2"><h2 id="layers-with-the-pipe">Layers with the pipe<a class="anchor" aria-label="anchor" href="#layers-with-the-pipe"></a>
-</h2>
-<p><code><a href="../reference/og_map.html">og_map()</a></code> starts a map from data, and each layer function adds a layer over the ones before. Here a line per vessel in the order of time, and the positions over it: two columns to colour by (the first shown; the other is a choice in the page), and a click that shows the row.</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/og_map.html">og_map</a></span><span class="op">(</span><span class="va">positions</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/og_path.html">og_path</a></span><span class="op">(</span>group <span class="op">=</span> <span class="va">vid</span>, time <span class="op">=</span> <span class="va">time</span>, name <span class="op">=</span> <span class="st">"Tracks"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/og_point.html">og_point</a></span><span class="op">(</span></span>
-<span>    colour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">behaviour</span>, <span class="va">speed</span><span class="op">)</span>,</span>
-<span>    popup <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">vid</span>, <span class="va">time</span>, <span class="va">speed</span>, <span class="va">behaviour</span><span class="op">)</span>,</span>
-<span>    name <span class="op">=</span> <span class="st">"Positions"</span></span>
-<span>  <span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
-<iframe class="og-map" data-rr-map="og-map-62dc0f755428" title="Map" style="width:100%;height:480px;border:1px solid #d9d9d9;border-radius:4px;display:block" loading="lazy"></iframe>
-</div>
-</div>
-<p><code><a href="../reference/og_map.html">og_map()</a></code> with no data starts a map whose layers bring their own. The survey’s tows are lines, one a row:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/og_map.html">og_map</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/og_point.html">og_line</a></span><span class="op">(</span><span class="fu"><a href="../reference/og_example.html">og_example</a></span><span class="op">(</span><span class="st">"trawlsurveytows"</span><span class="op">)</span>, name <span class="op">=</span> <span class="st">"Tows"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/og_point.html">og_point</a></span><span class="op">(</span><span class="va">positions</span>, colour <span class="op">=</span> <span class="va">behaviour</span>, name <span class="op">=</span> <span class="st">"Positions"</span>,</span>
-<span>           visible <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
-<iframe class="og-map" data-rr-map="og-map-627ce9ad1913" title="Map" style="width:100%;height:400px;border:1px solid #d9d9d9;border-radius:4px;display:block" loading="lazy"></iframe>
-</div>
-</div>
-<p><code>visible = FALSE</code> leaves a layer off when the page opens; its box in the sidebar turns it on.</p>
-</section><section class="level2"><h2 id="rings-and-outlines">Rings and outlines<a class="anchor" aria-label="anchor" href="#rings-and-outlines"></a>
-</h2>
-<p><code>stroke</code> draws each point as a ring of its colour, <code>stroke</code> pixels wide, hollow, <code>size</code> across; <code>fill = NA</code> an area’s outline alone. A click inside either still shows its row. Here the positions faster than 12 knots ringed over the others:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fast</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">positions</span>, <span class="va">speed</span> <span class="op">&gt;</span> <span class="fl">12</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/og_map.html">og_map</a></span><span class="op">(</span><span class="va">positions</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/og_point.html">og_point</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">behaviour</span>, name <span class="op">=</span> <span class="st">"Positions"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/og_point.html">og_point</a></span><span class="op">(</span><span class="va">fast</span>, colour <span class="op">=</span> <span class="st">"#00a5c8"</span>, size <span class="op">=</span> <span class="fl">14</span>, stroke <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>           name <span class="op">=</span> <span class="st">"Over 12 knots"</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
-<iframe class="og-map" data-rr-map="og-map-e8cd1ce8f075" title="Map" style="width:100%;height:480px;border:1px solid #d9d9d9;border-radius:4px;display:block" loading="lazy"></iframe>
-</div>
-</div>
-</section><section class="level2"><h2 id="in-maplibres-own-terms">In MapLibre’s own terms<a class="anchor" aria-label="anchor" href="#in-maplibres-own-terms"></a>
-</h2>
-<p>Every layer function takes MapLibre’s paint and layout properties by their own names, in quotes, for what its own arguments do not reach; and <code>id</code>, the name a page’s address and a script know the layer by. Here the tows dashed:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/og_map.html">og_map</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/og_point.html">og_line</a></span><span class="op">(</span><span class="fu"><a href="../reference/og_example.html">og_example</a></span><span class="op">(</span><span class="st">"trawlsurveytows"</span><span class="op">)</span>, colour <span class="op">=</span> <span class="st">"#4a5560"</span>, name <span class="op">=</span> <span class="st">"Tows"</span>,</span>
-<span>          <span class="st">"line-dasharray"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
-<iframe class="og-map" data-rr-map="og-map-02dd6eb15a58" title="Map" style="width:100%;height:400px;border:1px solid #d9d9d9;border-radius:4px;display:block" loading="lazy"></iframe>
-</div>
-</div>
-</section><section class="level2"><h2 id="the-order-of-layers">The order of layers<a class="anchor" aria-label="anchor" href="#the-order-of-layers"></a>
-</h2>
-<p>Each layer is drawn over the ones before it, whatever box of the sidebar it sits in (<code>section</code>). <code>order</code> in <code><a href="../reference/og_map.html">og_map()</a></code> draws the layers it names first, by their <code>id</code>, under the others; the sidebar keeps its own order. Here the tows, listed last under <em>Reference</em>, drawn under the positions:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/og_map.html">og_map</a></span><span class="op">(</span><span class="va">positions</span>, order <span class="op">=</span> <span class="st">"tows"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/og_point.html">og_point</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">behaviour</span>, name <span class="op">=</span> <span class="st">"Positions"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/og_point.html">og_line</a></span><span class="op">(</span><span class="fu"><a href="../reference/og_example.html">og_example</a></span><span class="op">(</span><span class="st">"trawlsurveytows"</span><span class="op">)</span>, colour <span class="op">=</span> <span class="st">"#4a5560"</span>, id <span class="op">=</span> <span class="st">"tows"</span>,</span>
-<span>          name <span class="op">=</span> <span class="st">"Tows"</span>, section <span class="op">=</span> <span class="st">"Reference"</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
-<iframe class="og-map" data-rr-map="og-map-23f369fd480d" title="Map" style="width:100%;height:480px;border:1px solid #d9d9d9;border-radius:4px;display:block" loading="lazy"></iframe>
-</div>
-</div>
-</section><section class="level2"><h2 id="finding-a-row">Finding a row<a class="anchor" aria-label="anchor" href="#finding-a-row"></a>
-</h2>
-<p><code>search</code> names a column whose values the page’s <em>Find</em> box, above the sidebar’s boxes, looks through: whole matches first, then values that begin with what is typed, then any that hold it, case and accents aside, each kind nearest the view’s centre first. A click on one takes the map there and shows its row. Here the tows by their id; type <code>4906</code>:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/og_map.html">og_map</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/og_point.html">og_line</a></span><span class="op">(</span><span class="fu"><a href="../reference/og_example.html">og_example</a></span><span class="op">(</span><span class="st">"trawlsurveytows"</span><span class="op">)</span>, popup <span class="op">=</span> <span class="va">id.lgs</span>, search <span class="op">=</span> <span class="va">id.lgs</span>,</span>
-<span>          name <span class="op">=</span> <span class="st">"Tows"</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
-<iframe class="og-map" data-rr-map="og-map-c9ecd7f84ede" title="Map" style="width:100%;height:400px;border:1px solid #d9d9d9;border-radius:4px;display:block" loading="lazy"></iframe>
-</div>
-</div>
-</section><section class="level2"><h2 id="the-sea-floor">The sea floor<a class="anchor" aria-label="anchor" href="#the-sea-floor"></a>
-</h2>
-<p><code><a href="../reference/og_relief.html">og_relief()</a></code> draws a depth model’s depth in colour and its relief shaded; <code><a href="../reference/og_relief.html">og_contour()</a></code> the lines of equal depth, the charts’ depths a little heavier and labelled, thinner lines between. Here the Danish waters’ depths, made into tiles once by <code><a href="../reference/og_tiles_dem.html">og_tiles_dem()</a></code> and given to both, under the harbours:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">depth</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/og_tiles_dem.html">og_tiles_dem</a></span><span class="op">(</span><span class="fu"><a href="../reference/og_example.html">og_example</a></span><span class="op">(</span><span class="st">"dansk_relief"</span><span class="op">)</span>, maxzoom <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/og_map.html">og_map</a></span><span class="op">(</span>view <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>bounds <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">54.5</span>, <span class="fl">13</span>, <span class="fl">58.5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/og_relief.html">og_relief</a></span><span class="op">(</span><span class="va">depth</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/og_relief.html">og_contour</a></span><span class="op">(</span><span class="va">depth</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/og_point.html">og_polygon</a></span><span class="op">(</span><span class="fu"><a href="../reference/og_example.html">og_example</a></span><span class="op">(</span><span class="st">"dansk_harbours"</span><span class="op">)</span>, fill <span class="op">=</span> <span class="cn">NA</span>, colour <span class="op">=</span> <span class="st">"#b2182b"</span>,</span>
-<span>             name <span class="op">=</span> <span class="st">"Harbours"</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
-<iframe class="og-map" data-rr-map="og-map-ff513a9cbb2f" title="Map" style="width:100%;height:480px;border:1px solid #d9d9d9;border-radius:4px;display:block" loading="lazy"></iframe>
-</div>
-</div>
-<p>The arguments are where the map starts; the page’s controls, folded under ▸ beside each layer’s name, change the colours, the shading and the lines. The depth is grey at 75 % by default, quiet under the map’s own data; a map whose subject is the sea floor might start otherwise:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/og_relief.html">og_relief</a></span><span class="op">(</span><span class="va">depth</span>, palette <span class="op">=</span> <span class="st">"seabed"</span>, opacity <span class="op">=</span> <span class="fl">100</span>, limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">60</span><span class="op">)</span>, shade <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/og_relief.html">og_contour</a></span><span class="op">(</span><span class="va">depth</span>, major <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">20</span>, <span class="fl">30</span>, <span class="fl">50</span><span class="op">)</span>, minor <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-</div>
-<p>A depth model kept as an MBTiles file in its own place on each computer can be named once there, by a line in <code>.Renviron</code> (<code>usethis::edit_r_environ()</code> opens it), so a script shared between colleagues carries no path:</p>
-<pre><code>OGIS_DEPTH=D:/data/depth.mbtiles</code></pre>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/og_map.html">og_map</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/og_relief.html">og_relief</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/og_relief.html">og_contour</a></span><span class="op">(</span><span class="op">)</span> <span class="co"># the model OGIS_DEPTH names</span></span></code></pre></div>
-</div>
-</section><section class="level2"><h2 id="values-by-cell">Values by cell<a class="anchor" aria-label="anchor" href="#values-by-cell"></a>
-</h2>
-<p><code><a href="../reference/og_cells.html">og_cells()</a></code> colours a table of cells by a value per square kilometre, such as hours of fishing by cell, gear and year; the page has a control for each of the table’s other columns, and the colours’ own. As the page asks for a tile, DuckDB sums the cells under it to about a screen pixel at that zoom, the reader’s choices applied. Here the survey’s positions counted by 0.02-degree cell (each corner in thousandths of a degree), vessel and what it was doing; choose a vessel, or hauling:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">by_cell</span> <span class="op">&lt;-</span> <span class="va">positions</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>ix <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">floor</a></span><span class="op">(</span><span class="va">lon</span> <span class="op">*</span> <span class="fl">50</span><span class="op">)</span> <span class="op">*</span> <span class="fl">20</span>, iy <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">floor</a></span><span class="op">(</span><span class="va">lat</span> <span class="op">*</span> <span class="fl">50</span><span class="op">)</span> <span class="op">*</span> <span class="fl">20</span>, one <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">vid</span>, <span class="va">behaviour</span>, <span class="va">ix</span>, <span class="va">iy</span>, wt <span class="op">=</span> <span class="va">one</span>, name <span class="op">=</span> <span class="st">"positions"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/og_map.html">og_map</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/og_cells.html">og_cells</a></span><span class="op">(</span><span class="va">by_cell</span>, name <span class="op">=</span> <span class="st">"Positions by cell"</span>,</span>
-<span>           labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>vid <span class="op">=</span> <span class="st">"Vessel"</span>, behaviour <span class="op">=</span> <span class="st">"Doing"</span>, positions <span class="op">=</span> <span class="st">"Positions"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
-<iframe class="og-map" data-rr-map="og-map-f239ecfc2847" title="Map" style="width:100%;height:480px;border:1px solid #d9d9d9;border-radius:4px;display:block" loading="lazy"></iframe>
-</div>
-</div>
-<p><code>labels</code> names the columns where the file’s data dictionary does not, as it can a gear’s code (<code>codes</code>). A column of years is chosen as a span, from and to; <code>one_of</code> names a column whose values are ways of counting the same thing (two definitions of fishing), shown one at a time. The arguments are where the map starts:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/og_cells.html">og_cells</a></span><span class="op">(</span><span class="va">effort</span>, filter <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>gid <span class="op">=</span> <span class="fl">6</span>, year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2015</span>, <span class="fl">2020</span><span class="op">)</span><span class="op">)</span>, one_of <span class="op">=</span> <span class="st">"preset"</span>,</span>
-<span>         palette <span class="op">=</span> <span class="st">"blues"</span>, opacity <span class="op">=</span> <span class="fl">60</span>, limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">300</span><span class="op">)</span>, name <span class="op">=</span> <span class="st">"Fishing effort"</span><span class="op">)</span></span></code></pre></div>
-</div>
-</section><section class="level2"><h2 id="place-names">Place names<a class="anchor" aria-label="anchor" href="#place-names"></a>
-</h2>
-<p><code><a href="../reference/og_names.html">og_names()</a></code> writes a list of place names, each from its own zoom (<code>min_zoom</code>), the larger first where they meet (<code>level</code>); the page’s <em>Find</em> box looks through them, accents aside and <code>ð</code> as <code>d</code>, and a click on one shows what else the table holds. Its controls, folded under ▸, set the names’ colour and the zoom they appear at; where the names have areas, those are a layer of their own. Here a few of Iceland’s bays and banks, at rough places:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">places</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  name <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Faxaflói"</span>, <span class="st">"Breiðafjörður"</span>, <span class="st">"Ísafjarðardjúp"</span>, <span class="st">"Húnaflói"</span>, <span class="st">"Skagafjörður"</span>,</span>
-<span>           <span class="st">"Eyjafjörður"</span>, <span class="st">"Skjálfandi"</span>, <span class="st">"Þistilfjörður"</span>, <span class="st">"Vopnafjörður"</span>, <span class="st">"Selvogsbanki"</span><span class="op">)</span>,</span>
-<span>  lon <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">22.6</span>, <span class="op">-</span><span class="fl">23.1</span>, <span class="op">-</span><span class="fl">22.8</span>, <span class="op">-</span><span class="fl">20.6</span>, <span class="op">-</span><span class="fl">19.6</span>, <span class="op">-</span><span class="fl">18.3</span>, <span class="op">-</span><span class="fl">17.5</span>, <span class="op">-</span><span class="fl">15.4</span>, <span class="op">-</span><span class="fl">14.6</span>, <span class="op">-</span><span class="fl">21.6</span><span class="op">)</span>,</span>
-<span>  lat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">64.4</span>, <span class="fl">65.25</span>, <span class="fl">66.12</span>, <span class="fl">65.8</span>, <span class="fl">65.95</span>, <span class="fl">65.95</span>, <span class="fl">66.12</span>, <span class="fl">66.2</span>, <span class="fl">65.8</span>, <span class="fl">63.6</span><span class="op">)</span>,</span>
-<span>  min_zoom <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">5</span>, <span class="fl">6</span>, <span class="fl">5</span>, <span class="fl">6</span>, <span class="fl">6</span>, <span class="fl">6</span>, <span class="fl">6</span>, <span class="fl">7</span>, <span class="fl">6</span><span class="op">)</span>, level <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>  kind <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"bay"</span>, <span class="st">"bay"</span>, <span class="st">"fjord"</span>, <span class="st">"bay"</span>, <span class="st">"fjord"</span>, <span class="st">"fjord"</span>, <span class="st">"bay"</span>, <span class="st">"fjord"</span>, <span class="st">"fjord"</span>,</span>
-<span>           <span class="st">"bank"</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/og_map.html">og_map</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/og_cells.html">og_cells</a></span><span class="op">(</span><span class="va">by_cell</span>, name <span class="op">=</span> <span class="st">"Positions by cell"</span>,</span>
-<span>           labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>vid <span class="op">=</span> <span class="st">"Vessel"</span>, behaviour <span class="op">=</span> <span class="st">"Doing"</span>, positions <span class="op">=</span> <span class="st">"Positions"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/og_names.html">og_names</a></span><span class="op">(</span><span class="va">places</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
-<iframe class="og-map" data-rr-map="og-map-e3de72339d86" title="Map" style="width:100%;height:480px;border:1px solid #d9d9d9;border-radius:4px;display:block" loading="lazy"></iframe>
-</div>
-</div>
-<p>Type <code>thistil</code> in <em>Find</em>. A list of names kept as a file in its own place on each computer is named once, as the depth model is; and the cells too:</p>
-<pre><code>OGIS_NAMES=D:/data/ornefni.parquet
-OGIS_CELLS=D:/data/effort.parquet</code></pre>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/og_map.html">og_map</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/og_relief.html">og_relief</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/og_relief.html">og_contour</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/og_cells.html">og_cells</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"Fishing effort"</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/og_names.html">og_names</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-</div>
-</section><section class="level2"><h2 id="a-layer-of-your-own">A layer of your own<a class="anchor" aria-label="anchor" href="#a-layer-of-your-own"></a>
-</h2>
-<p>What the layer functions do not draw, an <code><a href="../reference/og_layer.html">og_layer()</a></code> does, in MapLibre’s own terms: a style of your own on elevations, contours or tiles of your own. <code><a href="../reference/og_add_layer.html">og_add_layer()</a></code> puts one into the pipe, in a box of the sidebar of its own. Here the Danish depths again, in colour by a layer written out in full, as <code><a href="../reference/og_relief.html">og_relief()</a></code> writes it:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">own</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/og_layer.html">og_layer</a></span><span class="op">(</span></span>
-<span>  <span class="st">"depth"</span>, <span class="st">"dem"</span>, label <span class="op">=</span> <span class="st">"Depth"</span>,</span>
-<span>  tiles <span class="op">=</span> <span class="fu"><a href="../reference/og_tiles_dem.html">og_tiles_dem</a></span><span class="op">(</span><span class="fu"><a href="../reference/og_example.html">og_example</a></span><span class="op">(</span><span class="st">"dansk_relief"</span><span class="op">)</span>, maxzoom <span class="op">=</span> <span class="fl">6</span><span class="op">)</span>,</span>
-<span>  style <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>id <span class="op">=</span> <span class="st">"depth-colour"</span>, type <span class="op">=</span> <span class="st">"color-relief"</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  colour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>palette <span class="op">=</span> <span class="st">"seabed"</span>, opacity <span class="op">=</span> <span class="fl">75</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/og_map.html">og_map</a></span><span class="op">(</span>view <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>bounds <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">54.5</span>, <span class="fl">13</span>, <span class="fl">58.5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/og_add_layer.html">og_add_layer</a></span><span class="op">(</span><span class="va">own</span>, section <span class="op">=</span> <span class="st">"Sea floor"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/og_point.html">og_polygon</a></span><span class="op">(</span><span class="fu"><a href="../reference/og_example.html">og_example</a></span><span class="op">(</span><span class="st">"dansk_harbours"</span><span class="op">)</span>, fill <span class="op">=</span> <span class="cn">NA</span>, colour <span class="op">=</span> <span class="st">"#b2182b"</span>,</span>
-<span>             name <span class="op">=</span> <span class="st">"Harbours"</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
-<iframe class="og-map" data-rr-map="og-map-e8f84e415fa7" title="Map" style="width:100%;height:480px;border:1px solid #d9d9d9;border-radius:4px;display:block" loading="lazy"></iframe>
-</div>
-</div>
-<p>The harbours, their outlines alone, reach from Greenland to the Black Sea, so <code>view</code> opens the map on the grid’s box. Elevations and contours go under the base map’s place names, whatever their order in the pipe; the box <em>Depth</em> has the colours’ controls.</p>
-</section><section class="level2"><h2 id="a-base-map-of-your-own">A base map of your own<a class="anchor" aria-label="anchor" href="#a-base-map-of-your-own"></a>
-</h2>
-<p>A base map is a MapLibre style, or a picture’s tiles by address: by zoom and place (<code>{z}/{x}/{y}</code>), or a WMS’s <code>GetMap</code> with each tile’s box (<code>{bbox-epsg-3857}</code>). The first given is the one the map opens on, the others choices under <em>Base map</em>. Here GEBCO’s shaded sea floor from its WMS, which reaches past Europe’s seas, then ogis’s own:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">gebco</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  id <span class="op">=</span> <span class="st">"gebco"</span>, label <span class="op">=</span> <span class="st">"Sea floor (GEBCO)"</span>,</span>
-<span>  attribution <span class="op">=</span> <span class="st">"Imagery reproduced from the GEBCO Grid, GEBCO Compilation Group"</span>,</span>
-<span>  tiles <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span>
-<span>    <span class="st">"https://wms.gebco.net/mapserv?SERVICE=WMS&amp;VERSION=1.3.0&amp;REQUEST=GetMap"</span>,</span>
-<span>    <span class="st">"&amp;LAYERS=GEBCO_LATEST&amp;STYLES=&amp;FORMAT=image/png&amp;CRS=EPSG:3857"</span>,</span>
-<span>    <span class="st">"&amp;WIDTH=256&amp;HEIGHT=256&amp;BBOX={bbox-epsg-3857}"</span></span>
-<span>  <span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/og_map.html">og_map</a></span><span class="op">(</span><span class="va">positions</span>, basemaps <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">gebco</span><span class="op">)</span>, <span class="fu"><a href="../reference/og_palettes.html">og_basemaps</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/og_point.html">og_point</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">behaviour</span>, name <span class="op">=</span> <span class="st">"Positions"</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
-<iframe class="og-map" data-rr-map="og-map-19749404c59c" title="Map" style="width:100%;height:480px;border:1px solid #d9d9d9;border-radius:4px;display:block" loading="lazy"></iframe>
-</div>
-</div>
-<p>A picture alone has no place names, and the layers’ texts are drawn in the browser’s own font. <code>labels</code>, a style’s address, puts that style’s names over it with its fonts, as on <code><a href="../reference/og_palettes.html">og_basemaps()</a></code>’s, which take Carto’s.</p>
-</section><section class="level2"><h2 id="showing-and-sharing">Showing and sharing<a class="anchor" aria-label="anchor" href="#showing-and-sharing"></a>
+    <p>ogis draws interactive maps of marine data from R: vessel tracks, survey stations, effort by cell, depth. The maps are drawn in the browser by <a href="https://maplibre.org" class="external-link">MapLibre</a>, and the data stay in DuckDB and reach the page a tile at a time, so a map of millions of rows pans and zooms as easily as one of a hundred.</p>
+<section class="level2"><h2 id="what-you-get">What you get<a class="anchor" aria-label="anchor" href="#what-you-get"></a>
 </h2>
 <ul>
+<li>Maps built with the pipe, a layer at a time: points, paths, lines, segments, areas and text.</li>
+<li>Data from a data frame, an sf object, a lazy DuckDB table or a parquet file, with no conversion.</li>
+<li>A side panel on every map, where the reader turns layers on and off, changes what they are coloured by, picks which rows to show and searches, with no code of yours.</li>
+<li>One-line maps of common kinds: the sea floor (<code><a href="../reference/og_relief.html">og_relief()</a></code>, <code><a href="../reference/og_relief.html">og_contour()</a></code>), values by cell (<code><a href="../reference/og_cells.html">og_cells()</a></code>), place names (<code><a href="../reference/og_names.html">og_names()</a></code>) and vessel tracks with a time panel (<code><a href="../reference/og_tracks.html">og_tracks()</a></code>).</li>
+<li>A map shown from R, drawn live in a Quarto document, or written as a folder that opens with no R.</li>
+</ul></section><section class="level2"><h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
+</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_git</span><span class="op">(</span><span class="st">"https://github.com/einarhjorleifsson/ogis"</span>, git <span class="op">=</span> <span class="st">"external"</span><span class="op">)</span></span></code></pre></div>
+</div>
+<p>The example data are stored with Git LFS, which <code>install_git(git = "external")</code> fetches and <code>install_github()</code> does not.</p>
+</section><section class="level2"><h2 id="basic-usage">Basic usage<a class="anchor" aria-label="anchor" href="#basic-usage"></a>
+</h2>
+<p>A map takes four steps:</p>
+<ol type="1">
+<li>Start with the data: a table with a row for each thing to draw.</li>
+<li>Add a layer with a layer function, such as <code><a href="../reference/og_point.html">og_point()</a></code>, and say which column colours it.</li>
+<li>Add more layers with the pipe, if you want them.</li>
+<li>Print the map to show it.</li>
+</ol>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://einarhjorleifsson.github.io/ogis/">ogis</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">positions</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/og_example.html">og_example</a></span><span class="op">(</span><span class="st">"trawlsurvey"</span><span class="op">)</span>   <span class="co"># a row a position: vid, lon, lat, time, speed, behaviour</span></span>
+<span></span>
+<span><span class="va">positions</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/og_point.html">og_point</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">behaviour</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<iframe class="og-map" data-rr-map="og-map-e217611d8ca9" title="Map" style="width:100%;height:480px;border:1px solid #d9d9d9;border-radius:4px;display:block" loading="lazy"></iframe>
+</div>
+</div>
+<p>That is a whole map. The example data are the positions of four vessels on the Icelandic groundfish survey in March 2019. <code><a href="../reference/og_point.html">og_point()</a></code> found the columns <code>lon</code> and <code>lat</code>, gave each value of <code>behaviour</code> a colour and a legend, and opened the map on the data. Pan it, zoom it, and click a point to see its row.</p>
+</section><section class="level2"><h2 id="adding-to-it">Adding to it<a class="anchor" aria-label="anchor" href="#adding-to-it"></a>
+</h2>
+<p><code><a href="../reference/og_map.html">og_map()</a></code> starts a map that several layers share, and holds what belongs to the whole map, such as its title. Here a line for each vessel, and the positions over it:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/og_map.html">og_map</a></span><span class="op">(</span><span class="va">positions</span>, title <span class="op">=</span> <span class="st">"Groundfish survey, March 2019"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/og_path.html">og_path</a></span><span class="op">(</span>group <span class="op">=</span> <span class="va">vid</span>, time <span class="op">=</span> <span class="va">time</span>, name <span class="op">=</span> <span class="st">"Tracks"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/og_point.html">og_point</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">behaviour</span>, <span class="va">speed</span><span class="op">)</span>,</span>
+<span>           popup <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">vid</span>, <span class="va">time</span>, <span class="va">speed</span>, <span class="va">behaviour</span><span class="op">)</span>,</span>
+<span>           name <span class="op">=</span> <span class="st">"Positions"</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<iframe class="og-map" data-rr-map="og-map-55860033b119" title="Groundfish survey, March 2019" style="width:100%;height:480px;border:1px solid #d9d9d9;border-radius:4px;display:block" loading="lazy"></iframe>
+</div>
+</div>
+<p>Each layer has a row in the side panel, under the name you gave it. Untick <em>Tracks</em> to hide the lines. <code>colour</code> was given two columns, so <em>Colour by</em> under <em>Positions</em> lets you switch between them.</p>
+<p>A layer can bring its own data. The survey’s tows are lines in a file of their own:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/og_map.html">og_map</a></span><span class="op">(</span><span class="va">positions</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/og_point.html">og_point</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">behaviour</span>, name <span class="op">=</span> <span class="st">"Positions"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/og_point.html">og_line</a></span><span class="op">(</span><span class="fu"><a href="../reference/og_example.html">og_example</a></span><span class="op">(</span><span class="st">"trawlsurveytows"</span><span class="op">)</span>, colour <span class="op">=</span> <span class="st">"#9aa7b4"</span>, name <span class="op">=</span> <span class="st">"Tows"</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<iframe class="og-map" data-rr-map="og-map-fb7dfc512a97" title="Map" style="width:100%;height:400px;border:1px solid #d9d9d9;border-radius:4px;display:block" loading="lazy"></iframe>
+</div>
+</div>
+</section><section class="level2"><h2 id="next-steps">Next steps<a class="anchor" aria-label="anchor" href="#next-steps"></a>
+</h2>
+<p>Read <a href="layers.html">Layers</a> and <a href="side-panel.html">The side panel</a> first: between them they cover what most maps need. Then, as you need them:</p>
+<ul>
 <li>
-<strong>In R</strong>, printing a map serves it on this computer and opens it in RStudio’s Viewer or a browser.</li>
+<a href="basemaps.html">Base maps</a>: the ones that come with ogis, and your own.</li>
 <li>
-<strong>In a document</strong> (Quarto, R Markdown, a pkgdown article like this one), a printed map is drawn live in the page.</li>
+<a href="share.html">Showing and sharing a map</a>: from R, in a document, or as a folder.</li>
 <li>
-<strong>As a folder</strong>, <code>og_bundle(map, "my-map")</code> writes the map with its data, to open with a double click on any computer, with no R and no server.</li>
-</ul></section><script id="quarto-html-after-body" type="application/javascript">
+<a href="labels.html">Labels</a>: text on the map.</li>
+<li>
+<a href="sea-floor.html">The sea floor</a>: depth, relief and contours.</li>
+<li>
+<a href="cells.html">Values by cell, and place names</a>: effort grids and gazetteers.</li>
+<li>
+<a href="tracks.html">Vessel tracks</a>: pings with a time panel under the map.</li>
+<li>
+<a href="own-page.html">A page of your own</a>: a script of yours on the map, for pages that do more than show.</li>
+</ul>
+<p>Every function’s help page has examples to copy from; <code><a href="../reference/og_point.html">?og_point</a></code> is the one to keep open.</p>
+</section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);

@@ -8,15 +8,15 @@ colours, a depth's or both.
 ``` r
 og_palettes()
 
-og_basemaps(first = NULL)
+og_basemaps(first = "dark")
 ```
 
 ## Arguments
 
 - first:
 
-  The `id` of the base map to put first, the one a map opens on; by
-  default the list's own order.
+  The `id` of the base map to put first, the one a map opens on: by
+  default `"dark"`; `NULL` for the list's own order.
 
 ## Value
 
@@ -75,30 +75,84 @@ offered to the grid.
   to 17 stops at even steps in OKLab, their whitest stops dropped.
 
 `og_basemaps()`: base maps that show the sea floor, and none: EMODnet's
-sea floor (its 2020 base layer, the first and the one a map opens on),
-the same darkened, EMODnet's lighter atlas (v12), and Esri's ocean,
-which reaches beyond Europe's seas. Each is a picture with the place and
-sea names of a Carto style over it, Positron's on the light ones and
-Dark Matter's on the dark. Then four plain ones with no names over them,
-where the layers carry the colour: Esri's dark and light grey canvases
-(`dark`, `light`), its satellite picture (`satellite`) and OpenStreetMap
-(`osm`). None needs a key. A base map with `dark = TRUE` has a dark
-ground (`dark`, `satellite`, `emodnet_dark`): the time panel
+sea floor (its 2020 base layer), the same darkened, EMODnet's lighter
+atlas (v12), and Esri's ocean, which reaches beyond Europe's seas. Each
+is a picture with the place and sea names of a Carto style over it,
+Positron's on the light ones and Dark Matter's on the dark. Then four
+plain ones with no names over them (each takes a Carto style's fonts
+alone, for the layers' texts), where the layers carry the colour: Esri's
+dark and light grey canvases (`dark`, `light`), its satellite picture
+(`satellite`) and OpenStreetMap (`osm`). None needs a key. A base map
+with `dark = TRUE` has a dark ground (`dark`, `satellite`,
+`emodnet_dark`): the time panel
 ([`og_time()`](https://einarhjorleifsson.github.io/ogis/reference/og_time.md))
-is dark on it. `og_basemaps("dark")` puts the one named first, the one a
-map opens on.
+is dark on it, and the layer functions choose for it the defaults a
+ground decides: a text pale with a dark halo, an area's outline pale,
+the place names white, a grid in `moss`. A map opens on the first of its
+base maps: by default Esri's dark grey, on which the layers' colours
+stand out (the maintainer, 2026-12-04: "make dark the default basemap");
+`og_basemaps("emodnet")` puts another first, and `og_basemaps(NULL)`
+gives the list in its own order, EMODnet's sea floor first.
 
 ## Examples
 
 ``` r
-vapply(og_palettes(), `[[`, "", "id")
-#>  [1] "magma"           "viridis"         "plasma"          "deep"           
-#>  [5] "scotland"        "population_dens" "etopo1_bathy"    "colombia_bathy" 
-#>  [9] "gn_yl"           "blues"           "moss"            "high_relief"    
-#> [13] "bcyr"            "quiet"           "seabed"          "chart"          
-#> [17] "grey"            "drained"         "haxby"          
-vapply(og_basemaps(), `[[`, "", "id")
-#> [1] "emodnet"       "emodnet_dark"  "emodnet_light" "ocean"        
-#> [5] "dark"          "light"         "satellite"     "osm"          
-#> [9] "none"         
+# The palettes, and what each is for
+p <- og_palettes()
+data.frame(id = vapply(p, `[[`, "", "id"),
+           use = vapply(p, function(x) paste(x$use, collapse = ", "), ""))
+#>                 id         use
+#> 1            magma        grid
+#> 2          viridis        grid
+#> 3           plasma        grid
+#> 4             deep grid, depth
+#> 5         scotland        grid
+#> 6  population_dens        grid
+#> 7     etopo1_bathy        grid
+#> 8   colombia_bathy        grid
+#> 9            gn_yl        grid
+#> 10           blues        grid
+#> 11            moss        grid
+#> 12     high_relief        grid
+#> 13            bcyr        grid
+#> 14           quiet       depth
+#> 15          seabed       depth
+#> 16           chart       depth
+#> 17            grey       depth
+#> 18         drained       depth
+#> 19           haxby       depth
+
+# The base maps: the first, the dark grey, is the one a map opens on
+b <- og_basemaps()
+data.frame(id = vapply(b, `[[`, "", "id"), label = vapply(b, `[[`, "", "label"))
+#>              id                      label
+#> 1          dark           Dark grey (Esri)
+#> 2       emodnet        Sea floor (EMODnet)
+#> 3  emodnet_dark  Sea floor, dark (EMODnet)
+#> 4 emodnet_light Sea floor, light (EMODnet)
+#> 5         ocean               Ocean (Esri)
+#> 6         light          Light grey (Esri)
+#> 7     satellite           Satellite (Esri)
+#> 8           osm              OpenStreetMap
+#> 9          none                       None
+
+# \donttest{
+positions <- og_example("trawlsurvey")
+
+# A map that opens on the satellite picture, the others still to choose from
+og_map(positions, basemaps = og_basemaps("satellite")) |> og_point(colour = speed)
+#> <og_map> Map
+#>   layers: points (geojson)
+
+# Only two to choose from
+ids <- vapply(b, `[[`, "", "id")
+og_map(positions, basemaps = b[ids %in% c("light", "satellite")]) |> og_point()
+#> <og_map> Map
+#>   layers: points (geojson)
+
+# A palette by name for a layer's colours
+positions |> og_point(colour = speed, palette = "plasma")
+#> <og_map> Map
+#>   layers: points (geojson)
+# }
 ```

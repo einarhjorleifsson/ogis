@@ -52,7 +52,7 @@ entries and fishycode’s plans keep the names of their day.
 | `inst/engine/vendor/` | MapLibre GL JS 6.19.0 repackaged as classic scripts, pmtiles.js, maplibre-contour and uPlot, each with its licence (`inst/COPYRIGHTS`). |
 | `inst/extdata/` | The example parquet files, stored with Git LFS ([`og_example()`](https://einarhjorleifsson.github.io/ogis/reference/og_example.md)). |
 | `tests/testthat/` | Tests. Helpers: `helper-browser.R` (headless Chrome through chromote: `open_page()`, `page_eval()`, `wait_until()`, `serve_dir()`), `helper-spatial.R` (`skip_if_no_spatial()`, `mvt_count()`), `helper-pmtiles.R`. |
-| `vignettes/articles/` | Quarto articles with live maps (`ogis`, `labels`, `own-page`, `tracks`), built into the pkgdown site. |
+| `vignettes/articles/` | Quarto articles with live maps, built into the pkgdown site and grouped in `_pkgdown.yml`: `ogis` (Get started), `layers`, `side-panel`, `basemaps`, `share`, `labels`, `sea-floor`, `cells`, `tracks`, `own-page`. `pkgdown/extra.css` hides the “On this page” list. |
 | `tools/` | Run by hand at each MapLibre update: `vendor-maplibre.R <version>`, then `firefox-check.R`. |
 | `data-raw/` | How the example files were changed. |
 | `.github/workflows/` | R CMD check on macOS, Windows and Ubuntu; the pkgdown site, rebuilt on every push to `main`. |
@@ -148,6 +148,22 @@ and fishycode (`~/stasi/fishycode`) holds the designs and choices:
 
 The studies are under `$FISHYDATA/archive/` (`2026-11-11-rebelrebel-*`
 and others).
+
+## State (2026-12-04)
+
+- **2026.12.04 to .2**, merged into `main` and pushed on 2026-12-04 at
+  the maintainer’s word (“merge into main and push”): the documentation
+  made practical (Get started short, articles by topic, *The side
+  panel*, examples in the help pages, no “On this page” list); a map
+  started from data keeps
+  [`og_map()`](https://einarhjorleifsson.github.io/ogis/reference/og_map.md)’s
+  `texts`, `languages`, `about` and `palettes`; a map opens on the dark
+  grey base map (`og_basemaps(first = "dark")`), with the defaults a
+  ground decides following the map’s first base map (`.og_map_dark()`),
+  and the plain base maps taking a Carto style’s fonts.
+  `devtools::test()`: 1,940 pass, 2 skip (they need the installed ogis);
+  every example runs; the site builds. `devtools::check()` not run. Not
+  installed in R’s library: the installed ogis is still 2026.12.02.9.
 
 ## State (2026-12-01)
 

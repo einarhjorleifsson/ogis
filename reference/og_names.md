@@ -12,7 +12,7 @@ their own, off when the page opens, a click inside one showing the same.
 og_names(
   map = NULL,
   names = NULL,
-  colour = "#0b3954",
+  colour = NULL,
   early = 0,
   areas = FALSE,
   popup = NULL,
@@ -40,8 +40,9 @@ og_names(
 
 - colour:
 
-  The names' colour when the page opens, `"#rrggbb"`; the page offers
-  dark blue (the default), black, white, red and yellow.
+  The names' colour when the page opens, `"#rrggbb"`; by default white
+  on a map that opens on a dark base map, else dark blue; the page
+  offers dark blue, black, white, red and yellow.
 
 - early:
 

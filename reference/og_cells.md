@@ -33,7 +33,7 @@ og_cells(
   gear = NULL,
   filter = list(),
   metric = NULL,
-  palette = "magma",
+  palette = NULL,
   opacity = 85,
   limits = NULL,
   stretch = c("even", "equal"),
@@ -147,7 +147,8 @@ og_cells(
 
   The colours, one of the map's palettes for a grid
   ([`og_palettes()`](https://einarhjorleifsson.github.io/ogis/reference/og_palettes.md)):
-  `"magma"` by default.
+  by default `"moss"` on a map that opens on a dark base map (dim where
+  little, pale where much), else `"magma"`, which ends dark.
 
 - opacity:
 

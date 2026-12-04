@@ -1,5 +1,92 @@
 # Changelog
 
+## ogis 2026.12.04.2
+
+- **A map opens on the dark grey base map** (the maintainer: “make dark
+  the default basemap”).
+  [`og_basemaps()`](https://einarhjorleifsson.github.io/ogis/reference/og_palettes.md)
+  puts `dark` first (`first = "dark"`); `og_basemaps("emodnet")` opens a
+  map on EMODnet’s sea floor as before, and `og_basemaps(NULL)` gives
+  the list in its own order. A map given its own `basemaps` is
+  unchanged.
+- **The defaults a ground decides follow the map’s first base map**, so
+  they can be read on it. On a dark one: a text
+  ([`og_text()`](https://einarhjorleifsson.github.io/ogis/reference/og_point.md))
+  pale with a dark halo, an area’s outline pale, the place names
+  ([`og_names()`](https://einarhjorleifsson.github.io/ogis/reference/og_names.md))
+  white and their areas a lighter blue, and a grid
+  ([`og_cells()`](https://einarhjorleifsson.github.io/ogis/reference/og_cells.md))
+  in `moss`, as
+  [`og_tracks()`](https://einarhjorleifsson.github.io/ogis/reference/og_tracks.md)’
+  effort already was. On a light one they are as before (dark text with
+  a white halo, dark blue names, `magma`). A colour or palette given is
+  kept. The contours
+  ([`og_contour()`](https://einarhjorleifsson.github.io/ogis/reference/og_relief.md))
+  keep their dark lines: tried on the dark map over
+  [`og_relief()`](https://einarhjorleifsson.github.io/ogis/reference/og_relief.md)’s
+  depth, they read.
+- **A text’s faces on the plain base maps.** The four plain base maps
+  (`dark`, `light`, `satellite`, `osm`) had no fonts of their own, so on
+  a map that opened on one `og_text(fontface = )` drew every face plain.
+  Each now takes a Carto style’s fonts and none of its names
+  (`label_layers = "^$"`), and the page reads the fonts from that style
+  where no names are kept.
+- The articles and the help pages’ examples no longer ask for the dark
+  base map; *Base maps* says what follows it.
+
+## ogis 2026.12.04.1
+
+- **A map started from data keeps the page’s own settings.**
+  `og_map(data, ...)` and
+  [`og_map()`](https://einarhjorleifsson.github.io/ogis/reference/og_map.md)
+  with no data dropped `texts`, `languages`, `language`, `locales`,
+  `about`, `palette` and `palettes` without a word, so a map made with
+  the pipe had no About box, one language and the default palettes
+  whatever was asked; they reached the page only from a map of
+  [`og_section()`](https://einarhjorleifsson.github.io/ogis/reference/og_section.md)s.
+  They are now kept until the layer functions make the map. Found while
+  writing the side panel’s article, which shows both. Tried in a page:
+  the language buttons, the title and a layer’s name in each language,
+  the About box’s paragraphs. The eight map scripts of a project that
+  uses ogis give the same maps before and after (their configs equal, a
+  `choose`’s extents put in one order: DuckDB returns those in any).
+
+## ogis 2026.12.04
+
+- **The documentation made practical**, in the manner of leaflet’s (the
+  maintainer: “ogis needs more practial documentation both the function
+  documentation examples as well as the articles. Details on how the
+  left-sided menu works”). *Get started* is now short: what ogis is,
+  installing it, a map in four steps, and where to read next. Its former
+  sections moved, as they were, into articles by topic: *Layers* (new: a
+  table of the layer functions, the data they take, colour, size and
+  opacity), *The sea floor*, *Values by cell, and place names*, and
+  *Base maps*.
+- **Two new articles.** *The side panel* goes through the panel from its
+  top to its foot, each control with the argument behind it: a layer’s
+  row (`name`, `info`, `visible`), boxes (`section`), *Colour by* and
+  *On top*, choosing rows (`choose`, on the map and on a layer), *Find*
+  (`search`), a click’s popup, and the link that keeps every choice.
+  *Showing and sharing a map* sets printing, a document’s chunk and
+  [`og_bundle()`](https://einarhjorleifsson.github.io/ogis/reference/og_bundle.md)
+  side by side.
+- **Examples in the help pages** of
+  [`og_map()`](https://einarhjorleifsson.github.io/ogis/reference/og_map.md),
+  the layer functions,
+  [`og_path()`](https://einarhjorleifsson.github.io/ogis/reference/og_path.md),
+  [`og_basemaps()`](https://einarhjorleifsson.github.io/ogis/reference/og_palettes.md),
+  [`og_serve()`](https://einarhjorleifsson.github.io/ogis/reference/og_serve.md)
+  and
+  [`og_bundle()`](https://einarhjorleifsson.github.io/ogis/reference/og_bundle.md)
+  rewritten as short cases on the example data, each under a comment
+  that says what it shows. All 29 example files run
+  (`devtools::run_examples(run_donttest = TRUE)`).
+- **The site**: the articles grouped in its menu (*The basics*, *Kinds
+  of map*, *Beyond*), and no “On this page” list beside a page (the
+  maintainer: “skp that altogether”; `pkgdown/extra.css`). The maps of
+  the new articles open on the dark grey base map,
+  `og_basemaps("dark")`.
+
 ## ogis 2026.12.02.9
 
 - **`og_tracks(data = )`.** The pings are `data`, as in the layer
