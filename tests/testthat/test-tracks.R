@@ -84,7 +84,9 @@ test_that("og_tracks(): the track, the pings by speed or by what the vessel did,
   # the effort's colours: on the dark map made here, moss (dim to pale); a palette given kept; on a map given whose
   # first base map is light, og_cells()' own
   expect_identical(m$layers$cells$config$start$palette, "moss")
-  expect_identical(og_tracks(og_map(), data = track_pings())$layers$cells$config$start$palette, "magma")
+  expect_identical(og_tracks(og_map(), data = track_pings())$layers$cells$config$start$palette, "moss")
+  expect_identical(og_tracks(og_map(basemaps = og_basemaps("light")),
+                             data = track_pings())$layers$cells$config$start$palette, "magma")
   dark_first <- og_map(basemaps = Filter(function(b) b$id %in% c("dark", "none"), og_basemaps()))
   expect_identical(og_tracks(dark_first, data = track_pings())$layers$cells$config$start$palette, "moss")
 })

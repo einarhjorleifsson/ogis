@@ -55,12 +55,11 @@ opened the map on the data. Pan it, zoom it, and click a point to see its row.
 
 ## Adding to it
 
-`og_map()` starts a map that several layers share, and holds what belongs to the whole map: its title and its base
-map. Here the dark grey base map, on which colours stand out, a line for each vessel, and the positions over it:
+`og_map()` starts a map that several layers share, and holds what belongs to the whole map, such as its title.
+Here a line for each vessel, and the positions over it:
 
 ```{r}
-og_map(positions, title = "Groundfish survey, March 2019",
-       basemaps = og_basemaps("dark")) |>
+og_map(positions, title = "Groundfish survey, March 2019") |>
   og_path(group = vid, time = time, name = "Tracks") |>
   og_point(colour = c(behaviour, speed),
            popup = c(vid, time, speed, behaviour),
@@ -74,9 +73,9 @@ A layer can bring its own data. The survey's tows are lines in a file of their o
 
 ```{r}
 #| out-height: 400px
-og_map(positions, basemaps = og_basemaps("dark")) |>
+og_map(positions) |>
   og_point(colour = behaviour, name = "Positions") |>
-  og_line(og_example("trawlsurveytows"), colour = "#ffffff", name = "Tows")
+  og_line(og_example("trawlsurveytows"), colour = "#9aa7b4", name = "Tows")
 ```
 
 ## Next steps

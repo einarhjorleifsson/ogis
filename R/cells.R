@@ -80,7 +80,8 @@
 #'   of a list (several, comma-separated in the address), the first and last of a span. Those not given: all, the
 #'   whole span, or the first of `one_of`.
 #' @param metric The value coloured when the page opens, one of `values`.
-#' @param palette The colours, one of the map's palettes for a grid ([og_palettes()]): `"magma"` by default.
+#' @param palette The colours, one of the map's palettes for a grid ([og_palettes()]): by default `"moss"` on a map that opens
+#'   on a dark base map (dim where little, pale where much), else `"magma"`, which ends dark.
 #' @param opacity The cells' opacity, 0-100.
 #' @param limits The values per square kilometre the palette's ends stand at, `c(floor, cap)`; by default fitted to the
 #'   view (the 2nd and 98th percentiles of the cells in view), until the reader sets them.
@@ -130,7 +131,7 @@ og_cells <- function(
   sizes = c(0.01, 0.05, 0.1, 0.5), ices = TRUE, pixel = TRUE, cell = NULL, vessels = NULL, min_vessels = 1,
   follow = "vessel",
   gear = NULL,
-  filter = list(), metric = NULL, palette = "magma", opacity = 85, limits = NULL, stretch = c("even", "equal"),
+  filter = list(), metric = NULL, palette = NULL, opacity = 85, limits = NULL, stretch = c("even", "equal"),
   labels = NULL, codes = NULL, name = "Cells", id = "cells", info = NULL, section = name, visible = TRUE
 ) {
   stretch <- match.arg(stretch)
@@ -147,6 +148,7 @@ og_cells <- function(
                            limits[1] >= limits[2])) {
     stop("og_cells(): `limits` is c(floor, cap), above 0, the floor below the cap.", call. = FALSE)
   }
+  palette <- palette %||% if (.og_map_dark(map)) "moss" else "magma"
   pals <- Filter(function(p) is.null(p$use) || "grid" %in% p$use, .og_or(map$config$palettes, og_palettes()))
   if (!is.character(palette) || length(palette) != 1 || !palette %in% vapply(pals, `[[`, "", "id")) {
     stop(sprintf("og_cells(): `palette` is one of the map's palettes for a grid: %s.",

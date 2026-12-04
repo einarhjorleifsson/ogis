@@ -7,7 +7,7 @@
 og_names(
   map = NULL,
   names = NULL,
-  colour = "#0b3954",
+  colour = NULL,
   early = 0,
   areas = FALSE,
   popup = NULL,
@@ -25,8 +25,8 @@ og_names(
 
 \item{names}{The place names (see \emph{The list of names}).}
 
-\item{colour}{The names' colour when the page opens, \code{"#rrggbb"}; the page offers dark blue (the default), black,
-white, red and yellow.}
+\item{colour}{The names' colour when the page opens, \code{"#rrggbb"}; by default white on a map that opens on a
+dark base map, else dark blue; the page offers dark blue, black, white, red and yellow.}
 
 \item{early}{How many zooms before its own each name appears when the page opens: -1 (a zoom later), 0, 1 or 2;
 the page has the same choice.}

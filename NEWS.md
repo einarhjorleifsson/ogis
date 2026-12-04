@@ -1,3 +1,19 @@
+# ogis 2026.12.04.2
+
+- **A map opens on the dark grey base map** (the maintainer: "make dark the default basemap"). `og_basemaps()` puts
+  `dark` first (`first = "dark"`); `og_basemaps("emodnet")` opens a map on EMODnet's sea floor as before, and
+  `og_basemaps(NULL)` gives the list in its own order. A map given its own `basemaps` is unchanged.
+- **The defaults a ground decides follow the map's first base map**, so they can be read on it. On a dark one: a
+  text (`og_text()`) pale with a dark halo, an area's outline pale, the place names (`og_names()`) white and their
+  areas a lighter blue, and a grid (`og_cells()`) in `moss`, as `og_tracks()`' effort already was. On a light one
+  they are as before (dark text with a white halo, dark blue names, `magma`). A colour or palette given is kept.
+  The contours (`og_contour()`) keep their dark lines: tried on the dark map over `og_relief()`'s depth, they read.
+- **A text's faces on the plain base maps.** The four plain base maps (`dark`, `light`, `satellite`, `osm`) had no
+  fonts of their own, so on a map that opened on one `og_text(fontface = )` drew every face plain. Each now takes a
+  Carto style's fonts and none of its names (`label_layers = "^$"`), and the page reads the fonts from that style
+  where no names are kept.
+- The articles and the help pages' examples no longer ask for the dark base map; *Base maps* says what follows it.
+
 # ogis 2026.12.04.1
 
 - **A map started from data keeps the page's own settings.** `og_map(data, ...)` and `og_map()` with no data dropped

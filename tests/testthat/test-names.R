@@ -47,7 +47,7 @@ test_that("og_names(): the names from their own zoom, by rank, found and shown o
   expect_identical(st$filter, list(">=", list("zoom"), list("-", list("to-number", list("get", "min_zoom")),
                                                             list("global-state", "names_early"))))
   expect_identical(vapply(l$state, `[[`, "", "id"), c("colour", "early"))
-  expect_identical(l$state[[1]]$default, "#0b3954")
+  expect_identical(l$state[[1]]$default, "#ffffff") # white on the dark grey a map opens on
   expect_identical(l$state[[2]]$default, 0)
   # the larger first where they meet: rank, then n
   expect_identical(st$layout$`symbol-sort-key`, list("*", -1, list("to-number", list("get", "og_priority"))))

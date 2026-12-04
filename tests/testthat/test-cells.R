@@ -48,7 +48,7 @@ test_that("og_cells(): a grid layer of the cells' values per km², a control for
   expect_identical(mt$options$cells_preset$value, c("flow", "haul"))
   expect_identical(mt$ranges$cells_year, c(2020L, 2021L))
   # what the page opens with
-  expect_identical(cf$start[c("palette", "stretch", "opacity")], list(palette = "magma", stretch = "even", opacity = 85))
+  expect_identical(cf$start[c("palette", "stretch", "opacity")], list(palette = "moss", stretch = "even", opacity = 85))
 
   # the start as arguments; codes naming a column's values
   m2 <- og_cells(cells_df(), one_of = "preset", filter = list(gear = c("trawl", "longline"), year = 2021, preset = "haul"),

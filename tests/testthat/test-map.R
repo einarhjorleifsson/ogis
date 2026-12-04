@@ -186,24 +186,26 @@ test_that("the config keeps one-element arrays as arrays", {
   expect_length(m$config$palettes, 19) # thirteen for the grid, seven looks for a depth, deep in both
   expect_equal(
     vapply(m$config$basemaps, `[[`, "", "id"),
-    c("emodnet", "emodnet_dark", "emodnet_light", "ocean", "dark", "light", "satellite", "osm", "none")
+    c("dark", "emodnet", "emodnet_dark", "emodnet_light", "ocean", "light", "satellite", "osm", "none")
   )
 })
 
 test_that("the base maps are those that show the sea floor, each a picture with names over it, then four plain ones", {
   b <- og_basemaps()
   names(b) <- vapply(b, `[[`, "", "id")
-  # a map opens on EMODnet's sea floor; none is the one that is not a map
-  expect_equal(names(b)[1], "emodnet")
-  # the plain ones: a picture alone, no names over it and no key in its address; which are dark
+  # a map opens on the dark grey; none is the one that is not a map
+  expect_equal(names(b)[1], "dark")
+  # the plain ones: a picture alone, no names over it (a style's fonts alone, for the layers' texts) and no key in
+  # its address; which are dark
   plain <- c("dark", "light", "satellite", "osm")
   for (id in plain) {
     expect_match(b[[id]]$tiles, "^https://.*\\{z\\}.*\\{x\\}|^https://.*\\{z\\}/\\{y\\}/\\{x\\}")
     expect_no_match(b[[id]]$tiles, "token|key=", ignore.case = TRUE)
-    expect_null(b[[id]]$labels)
+    expect_match(b[[id]]$labels, "^https://basemaps\\.cartocdn\\.com/gl/.*/style\\.json$")
+    expect_identical(b[[id]]$label_layers, "^$")
     expect_true(nzchar(b[[id]]$attribution))
   }
-  expect_identical(names(Filter(function(x) isTRUE(x$dark), b)), c("emodnet_dark", "dark", "satellite"))
+  expect_identical(names(Filter(function(x) isTRUE(x$dark), b)), c("dark", "emodnet_dark", "satellite"))
   for (id in setdiff(names(b), c("none", plain))) {
     expect_match(b[[id]]$tiles, "^https://.*\\{z\\}.*\\{x\\}|^https://.*\\{z\\}/\\{y\\}/\\{x\\}")
     expect_match(b[[id]]$labels, "^https://basemaps\\.cartocdn\\.com/gl/.*/style\\.json$")
@@ -2390,7 +2392,7 @@ test_that("og_basemaps(first = ) puts the one named first, the one a map opens o
   ids <- function(b) vapply(b, `[[`, "", "id")
   expect_identical(ids(og_basemaps("dark"))[1], "dark")
   expect_setequal(ids(og_basemaps("dark")), ids(og_basemaps()))
-  expect_identical(ids(og_basemaps()), ids(.og_basemaps_all()))
+  expect_identical(ids(og_basemaps(NULL)), ids(.og_basemaps_all()))
   expect_error(og_basemaps("nowhere"), "`first` is one of")
 })
 
@@ -2414,4 +2416,29 @@ test_that("a map started from data keeps og_map()'s texts, languages, about and 
   m2 <- og_map(d, languages = c("is", "en")) |> og_point()
   expect_identical(m2$config$language, "is")
   expect_null(m2$config$about)
+})
+
+test_that("a map opens on the dark grey base map, and the defaults a ground decides follow the map's first", {
+  ids <- function(b) vapply(b, `[[`, "", "id")
+  expect_identical(ids(og_basemaps())[1], "dark")
+  expect_identical(ids(og_basemaps(NULL)), ids(.og_basemaps_all()))
+  expect_identical(ids(og_basemaps("emodnet"))[1], "emodnet")
+  d <- data.frame(lon = c(10, 11), lat = c(56, 57), name = c("a", "b"))
+  text_of <- function(m) {
+    st <- Filter(function(s) s$type == "symbol", m$config$layers[[1]]$style)[[1]]
+    c(st$paint[["text-color"]], st$paint[["text-halo-color"]])
+  }
+  dark <- og_map(d) |> og_text(label = name)
+  light <- og_map(d, basemaps = og_basemaps("light")) |> og_text(label = name)
+  expect_identical(dark$config$basemaps[[1]]$id, "dark")
+  expect_identical(text_of(dark), c("#e8edf2", "rgba(20,22,25,0.85)"))
+  expect_identical(text_of(light), c("#1b2a3a", "rgba(255,255,255,0.9)"))
+  # a colour given is kept on either
+  expect_identical(tolower(text_of(og_map(d) |> og_text(label = name, colour = "#ff0000"))[1]), "#ff0000")
+  # a grid's palette: moss on a dark map, magma on a light one, one given kept
+  # the ground a map opens on, which a grid's palette and the names' colour follow too
+  expect_true(.og_map_dark(NULL))
+  expect_true(.og_map_dark(og_map()))
+  expect_false(.og_map_dark(og_map(basemaps = og_basemaps("light"))))
+  expect_false(.og_map_dark(og_map(d, basemaps = og_basemaps("osm")) |> og_point()))
 })

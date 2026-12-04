@@ -51,9 +51,9 @@
 #'   # At an address of your choosing, http://localhost:8800, beside the one above
 #'   og_serve(m, port = 8800)
 #'
-#'   # Opening as a reader left it: coloured by speed, on the dark base map (the names are those
+#'   # Opening as a reader left it: coloured by speed, on the satellite picture (the names are those
 #'   # of the page's address, which the link button in the side panel copies)
-#'   og_serve(m, query = list(positions_by = "speed", base = "dark"))
+#'   og_serve(m, query = list(positions_by = "speed", base = "satellite"))
 #'
 #'   # With notes pinned on the map by its readers, kept in a file and read in R
 #'   notes <- file.path(tempdir(), "survey_notes.geojson")

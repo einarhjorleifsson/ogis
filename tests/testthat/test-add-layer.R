@@ -102,7 +102,8 @@ test_that("in the page: a layer added to the pipe is fetched and drawn under the
                     style = list(list(id = "depth-colour", type = "color-relief")),
                     colour = list(palette = "grey", opacity = 75))
   places <- data.frame(name = c("Alfa", "Bravo"), lon = c(10.1, 10.3), lat = c(56.1, 56.2))
-  m <- og_map(view = list(center = c(10.2, 56.15), zoom = 9)) |>
+  # on a base map with names of its own over it (the default, the dark grey, is a picture alone)
+  m <- og_map(view = list(center = c(10.2, 56.15), zoom = 9), basemaps = og_basemaps("emodnet")) |>
     og_add_layer(depth, section = "Sea floor") |>
     og_text(places, label = name, overlap = TRUE, id = "names") |>
     og_script("window.SCRIPT_RAN = true;")

@@ -194,7 +194,7 @@ og_tracks <- function(
   }
   # the effort's colours on a dark map (the one made here, or a map given whose first base map is dark): `moss`, dim
   # to pale, unless `palette` is given; magma and the others end dark, and their highest cells are lost on it
-  on_dark <- is.null(map) || isTRUE(attr(map, "quick")$pending$basemaps[[1]]$dark)
+  on_dark <- .og_map_dark(map)
   more <- list(...)
   if (on_dark && is.null(more$palette)) more$palette <- "moss"
   effort_cells <- function(m, d, ...) do.call(og_cells, c(list(m, d, name = "Fishing effort", ...), more))

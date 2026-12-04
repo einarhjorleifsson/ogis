@@ -24,7 +24,7 @@ og_cells(
   gear = NULL,
   filter = list(),
   metric = NULL,
-  palette = "magma",
+  palette = NULL,
   opacity = 85,
   limits = NULL,
   stretch = c("even", "equal"),
@@ -84,7 +84,8 @@ whole span, or the first of \code{one_of}.}
 
 \item{metric}{The value coloured when the page opens, one of \code{values}.}
 
-\item{palette}{The colours, one of the map's palettes for a grid (\code{\link[=og_palettes]{og_palettes()}}): \code{"magma"} by default.}
+\item{palette}{The colours, one of the map's palettes for a grid (\code{\link[=og_palettes]{og_palettes()}}): by default \code{"moss"} on a map that opens
+on a dark base map (dim where little, pale where much), else \code{"magma"}, which ends dark.}
 
 \item{opacity}{The cells' opacity, 0-100.}
 

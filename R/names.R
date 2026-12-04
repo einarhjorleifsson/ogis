@@ -35,8 +35,8 @@
 #' @param map A map the pipe makes ([og_map()], with data or none, and any layer functions). Given the names instead
 #'   (or nothing), a map is started for them.
 #' @param names The place names (see *The list of names*).
-#' @param colour The names' colour when the page opens, `"#rrggbb"`; the page offers dark blue (the default), black,
-#'   white, red and yellow.
+#' @param colour The names' colour when the page opens, `"#rrggbb"`; by default white on a map that opens on a
+#'   dark base map, else dark blue; the page offers dark blue, black, white, red and yellow.
 #' @param early How many zooms before its own each name appears when the page opens: -1 (a zoom later), 0, 1 or 2;
 #'   the page has the same choice.
 #' @param areas Whether the names' areas show when the page opens.
@@ -64,12 +64,14 @@
 #' # og_map() |> og_relief() |> og_names()
 og_names <- function(
   map = NULL, names = NULL,
-  colour = "#0b3954", early = 0, areas = FALSE, popup = NULL, open = FALSE,
+  colour = NULL, early = 0, areas = FALSE, popup = NULL, open = FALSE,
   name = "Place names", id = "names", info = NULL, section = "Reference", visible = TRUE
 ) {
   s <- .og_names_start(map, names)
   map <- s$map
   .og_seafloor_common(open, visible, "og_names")
+  on_dark <- .og_map_dark(map)
+  colour <- colour %||% if (on_dark) "#ffffff" else "#0b3954"
   if (!isTRUE(areas) && !isFALSE(areas)) stop("og_names(): `areas` is TRUE or FALSE.", call. = FALSE)
   if (!is.character(colour) || length(colour) != 1 || !grepl("^#[0-9A-Fa-f]{6}$", colour)) {
     stop("og_names(): `colour` is a colour as \"#rrggbb\".", call. = FALSE)
@@ -106,7 +108,8 @@ og_names <- function(
   if (!is.na(geom)) {
     a <- if (inherits(x, "sf")) x[!sf::st_is_empty(x), ] else dplyr::filter(x, !is.na(!!rlang::sym(geom)))
     a <- dplyr::select(a, -dplyr::any_of(c("lon", "lat")))
-    map <- og_polygon(map, a, colour = "#1f5f8b", fill = "#1f5f8b", opacity = 0.08, linewidth = 0.8, legend = FALSE,
+    area_colour <- if (on_dark) "#7fb3d5" else "#1f5f8b"
+    map <- og_polygon(map, a, colour = !!area_colour, fill = !!area_colour, opacity = 0.08, linewidth = 0.8, legend = FALSE,
                       whole = TRUE,
                       popup = !!popup, name = "Areas of the names", id = areas_id, section = section, visible = areas)
   }

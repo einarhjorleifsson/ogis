@@ -152,8 +152,8 @@ og_map(positions) |>
   og_path(group = vid, time = time, colour = behaviour,
           palette = c(hauling = "#c0392b", "not hauling" = "#95a5a6"))
 
-# The usual pair: the track under its positions, on the dark base map
-og_map(positions, basemaps = og_basemaps("dark")) |>
+# The usual pair: the track under its positions
+og_map(positions) |>
   og_path(group = vid, time = time, colour = "#9aa7b4", name = "Tracks") |>
   og_point(colour = speed, name = "Positions")
 }

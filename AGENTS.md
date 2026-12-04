@@ -98,6 +98,16 @@ designs and choices:
 
 The studies are under `$FISHYDATA/archive/` (`2026-11-11-rebelrebel-*` and others).
 
+## State (2026-12-04)
+
+- **2026.12.04 to .2**, merged into `main` and pushed on 2026-12-04 at the maintainer's word ("merge into main and
+  push"): the documentation made practical (Get started short, articles by topic, *The side panel*, examples in the
+  help pages, no "On this page" list); a map started from data keeps `og_map()`'s `texts`, `languages`, `about` and
+  `palettes`; a map opens on the dark grey base map (`og_basemaps(first = "dark")`), with the defaults a ground
+  decides following the map's first base map (`.og_map_dark()`), and the plain base maps taking a Carto style's
+  fonts. `devtools::test()`: 1,940 pass, 2 skip (they need the installed ogis); every example runs; the site builds.
+  `devtools::check()` not run. Not installed in R's library: the installed ogis is still 2026.12.02.9.
+
 ## State (2026-12-01)
 
 - **Local, not pushed** (commits on `main` after 424c1b3; 2026.12.01.2, the effort in `moss` on a dark map; 2026.12.02, a switch for the time panel's joining line and its labels larger; 2026.12.02.1, `span_open`, the panel taller under many lanes, `by_label` and the comparison marks told apart; 2026.12.02.2, a numeric legend's steps round (the default limits widened) and `units`; 2026.12.02.3, *Selection* on top of the side panel and the joining line among the layers, pushed 2026-12-02 at 6bfd850; 2026.12.02.4, an sf line or area passed at full precision, pushed at e489d2b; 2026.12.02.5, `og_tracks(ping_size = )`, 6 px at the least; 2026.12.02.6, a *Size* slider under *Pings*; 2026.12.02.7, times with a time zone taken as plain UTC; 2026.12.02.8, `og_basemaps(first = )`, pushed at d8c8362; 2026.12.02.9, `og_tracks(data = )` (`pings` gone), local, the whole suite passing): 2026.12.01, `og_tracks()` given a map shows the

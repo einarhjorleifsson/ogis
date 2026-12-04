@@ -21,11 +21,9 @@ kind of mark, one mark for each row of the data.
 ```{r}
 library(ogis)
 positions <- og_example("trawlsurvey")
-dark <- og_basemaps("dark")
 ```
 
-The maps on this page open on the dark grey base map, on which colours stand out; [Base maps](basemaps.html) has the
-others.
+A map opens on a dark grey base map, on which colours stand out; [Base maps](basemaps.html) has the others.
 
 ## The data
 
@@ -56,7 +54,7 @@ colour for each value; numbers, dates and times a ramp between the 1st and the 9
 
 ```{r}
 #| out-height: 400px
-og_map(positions, basemaps = dark) |>
+og_map(positions) |>
   og_point(colour = speed, size = 5, opacity = 0.7)
 ```
 
@@ -64,7 +62,7 @@ Change the ramp with `palette`, its ends with `limits`, and name the unit the le
 
 ```{r}
 #| out-height: 400px
-og_map(positions, basemaps = dark) |>
+og_map(positions) |>
   og_point(colour = speed, palette = "inferno", limits = c(0, 12),
            units = c(speed = "kn"))
 ```
@@ -73,7 +71,7 @@ For a column of text, name a colour for each value:
 
 ```{r}
 #| out-height: 400px
-og_map(positions, basemaps = dark) |>
+og_map(positions) |>
   og_point(colour = behaviour,
            palette = c(hauling = "#c0392b", "not hauling" = "#95a5a6"))
 ```
@@ -88,7 +86,7 @@ in the order of time, and the positions over it: two columns to colour by (the f
 the page), and a click that shows the row.
 
 ```{r}
-og_map(positions, basemaps = dark) |>
+og_map(positions) |>
   og_path(group = vid, time = time, name = "Tracks") |>
   og_point(
     colour = c(behaviour, speed),
@@ -101,7 +99,7 @@ og_map(positions, basemaps = dark) |>
 
 ```{r}
 #| out-height: 400px
-og_map(basemaps = dark) |>
+og_map() |>
   og_line(og_example("trawlsurveytows"), name = "Tows") |>
   og_point(positions, colour = behaviour, name = "Positions",
            visible = FALSE)
@@ -118,7 +116,7 @@ others:
 
 ```{r}
 fast <- dplyr::filter(positions, speed > 12)
-og_map(positions, basemaps = dark) |>
+og_map(positions) |>
   og_point(colour = behaviour, name = "Positions") |>
   og_point(fast, colour = "#00a5c8", size = 14, stroke = 2,
            name = "Over 12 knots")
@@ -132,7 +130,7 @@ draws the layers it names first, by their `id`, under the others; the sidebar ke
 listed last under *Reference*, drawn under the positions:
 
 ```{r}
-og_map(positions, order = "tows", basemaps = dark) |>
+og_map(positions, order = "tows") |>
   og_point(colour = behaviour, name = "Positions") |>
   og_line(og_example("trawlsurveytows"), colour = "#9aa7b4", id = "tows",
           name = "Tows", section = "Reference")
@@ -146,7 +144,7 @@ arguments do not reach; and `id`, the name a page's address and a script know th
 
 ```{r}
 #| out-height: 400px
-og_map(basemaps = dark) |>
+og_map() |>
   og_line(og_example("trawlsurveytows"), colour = "#9aa7b4", name = "Tows",
           "line-dasharray" = list(2, 1))
 ```

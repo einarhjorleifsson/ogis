@@ -20,14 +20,18 @@ positions <- og_example("trawlsurvey")
 vapply(og_basemaps(), `[[`, "", "label")
 ```
 
-None of them needs a key or an account. The first in the list is the one a map opens on. To open on another, name
-it by its `id`:
+None of them needs a key or an account. The first in the list is the one a map opens on: the dark grey, on which
+the layers' colours stand out. To open on another, name it by its `id`:
 
 ```{r}
 #| out-height: 400px
-og_map(positions, basemaps = og_basemaps(first = "dark")) |>
+og_map(positions, basemaps = og_basemaps("satellite")) |>
   og_point(colour = speed, name = "Positions")
 ```
+
+Some defaults follow the ground the map opens on, so that they can be read on it: on a dark base map a text is pale
+with a dark halo, an area's outline is pale, place names are white, and a grid of cells is coloured in `moss`, which
+runs from dim to pale. On a light one they are dark, and the grid in `magma`.
 
 To offer only some of them, subset the list. Here two, and the map opens on the first:
 

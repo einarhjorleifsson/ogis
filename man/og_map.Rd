@@ -108,8 +108,8 @@ og_map(title = "Groundfish survey") |>
   og_line(tows, name = "Tows") |>
   og_point(positions, colour = behaviour, name = "Positions")
 
-# Opening on the dark base map, and on a view of your choosing (west, south, east, north)
-og_map(positions, basemaps = og_basemaps("dark"),
+# Opening on another base map than the dark grey, and on a view of your choosing (west, south, east, north)
+og_map(positions, basemaps = og_basemaps("light"),
        view = list(bounds = c(-25, 65, -21, 67))) |>
   og_point(colour = speed)
 

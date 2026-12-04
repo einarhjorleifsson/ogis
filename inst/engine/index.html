@@ -1368,8 +1368,10 @@ function baseStyle(b) {
 }
 // A picture under a vector style's names: the style's sources, fonts and sprite kept, of its layers only the names
 // (`label_layers`, by default places and seas), the picture drawn with its own paint (a darkened sea floor)
+let STYLE_FONTS = null;   // the labels' style whole, for its fonts where none of its names are kept (`label_layers`)
 function compose(b, next) {
   if (b.style || !b.tiles || !b.labels) return next;
+  STYLE_FONTS = { layers: next.layers };
   const keep = new RegExp(b.label_layers ?? "^(place_|watername_|waterway_label)");
   const names = next.layers.filter(l => l.type === "symbol" && keep.test(l.id));
   return { ...next,
@@ -1479,8 +1481,11 @@ Promise.all([BUNDLE ? BUNDLE.meta : fetch("/meta").then(r => r.json()), styleLoa
     });
     linkChoices(S, -1);
   }
-  FONT = map.getStyle().layers.find(l => l.type === "symbol" && l.layout?.["text-font"])?.layout["text-font"] ?? FONT;
-  FACES = facesOf(map.getStyle());
+  // the fonts of the names drawn; of the labels' style itself where a base map takes its fonts and none of its names
+  const hasFont = st => st?.layers.some(l => l.type === "symbol" && l.layout?.["text-font"]);
+  const fontStyle = hasFont(map.getStyle()) ? map.getStyle() : hasFont(STYLE_FONTS) ? STYLE_FONTS : map.getStyle();
+  FONT = fontStyle.layers.find(l => l.type === "symbol" && l.layout?.["text-font"])?.layout["text-font"] ?? FONT;
+  FACES = facesOf(fontStyle);
   if (G) {
     G.followNow?.();   // the cells following the time panel's vessel, before their first tiles
     const firstSymbol = map.getStyle().layers.find(l => l.type === "symbol")?.id;

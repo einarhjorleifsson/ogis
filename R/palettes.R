@@ -21,15 +21,21 @@
 #'   bathymetry map of Icelandic waters (2026-11-09): quiet, seabed, chart and grey designed in OKLCh, drained and haxby resampled from
 #'   tidyterra to 17 stops at even steps in OKLab, their whitest stops dropped.
 #'
-#' `og_basemaps()`: base maps that show the sea floor, and none: EMODnet's sea floor (its 2020 base layer, the first
-#' and the one a map opens on), the same darkened, EMODnet's lighter atlas (v12), and Esri's ocean, which reaches beyond
+#' `og_basemaps()`: base maps that show the sea floor, and none: EMODnet's sea floor (its 2020 base layer), the same
+#' darkened, EMODnet's lighter atlas (v12), and Esri's ocean, which reaches beyond
 #' Europe's seas. Each is a picture with the place and sea names of a Carto style over it, Positron's on the light ones
-#' and Dark Matter's on the dark. Then four plain ones with no names over them, where the layers carry the colour:
+#' and Dark Matter's on the dark. Then four plain ones with no names over them (each takes a Carto style's fonts alone, for the layers' texts),
+#' where the layers carry the colour:
 #' Esri's dark and light grey canvases (`dark`, `light`), its satellite picture (`satellite`) and OpenStreetMap
 #' (`osm`). None needs a key. A base map with `dark = TRUE` has a dark ground (`dark`, `satellite`, `emodnet_dark`):
-#' the time panel ([og_time()]) is dark on it. `og_basemaps("dark")` puts the one named first, the one a map opens on.
+#' the time panel ([og_time()]) is dark on it, and the layer functions choose for it the defaults a ground decides: a
+#' text pale with a dark halo, an area's outline pale, the place names white, a grid in `moss`. A map opens on the
+#' first of its base maps: by default Esri's dark grey, on which the layers' colours stand out (the maintainer,
+#' 2026-12-04: "make dark the default basemap"); `og_basemaps("emodnet")` puts another first, and
+#' `og_basemaps(NULL)` gives the list in its own order, EMODnet's sea floor first.
 #'
-#' @param first The `id` of the base map to put first, the one a map opens on; by default the list's own order.
+#' @param first The `id` of the base map to put first, the one a map opens on: by default `"dark"`; `NULL` for the
+#'   list's own order.
 #'
 #' @return A list, each element with `id` and `label`: a palette with `source`, `colors` and `use` (`"grid"`,
 #'   `"depth"` or both); a base map with `style` (a MapLibre style's address) or `tiles` (a raster address) with
@@ -52,15 +58,15 @@
 #' data.frame(id = vapply(p, `[[`, "", "id"),
 #'            use = vapply(p, function(x) paste(x$use, collapse = ", "), ""))
 #'
-#' # The base maps: the first is the one a map opens on
+#' # The base maps: the first, the dark grey, is the one a map opens on
 #' b <- og_basemaps()
 #' data.frame(id = vapply(b, `[[`, "", "id"), label = vapply(b, `[[`, "", "label"))
 #'
 #' \donttest{
 #' positions <- og_example("trawlsurvey")
 #'
-#' # A map that opens on the dark grey base map, the others still to choose from
-#' og_map(positions, basemaps = og_basemaps("dark")) |> og_point(colour = speed)
+#' # A map that opens on the satellite picture, the others still to choose from
+#' og_map(positions, basemaps = og_basemaps("satellite")) |> og_point(colour = speed)
 #'
 #' # Only two to choose from
 #' ids <- vapply(b, `[[`, "", "id")
@@ -320,7 +326,7 @@ og_palettes <- function() {
 
 #' @rdname og_palettes
 #' @export
-og_basemaps <- function(first = NULL) {
+og_basemaps <- function(first = "dark") {
   b <- .og_basemaps_all()
   if (is.null(first)) {
     return(b)
@@ -350,14 +356,16 @@ og_basemaps <- function(first = NULL) {
     list(id = "ocean", label = "Ocean (Esri)", maxzoom = 13, attribution = esri, labels = light,
          tiles = "https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}"),
     # plain canvases, the points and lines carrying the colour: a dark and a light grey, and the satellite's picture
-    # and OpenStreetMap, none needing a key. `dark` says the ground is dark: the time panel then draws dark too
-    list(id = "dark", label = "Dark grey (Esri)", maxzoom = 16, attribution = esri, background = "#1c1d1f", dark = TRUE,
+    # and OpenStreetMap, none needing a key. `dark` says the ground is dark: the time panel then draws dark too. Each
+    # takes a Carto style's fonts and none of its names (`label_layers` matching no layer), so a text's faces
+    # (og_text()'s `fontface`) are drawn on a map that opens on one, as on the dark grey every map opens on
+    list(id = "dark", labels = dark, label_layers = "^$", label = "Dark grey (Esri)", maxzoom = 16, attribution = esri, background = "#1c1d1f", dark = TRUE,
          tiles = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"),
-    list(id = "light", label = "Light grey (Esri)", maxzoom = 16, attribution = esri,
+    list(id = "light", labels = light, label_layers = "^$", label = "Light grey (Esri)", maxzoom = 16, attribution = esri,
          tiles = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"),
-    list(id = "satellite", label = "Satellite (Esri)", maxzoom = 19, attribution = esri, background = "#10151c", dark = TRUE,
+    list(id = "satellite", labels = dark, label_layers = "^$", label = "Satellite (Esri)", maxzoom = 19, attribution = esri, background = "#10151c", dark = TRUE,
          tiles = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"),
-    list(id = "osm", label = "OpenStreetMap", maxzoom = 19, attribution = "\u00a9 OpenStreetMap contributors",
+    list(id = "osm", labels = light, label_layers = "^$", label = "OpenStreetMap", maxzoom = 19, attribution = "\u00a9 OpenStreetMap contributors",
          tiles = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"),
     list(id = "none", label = "None")
   )

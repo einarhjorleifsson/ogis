@@ -14,7 +14,6 @@ there because of an argument you gave, and this page goes through them from the 
 library(ogis)
 positions <- og_example("trawlsurvey")
 tows <- og_example("trawlsurveytows")
-dark <- og_basemaps("dark")
 ```
 
 ## A map to try it on
@@ -26,8 +25,7 @@ they took. This one map has most of what a panel can hold; the sections below ta
 #| out-height: 560px
 og_map(positions, title = "Groundfish survey, March 2019",
        choose = vid,
-       sections = list(Reference = list(open = FALSE)),
-       basemaps = dark) |>
+       sections = list(Reference = list(open = FALSE))) |>
   og_path(group = vid, time = time, name = "Tracks",
           info = "Each vessel's positions joined in the order of time.") |>
   og_point(colour = c(behaviour, speed), choose = speed,
@@ -109,7 +107,7 @@ and the legend follows the choice.
 
 ```{r}
 #| out-height: 400px
-og_map(positions, basemaps = dark) |>
+og_map(positions) |>
   og_point(colour = c(behaviour, speed, vid), name = "Positions")
 ```
 
@@ -140,7 +138,7 @@ only the values the others have left.
 
 ```{r}
 #| out-height: 480px
-og_map(positions, choose = c(vid, behaviour), basemaps = dark) |>
+og_map(positions, choose = c(vid, behaviour)) |>
   og_point(colour = speed, choose = time, name = "Positions")
 ```
 
@@ -152,7 +150,7 @@ accents do not matter. A click on one takes the map there, turns the layer on if
 
 ```{r}
 #| out-height: 400px
-og_map(basemaps = dark) |>
+og_map() |>
   og_line(tows, colour = "#9aa7b4", popup = id.lgs, search = id.lgs,
           name = "Tows")
 ```
@@ -165,7 +163,7 @@ A click on a mark shows its row. `popup` chooses the columns, and `labels` and `
 
 ```{r}
 #| out-height: 400px
-og_map(positions, basemaps = dark) |>
+og_map(positions) |>
   og_point(colour = behaviour,
            popup = c(vid, time, speed),
            labels = c(vid = "Vessel", time = "Time (UTC)", speed = "Speed"),
@@ -190,7 +188,7 @@ You can open a map on such settings from R too. They are the address's own names
 #| eval: false
 m <- og_map(positions, choose = vid) |>
   og_point(colour = c(behaviour, speed), name = "Positions")
-og_serve(m, query = list(vid = "1277", positions_by = "speed", base = "dark"))
+og_serve(m, query = list(vid = "1277", positions_by = "speed", base = "satellite"))
 ```
 
 The layer's part of a name is its `id`, made from its `name` in lower case ("Positions" is `positions`). Give `id`
@@ -207,8 +205,7 @@ name of your choosing, and `about` lists the names:
 og_map(positions, title = "Groundfish survey, March 2019",
        texts = list(what = "Positions of four vessels on the Icelandic groundfish survey in March 2019.",
                     who = "Example data of the ogis package."),
-       about = c("what", "who"),
-       basemaps = dark) |>
+       about = c("what", "who")) |>
   og_point(colour = behaviour, name = "Positions")
 ```
 
@@ -221,8 +218,7 @@ for each, at the top of the panel:
 og_map(positions, title = "title",
        languages = c("en", "is"),
        texts = list(title = list(en = "Groundfish survey", is = "Stofnmæling botnfiska"),
-                    pos = list(en = "Positions", is = "Staðsetningar")),
-       basemaps = dark) |>
+                    pos = list(en = "Positions", is = "Staðsetningar"))) |>
   og_point(colour = behaviour, name = "pos")
 ```
 

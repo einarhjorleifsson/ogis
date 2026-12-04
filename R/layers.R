@@ -188,12 +188,14 @@
                   a$limits, a$stretch, types[[i]], unit = ctx$dict[[cols[i]]]$unit)
   })
   s$state <- .og_keep_value_colours(s$state, cols, colours)
-  default <- if (mark == "text") "#1b2a3a" else .og_okabe_ito[1]
+  # the defaults a ground decides: on a dark base map a text is pale with a dark halo, an area's outline pale
+  on_dark <- isTRUE((s$state$basemaps %||% og_basemaps())[[1]]$dark)
+  default <- if (mark == "text") (if (on_dark) "#e8edf2" else "#1b2a3a") else .og_okabe_ito[1]
   fixed <- if (is.null(col)) default else if (!is.null(col$value)) .og_hex(col$value)
   outline <- if (mark == "polygon") {
     oc <- .og_aes(a$colour, ctx$cols, "colour", colour = TRUE)
     if (!is.null(oc$columns)) stop("og_polygon(): `colour` is the outline's, one colour; colour areas by a column with `fill`.", call. = FALSE)
-    if (is.null(oc)) "#4d4d4d" else .og_hex(oc$value)
+    if (is.null(oc)) (if (on_dark) "#b8c0c8" else "#4d4d4d") else .og_hex(oc$value)
   }
 
   # sizes, as values: a point's diameter, a line's width, a text's size, in pixels
@@ -326,7 +328,8 @@
                      if (hollow) list("line-opacity" = a$opacity %||% 0.9)))),
     text = .og_text_styles(id, sid, lab, tx, !is.null(ctx$geometry), isTRUE(a$overlap),
       paint = list("text-color" = colour_expr, "text-opacity" = a$opacity %||% 1,
-                   "text-halo-color" = "rgba(255,255,255,0.9)", "text-halo-width" = 1.5))
+                   "text-halo-color" = if (on_dark) "rgba(20,22,25,0.85)" else "rgba(255,255,255,0.9)",
+                   "text-halo-width" = 1.5))
   )
   if (ontop) {
     style[[1]]$layout <- list("circle-sort-key" = sort_keys[[1]])
@@ -1122,8 +1125,8 @@ og_text <- function(
 #'   og_path(group = vid, time = time, colour = behaviour,
 #'           palette = c(hauling = "#c0392b", "not hauling" = "#95a5a6"))
 #'
-#' # The usual pair: the track under its positions, on the dark base map
-#' og_map(positions, basemaps = og_basemaps("dark")) |>
+#' # The usual pair: the track under its positions
+#' og_map(positions) |>
 #'   og_path(group = vid, time = time, colour = "#9aa7b4", name = "Tracks") |>
 #'   og_point(colour = speed, name = "Positions")
 #' }

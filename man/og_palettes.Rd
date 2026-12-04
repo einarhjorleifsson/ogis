@@ -7,10 +7,11 @@
 \usage{
 og_palettes()
 
-og_basemaps(first = NULL)
+og_basemaps(first = "dark")
 }
 \arguments{
-\item{first}{The \code{id} of the base map to put first, the one a map opens on; by default the list's own order.}
+\item{first}{The \code{id} of the base map to put first, the one a map opens on: by default \code{"dark"}; \code{NULL} for the
+list's own order.}
 }
 \value{
 A list, each element with \code{id} and \code{label}: a palette with \code{source}, \code{colors} and \code{use} (\code{"grid"},
@@ -50,13 +51,18 @@ bathymetry map of Icelandic waters (2026-11-09): quiet, seabed, chart and grey d
 tidyterra to 17 stops at even steps in OKLab, their whitest stops dropped.
 }
 
-\code{og_basemaps()}: base maps that show the sea floor, and none: EMODnet's sea floor (its 2020 base layer, the first
-and the one a map opens on), the same darkened, EMODnet's lighter atlas (v12), and Esri's ocean, which reaches beyond
+\code{og_basemaps()}: base maps that show the sea floor, and none: EMODnet's sea floor (its 2020 base layer), the same
+darkened, EMODnet's lighter atlas (v12), and Esri's ocean, which reaches beyond
 Europe's seas. Each is a picture with the place and sea names of a Carto style over it, Positron's on the light ones
-and Dark Matter's on the dark. Then four plain ones with no names over them, where the layers carry the colour:
+and Dark Matter's on the dark. Then four plain ones with no names over them (each takes a Carto style's fonts alone, for the layers' texts),
+where the layers carry the colour:
 Esri's dark and light grey canvases (\code{dark}, \code{light}), its satellite picture (\code{satellite}) and OpenStreetMap
 (\code{osm}). None needs a key. A base map with \code{dark = TRUE} has a dark ground (\code{dark}, \code{satellite}, \code{emodnet_dark}):
-the time panel (\code{\link[=og_time]{og_time()}}) is dark on it. \code{og_basemaps("dark")} puts the one named first, the one a map opens on.
+the time panel (\code{\link[=og_time]{og_time()}}) is dark on it, and the layer functions choose for it the defaults a ground decides: a
+text pale with a dark halo, an area's outline pale, the place names white, a grid in \code{moss}. A map opens on the
+first of its base maps: by default Esri's dark grey, on which the layers' colours stand out (the maintainer,
+2026-12-04: "make dark the default basemap"); \code{og_basemaps("emodnet")} puts another first, and
+\code{og_basemaps(NULL)} gives the list in its own order, EMODnet's sea floor first.
 }
 \examples{
 # The palettes, and what each is for
@@ -64,15 +70,15 @@ p <- og_palettes()
 data.frame(id = vapply(p, `[[`, "", "id"),
            use = vapply(p, function(x) paste(x$use, collapse = ", "), ""))
 
-# The base maps: the first is the one a map opens on
+# The base maps: the first, the dark grey, is the one a map opens on
 b <- og_basemaps()
 data.frame(id = vapply(b, `[[`, "", "id"), label = vapply(b, `[[`, "", "label"))
 
 \donttest{
 positions <- og_example("trawlsurvey")
 
-# A map that opens on the dark grey base map, the others still to choose from
-og_map(positions, basemaps = og_basemaps("dark")) |> og_point(colour = speed)
+# A map that opens on the satellite picture, the others still to choose from
+og_map(positions, basemaps = og_basemaps("satellite")) |> og_point(colour = speed)
 
 # Only two to choose from
 ids <- vapply(b, `[[`, "", "id")

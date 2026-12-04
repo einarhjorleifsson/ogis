@@ -105,6 +105,15 @@
 # A map's making, opened for a call to add to: a map og_map() started (pending) turned into one with no layers yet, its
 # data (if any) kept to be read by the first call that brings rows; a map the pipe made as it is; NULL for one made of
 # og_section()s
+# Whether a map opens on a dark ground: its first base map's `dark` (og_map()'s `basemaps`, by default
+# og_basemaps()'s). A map still to be started (NULL, or data) opens on the default. The layer functions choose by it
+# the defaults a ground decides: a text's colour and halo, an area's outline, the names', the contours' and a grid's
+.og_map_dark <- function(map = NULL) {
+  q <- if (inherits(map, "og_map")) attr(map, "quick")
+  b <- q$pending$basemaps %||% q$basemaps %||% (if (inherits(map, "og_map")) map$config$basemaps) %||% og_basemaps()
+  isTRUE(b[[1]]$dark)
+}
+
 .og_quick_open <- function(state) {
   if (is.null(state$pending)) {
     return(state)
