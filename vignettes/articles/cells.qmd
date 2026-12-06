@@ -36,7 +36,10 @@ og_map() |>
 years is chosen as a span, from and to; `one_of` names a column whose values are ways of counting the same thing (two
 definitions of fishing), shown one at a time. The page's *Cells* draws the cells at 0.05, 0.01, 0.005 or 0.001 degrees,
 those the table's own cells allow; `sizes` gives your own, a rectangle as its width and height
-(`sizes = list(c(0.01, 0.005), 0.001)`). The arguments are where the map starts:
+(`sizes = list(c(0.01, 0.005), 0.001)`). A value is drawn per square kilometre of its cell; *Per* changes that to a
+square nautical mile or to the cell's plain sum (`per = "nmi2"`, `"cell"`), and the legend says which. A column that
+is itself an area in km², such as the area a trawl swept (distance towed times the gear's width), is named by `ratio`
+and drawn as the swept area ratio, with no unit. The arguments are where the map starts:
 
 ```{r}
 #| eval: false

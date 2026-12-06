@@ -100,7 +100,7 @@ The studies are under `$FISHYDATA/archive/` (`2026-11-11-rebelrebel-*` and other
 
 ## State (2026-12-06)
 
-- **2026.12.06 and .1**, two commits on the local branch `effort-cells-and-offline`, not merged, not pushed (the
+- **2026.12.06 and .1**, the first two commits on the local branch `effort-cells-and-offline`, not merged, not pushed (the
   maintainer: more to do on this release before a push). 2026.12.06: a map draws with no network (a base map whose
   style cannot be fetched is drawn without it, said in the status line), and the four plain base maps are tiles
   alone, the layers' texts and their faces in the browser's own font (the maintainer: "Yes, browser font").
@@ -109,9 +109,11 @@ The studies are under `$FISHYDATA/archive/` (`2026-11-11-rebelrebel-*` and other
   `devtools::test()` under UTF-8: 1,971 pass, 2 skip (they need the installed ogis); every example runs; the nine
   articles render; `devtools::check()`: no error, no warning, 2 notes (`angle` in `og_names()`, example lines over
   100 characters), both there before. Not installed in R's library: the installed ogis is 2026.12.04.2.
-- **Thought of, not built** (the maintainer, 2026-12-06): the effort's denominator. A value is drawn per km² of its
-  cell, with no unit in the legend; asked for are per square nautical mile and a swept area ratio (the user knowing
-  the gear's width), "the denominator is important". And H3 has no article yet: later.
+- **2026.12.06.2**, a third commit there: what a cell's value is per (`og_cells(per = , ratio = )`, the page's
+  *Per*: km², square nautical mile, or the cell's sum; a swept area as a ratio), the legend naming it (the
+  maintainer: "the denominator is important").
+- **Thought of, not built**: H3 has no article yet (the maintainer, 2026-12-06: later). "H3, following the zoom" is
+  still offered where a table has an H3 column.
 
 ## State (2026-12-04)
 

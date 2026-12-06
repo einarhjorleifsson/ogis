@@ -59,7 +59,8 @@
 #' @param time_label The clock the times are on, shown beside them in the panel ("UTC" by default; "as written" for a
 #'   file whose zone is not known).
 #' @param title The page's title.
-#' @param ... More for [og_cells()]: `palette` (on a dark map `"moss"` by default, dim to pale), `sizes`, `follow`, ...
+#' @param ... More for [og_cells()]: `palette` (on a dark map `"moss"` by default, dim to pale), `per` (what the hours are
+#'   per: `"km2"`, `"nmi2"` or `"cell"`), `follow`, ...
 #' @return The map.
 #' @seealso [og_time()], [og_cells()]; ramb, which makes trips, fishing and hours of a track.
 #' @export

@@ -89,6 +89,7 @@
   .bar { height: 10px; border-radius: 2px; }
   #hist { display: block; width: 100%; height: 44px; margin-top: 2px; }
   .ends { display: flex; justify-content: space-between; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .unit { text-align: center; color: var(--muted); }
   .novalue { display: flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--muted); }
   .novalue[hidden] { display: none; }
   .novalue i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; background: #999999; }
@@ -256,6 +257,7 @@
   <div class="row"><button id="fit" data-t="fit" data-tt="fitTip"></button></div>
   <div class="legend" data-tt="legendTip">
     <div class="bar" id="bar"></div><canvas id="hist"></canvas><div class="ends"><span id="lolab"></span><span id="midlab"></span><span id="hilab"></span></div>
+    <div class="unit" id="unitlab"></div>
     <div class="novalue" id="novalue" hidden><i></i><span data-t="noValue"></span></div></div>
 </template>
 <script id="config" type="application/json">__CONFIG__</script>
@@ -279,6 +281,7 @@ const ENGINE_TEXTS = {
   sAuto: "intensity from the view", sAutoTip: "The intensity fitted to the view's relief each time the map settles: stronger where the seabed is gentle; setting it by hand stops it", cAutoTip: "Fit the floor and cap to the view each time it settles; setting either by hand stops it",
   loading: "loading tiles…", zoom: "zoom", refused: "the server refused tiles (HTTP {1})",
   noBase: "the base map's style could not be fetched (no network?): drawn without it",
+  perKm2: "per km²", perNmi2: "per nmi²", perCell: "per cell",
   older: "the server is an older version ({1}) than this page ({2}): restart it", colour: "Colour",
   colours: "Colours", stretch: "Stretch", stretchTip: "How the colours are spread between floor and cap",
   sEven: "even on a log scale", sEqual: "equal shares of the cells in view", floor: "Floor", cap: "Cap",
@@ -447,6 +450,7 @@ const layerTiles =(l, ext, v) => BUNDLE ? `bundle://${bundleTiles(l)}/{z}/{x}/{y
 // pixels (the `px` filter times that), their rows kept by the filters in the tile's address and summed by cell, sent
 // as a vector tile with the server's fields. The blocks read are kept, 256 MB at most, the least recently used let go
 const GRID = (G && BUNDLE?.grids?.[G.id]) || null;
+const NMI2 = 3.429904;   // a square nautical mile in km²
 const gridBlocks = new Map();
 let gridBytes = 0;
 function gridBlock(L, b) {
@@ -545,7 +549,10 @@ async function gridTile(url) {
   const ext = 4096, clamp = v => Math.max(-64, Math.min(ext + 64, v));
   const merc = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)), mN = merc(lat1), mS = merc(lat0);
   const tx = lon => clamp(Math.round((lon - lon0) / (lon1 - lon0) * ext)), ty = lat => clamp(Math.round((mN - merc(lat)) / (mN - mS) * ext));
-  const names = Object.keys(GRID.fields), from = names.map(k => [GRID.sums.indexOf(GRID.fields[k][0]), GRID.fields[k][1] === "km2"]);
+  // a field per area: a square kilometre, a square nautical mile or the cell (its sum), by the page's Per; a ratio is
+  // per km², always
+  const perUnit = GRID.per ? q.get(GRID.per.id) ?? GRID.per.default : "km2", perArea = km2 => perUnit === "nmi2" ? km2 / NMI2 : perUnit === "cell" ? 1 : km2;
+  const names = Object.keys(GRID.fields), from = names.map(k => [GRID.sums.indexOf(GRID.fields[k][0]), GRID.fields[k][1]]);
   const feats = [];
   for (let gy = 0; gy < H; gy++) {
     const la0 = (cy0 + gy) * sideY, la1 = la0 + sideY, top = ty(la1), bottom = ty(la0);
@@ -558,7 +565,8 @@ async function gridTile(url) {
       if (V && nv < least) continue;
       const left = tx((cx0 + gx) * sideX), right = tx((cx0 + gx + 1) * sideX);
       if (left === right) continue;
-      const vals = from.map(([s, per]) => !got[at * S + s] ? null : per ? acc[at * S + s] / km2 : acc[at * S + s]);
+      const vals = from.map(([s, per]) => !got[at * S + s] ? null : per === "km2" ? acc[at * S + s] / perArea(km2)
+                                                               : per === "ratio" ? acc[at * S + s] / km2 : acc[at * S + s]);
       feats.push([left, top, right, bottom, V ? [...vals, nv] : vals]);
     }
   }
@@ -664,8 +672,9 @@ function filterRow(f) {
            `<select id="${f.params[1]}"></select></div>`;
   const opts = f.type === "metric" ? G.metrics.map(m => ({ value: m.field, label: m.label })) : f.options ?? [];
   const id = f.type === "metric" ? "metric" : f.id;
+  // a metric's text names what it is per, which the page's Per changes: written by metricTexts()
   return `<div class="row"><label for="${id}" data-t="${f.label}"></label><select id="${id}">` +
-         opts.map(o => `<option value="${esc(o.value)}" data-t="${o.label}"${o.tip ? ` data-tt="${o.tip}"` : ""}` +
+         opts.map(o => `<option value="${esc(o.value)}" ${f.type === "metric" ? "" : `data-t="${o.label}"`}${o.tip ? ` data-tt="${o.tip}"` : ""}` +
                        `${o.value === f.default ? " selected" : ""}></option>`).join("") + "</select></div>";
 }
 // A dem layer's relief: its shading's method, light, intensity, opacity and colours, each applied as it moves
@@ -1192,6 +1201,16 @@ if (G) $("opacity").value = G.opacity ?? 85;
 
 // The grid layer: its tiles, colours and histogram -------------------------------------------------------------------
 const metric = () => $("metric")?.value ?? G.metrics[0].field;
+// What a value is per: the page's Per (og_cells(per = )), a square kilometre where a grid has none; a metric's text
+// with it ("Hours per km²"), a ratio's alone
+const perNow = () => (G.per && $(G.per.id)?.value) || G.per?.default || "km2";
+const perText = () => tr({ km2: "perKm2", nmi2: "perNmi2", cell: "perCell" }[perNow()] ?? "perKm2");
+const metricLabel = m => m.per === false ? tr(m.label) : `${tr(m.label)} ${perText()}`;
+function metricTexts() {
+  if (!G) return;
+  for (const o of $("metric")?.options ?? []) o.textContent = metricLabel(G.metrics.find(m => m.field === o.value));
+  if ($("unitlab")) $("unitlab").textContent = metricLabel(G.metrics.find(m => m.field === metric()) ?? G.metrics[0]);
+}
 function tileUrl() {
   const q = new URLSearchParams();
   for (const f of G.filters ?? []) {
@@ -1262,6 +1281,7 @@ function paint() {
   $("lolab").textContent = "≤ " + fmt(10 ** +$("lo").value);
   $("hilab").textContent = "≥ " + fmt(10 ** +$("hi").value);
   $("opval").textContent = `${$("opacity").value} %`;
+  metricTexts();
   // the bar on the histogram's log axis: each colour where its stop lies
   const s = stops(), lo = s[0][0], hi = s[s.length - 1][0];
   $("midlab").textContent = fmt(10 ** ((lo + hi) / 2));
@@ -2597,6 +2617,20 @@ function notesSetup() {
 
 // The grid's controls --------------------------------------------------------------------------------------------------
 if (G) {
+  // what the values are per (og_cells(per = )): between a square kilometre and a square nautical mile every value
+  // changes by one factor, so the floor and cap move with it and the picture stays; to or from the cell's sum the
+  // colours are fitted to the view again, once its tiles have come. Set before the listener below asks for the new
+  // tiles: a colour changed right after left the old tiles drawn
+  if (G.per && $(G.per.id)) {
+    let was = perNow();
+    $(G.per.id).addEventListener("change", () => {
+      const now = perNow(), k = { km2: 0, nmi2: Math.log10(NMI2) };
+      if (now in k && was in k) { for (const x of ["lo", "hi"]) $(x).value = +$(x).value + k[now] - k[was]; viewVals = viewVals.map(v => v + k[now] - k[was]); }
+      else { userColour = false; fitted = false; viewVals = []; }
+      was = now;
+      paint();
+    });
+  }
   for (const f of G.filters ?? []) {
     if (f.type === "metric") continue;
     for (const p of f.type === "range" ? f.params : [f.id])
@@ -2714,7 +2748,7 @@ if (G) {
       : f.format === "count" ? (+p[f.field]).toLocaleString(loc()) : fmt(+p[f.field]);
     popup?.remove();
     popup = new maplibregl.Popup({ closeButton: false }).setLngLat(e.lngLat)
-      .setHTML(fs.map((f, i) => i === 0 ? `<b>${v(f)}</b> ${tr(f.label)}` : `${v(f)} ${tr(f.label)}`).join("<br>"))
+      .setHTML(fs.map((f, i) => { const t = f.per === undefined ? tr(f.label) : metricLabel(f); return i === 0 ? `<b>${v(f)}</b> ${t}` : `${v(f)} ${t}`; }).join("<br>"))
       .addTo(map);
   });
 }

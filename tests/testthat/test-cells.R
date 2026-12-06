@@ -39,14 +39,14 @@ test_that("og_cells(): a grid layer of the cells' values per km², a control for
   expect_identical(cf$kind, "grid")
   expect_identical(cf$label, "Fishing effort")
   # gear and preset as lists (all first, but for a one_of), the year as a span, the value coloured, the cells' size
-  expect_identical(vapply(cf$filters, `[[`, "", "id"), c("cells_gear", "cells_preset", "cells_year", "metric", "cells_px"))
+  expect_identical(vapply(cf$filters, `[[`, "", "id"), c("cells_gear", "cells_preset", "cells_year", "metric", "cells_px", "cells_per"))
   f <- stats::setNames(cf$filters, vapply(cf$filters, `[[`, "", "id"))
   expect_identical(f$cells_gear$options[[1]]$value, "")
   expect_length(f$cells_preset$options, 0)
   expect_identical(f$cells_year$type, "range")
   expect_identical(unlist(f$cells_year$params), c("cells_year_from", "cells_year_to"))
   expect_identical(vapply(cf$metrics, `[[`, "", "field"), c("hours_km2", "kwh_km2"))
-  expect_identical(vapply(cf$metrics, `[[`, "", "label"), c("hours per km²", "kwh per km²"))
+  expect_identical(vapply(cf$metrics, `[[`, "", "label"), c("hours", "kwh")) # the page adds what a value is per
   expect_identical(vapply(cf$popup$fields, `[[`, "", "field"), c("hours_km2", "kwh_km2", "n"))
   expect_identical(cf$opacity, 85)
   # where the cells lie, the map's first view
@@ -73,7 +73,7 @@ test_that("og_cells(): a grid layer of the cells' values per km², a control for
   # labels of the reader's own
   l3 <- px_cells(cells_df(), labels = c(gear = "Gear", hours = "Hours"))$config$layers[[1]]
   expect_identical(l3$filters[[1]]$label, "Gear")
-  expect_identical(l3$metrics[[1]]$label, "Hours per km²")
+  expect_identical(l3$metrics[[1]]$label, "Hours")
   expect_error(px_cells(cells_df(), labels = "Gear"), "named character vector")
   # one value coloured: no choice of it
   expect_false("metric" %in% vapply(px_cells(cells_df(), values = "hours")$config$layers[[1]]$filters, `[[`, "", "id"))
@@ -135,7 +135,7 @@ test_that("a Parquet file: read where it is, labelled by its dictionary; OGIS_CE
   m <- px_cells(f)
   cf <- m$config$layers[[1]]
   expect_identical(cf$filters[[1]]$label, "Gear")
-  expect_identical(cf$metrics[[1]]$label, "Hours per km²")
+  expect_identical(cf$metrics[[1]]$label, "Hours")
   expect_identical(cf$popup$fields[[3]]$label, "Fixes")
   expect_identical(m$layers$cells$meta()$options$cells_gear$name, c("Botnvarpa (OTB)", "Lína (LLS)"))
   expect_match(m$layers$cells$meta()$v, "^[0-9.]+$")
@@ -564,4 +564,80 @@ test_that("a size may be a rectangle, its width and height: drawn so, and carrie
   expect_true(5 %in% l$bundle_grid$levels) # the level both sides are a whole number of
   expect_error(og_cells(one, sizes = list(c(0.01, 0.005, 1))), "`sizes` are cell sizes")
   expect_error(og_cells(one, cell = c(0.01, 0.002)), "`cell` is one of `sizes`")
+})
+
+# What a value is per --------------------------------------------------------------------------------------------------
+
+# two 0.01-degree cells at 65 N, each 10 hours and 0.2 km² swept
+per_cells <- function() data.frame(ix = c(-23000L, -22990L), iy = 65000L, hours = 10, swept = 0.2, n = 1L)
+cell_km2 <- (10 * 0.001 * 111.32 * cos(65.005 * pi / 180)) * (10 * 0.001 * 110.574)
+
+test_that("per: a value per km², per square nautical mile or the cell's sum; a ratio per km² always, with no unit", {
+  skip_if_no_spatial()
+  l <- og_cells(per_cells(), ratio = "swept", per = "nmi2")$layers$cells
+  f <- l$config$filters[[which(vapply(l$config$filters, function(x) identical(x$label, "Per"), NA))]]
+  expect_identical(vapply(f$options, `[[`, "", "value"), c("km2", "nmi2", "cell"))
+  expect_identical(f$default, "nmi2")
+  expect_identical(l$config$per, list(id = "cells_per", default = "nmi2"))
+  # a metric's label is the column's: the page adds what it is per; a ratio has none
+  expect_identical(lapply(l$config$metrics, `[`, c("label", "per")),
+                   list(list(label = "hours", per = TRUE), list(label = "swept", per = FALSE)))
+  expect_identical(l$bundle_grid$fields[1:2], list(hours_km2 = c("hours", "km2"), swept_km2 = c("swept", "ratio")))
+  # every value a ratio: nothing to choose
+  expect_false("Per" %in% vapply(og_cells(per_cells(), values = "swept", ratio = "swept")$layers$cells$config$filters, `[[`, "", "label"))
+  expect_error(og_cells(per_cells(), per = "acre"), "should be one of")
+  expect_error(og_cells(per_cells(), ratio = "nope"), "`ratio` names columns of `values`")
+  expect_error(og_cells(data.frame(ix = 1L, iy = 1L, per = "a", hours = 1, n = 1L)), "px, atleast, follow or per")
+})
+
+test_that("in the page, served and bundled: Per changes the values, the legend and the popup name it, the picture kept", {
+  skip_if_no_spatial()
+  skip_if_no_chrome()
+  m <- og_map(view = list(center = c(-22.995, 65.005), zoom = 11)) |>
+    og_cells(per_cells(), ratio = "swept", labels = c(hours = "Hours", swept = "Swept area ratio"))
+  url <- og_serve(m, open = FALSE, wait = FALSE)
+  withr::defer(og_stop(as.integer(sub(".*:([0-9]+)/$", "\\1", url))))
+  dir <- withr::local_tempdir()
+  og_bundle(m, dir, overwrite = TRUE)
+  for (page in c(url, paste0(serve_dir(dir), "index.html"))) {
+    b <- open_page(page)
+    vals <- function() page_eval(b, paste(
+      "(() => { const p = map.querySourceFeatures('cells', { sourceLayer: 'cells' })[0]?.properties;",
+      "return p ? [p.hours_km2, p.swept_km2] : null; })()"))
+    # the two cells are alike: any one's values
+    # Per set as a reader does; the values once the tiles made for it have come (the old ones are there until then)
+    now <- function(per) {
+      was <- unlist(vals())
+      page_eval(b, sprintf(paste0("(() => { const s = document.getElementById('cells_per'); s.value = '%s'; ",
+                                  "s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()"), per))
+      wait_until(function() !is.null(vals()) && !isTRUE(all.equal(unlist(vals()), was)), 30)
+      unlist(vals())
+    }
+    expect_true(wait_until(function() isTRUE(page_eval(b, "typeof map !== 'undefined' && !!map.getLayer('cells') && map.loaded() && map.areTilesLoaded()")) &&
+                             !is.null(vals()), 40), info = page)
+    # per km², by default
+    expect_equal(unlist(vals()), c(10, 0.2) / cell_km2, tolerance = 1e-5, info = page)
+    expect_identical(page_eval(b, "document.getElementById('unitlab').textContent"), "Hours per km²", info = page)
+    expect_identical(unlist(page_eval(b, "[...document.getElementById('metric').options].map(o => o.textContent)")),
+                     c("Hours per km²", "Swept area ratio"), info = page)
+    lo <- page_eval(b, "+document.getElementById('lo').value")
+    # per square nautical mile: 3.43 times as much, the floor moved with it; the ratio as it was
+    expect_equal(now("nmi2"), c(10 * 3.429904, 0.2) / cell_km2, tolerance = 1e-5, info = page)
+    expect_identical(page_eval(b, "document.getElementById('unitlab').textContent"), "Hours per nmi²", info = page)
+    expect_equal(page_eval(b, "+document.getElementById('lo').value") - lo, log10(3.429904), tolerance = 1e-6, info = page)
+    expect_true(wait_until(function() grepl("cells_per=nmi2", page_eval(b, "location.search")), 10), info = page)
+    # the cell's sum
+    expect_equal(now("cell"), c(10, 0.2 / cell_km2), tolerance = 1e-5, info = page)
+    expect_identical(page_eval(b, "document.getElementById('unitlab').textContent"), "Hours per cell", info = page)
+    # a click on the cell: its values named with what they are per
+    page_eval(b, "(() => { const p = map.project([-22.995, 65.005]); map.fire('click', { point: p, lngLat: map.unproject(p), originalEvent: {} }); return true; })()")
+    expect_true(wait_until(function() !is.null(page_eval(b, "document.querySelector('.maplibregl-popup-content')?.textContent ?? null")), 10), info = page)
+    pop <- page_eval(b, "document.querySelector('.maplibregl-popup-content').innerText")
+    expect_match(pop, "10\\.0 Hours per cell", info = page)
+    expect_match(pop, "Swept area ratio", info = page)
+    expect_no_match(pop, "Swept area ratio per", info = page)
+    # the address opens the page on it
+    b2 <- open_page(paste0(page, "?cells_per=nmi2"))
+    expect_true(wait_until(function() identical(page_eval(b2, "document.getElementById('unitlab')?.textContent ?? ''"), "Hours per nmi²"), 40), info = page)
+  }
 })

@@ -54,8 +54,11 @@
 #'   * `columns`: a named character vector, a filter's id to the column it selects on (a range filter's column holds
 #'     the values its two parameters bound);
 #'   * `sums`: the columns added up within a cell;
-#'   * `fields`: a named list, each of the tile's fields a sum's column, or `c(<column>, "km2")` for that sum per
-#'     square kilometre of the cell;
+#'   * `fields`: a named list, each of the tile's fields a sum's column, `c(<column>, "km2")` for that sum per
+#'     area of the cell (a square kilometre, or what `per` says), or `c(<column>, "ratio")` for a sum of square
+#'     kilometres per square kilometre of the cell, always;
+#'   * `per`: `list(id = , default = )`, the filter that names the area (`"km2"`, `"nmi2"` or `"cell"`) and the one
+#'     the page opens on, if any;
 #'   * `x`, `y`: the corner's columns, `"x"` and `"y"` unless given;
 #'   * `px`: the filter that scales the cells to that many screen pixels, if any.
 #' @param overwrite Whether to replace a bundle already in `dir`.
@@ -441,7 +444,7 @@ og_bundle <- function(
 # and the cell scale) in `filters`
 .og_map_bundle_grid_spec <- function(g, lc) {
   bad <- function(what) stop(sprintf("`grids$%s`: %s", lc$id, what), call. = FALSE)
-  allowed <- c("rows", "unit", "levels", "columns", "sums", "fields", "x", "y", "px", "vessels")
+  allowed <- c("rows", "unit", "levels", "columns", "sums", "fields", "x", "y", "px", "per", "vessels")
   if (!is.list(g) || is.null(names(g)) || length(setdiff(names(g), allowed))) {
     bad(sprintf("a list of any of %s.", paste(allowed, collapse = ", ")))
   }
@@ -477,10 +480,10 @@ og_bundle <- function(
   }
   fl <- g$fields
   ok <- is.list(fl) && length(fl) && !is.null(names(fl)) && all(vapply(fl, function(f) {
-    is.character(f) && length(f) %in% 1:2 && f[1] %in% g$sums && (length(f) == 1 || identical(f[2], "km2"))
+    is.character(f) && length(f) %in% 1:2 && f[1] %in% g$sums && (length(f) == 1 || f[2] %in% c("km2", "ratio"))
   }, logical(1)))
   if (!ok) {
-    bad("`fields` are the tile's fields by name, each a sum's column, or c(<column>, \"km2\") per square kilometre.")
+    bad("`fields` are the tile's fields by name, each a sum's column, c(<column>, \"km2\") per area, or c(<column>, \"ratio\").")
   }
   metrics <- vapply(lc$metrics, `[[`, "", "field")
   if (!all(metrics %in% names(fl))) {
@@ -496,8 +499,8 @@ og_bundle <- function(
   }
   list(
     rows = g$rows, lazy = lazy, unit = g$unit, levels = as.integer(lv), columns = cl, sums = g$sums, fields = fl,
-    x = x, y = y, px = g$px, vessels = vs, range = names(cl) %in% fid[ftype == "range"],
-    filters = c(names(cl), fid[ftype == "metric"], g$px, vs$least, vs$follow)
+    x = x, y = y, px = g$px, per = g$per, vessels = vs, range = names(cl) %in% fid[ftype == "range"],
+    filters = c(names(cl), fid[ftype == "metric"], g$px, g$per$id, vs$least, vs$follow)
   )
 }
 
@@ -575,7 +578,7 @@ og_bundle <- function(
     blocks[[as.character(L)]] <- as.list(sprintf("%.0f_%.0f", bl$blx, bl$bly))
   }
   list(
-    unit = spec$unit, levels = as.list(spec$levels), block = B, px = spec$px, vessels = spec$vessels,
+    unit = spec$unit, levels = as.list(spec$levels), block = B, px = spec$px, per = spec$per, vessels = spec$vessels,
     layer = .og_or(lc$source_layer, "cells"),
     sums = as.list(spec$sums), fields = lapply(spec$fields, as.list),
     columns = lapply(seq_along(cols), function(j) {

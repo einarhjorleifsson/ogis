@@ -18,6 +18,8 @@ og_cells(
   ices = FALSE,
   pixel = FALSE,
   cell = NULL,
+  per = c("km2", "nmi2", "cell"),
+  ratio = NULL,
   vessels = NULL,
   min_vessels = 1,
   follow = "vessel",
@@ -67,6 +69,14 @@ by default: the sizes alone (and H3's).}
 given (H3 following the zoom
 where the cells have no squares); one of \code{sizes} (a rectangle as \code{c(0.01, 0.005)}); \code{"ices"}; \code{"h3"}, H3 following the zoom; or
 \code{"h3_<resolution>"}, such as \code{"h3_9"}.}
+
+\item{per}{The area a value is drawn per when the page opens: \code{"km2"}, a square kilometre; \code{"nmi2"}, a square
+nautical mile; or \code{"cell"}, the cell's sum, whatever its area. The page's \emph{Per} changes it, and the legend names
+it.}
+
+\item{ratio}{Columns of \code{values} that are areas in square kilometres, such as the area a gear swept (the distance
+towed times the gear's width, which the user knows): each is drawn per square kilometre of its cell whatever
+\code{per} is, a number with no unit, the swept area ratio.}
 
 \item{vessels}{The column of \code{by} that names a vessel, for the cells' number of vessels: by default the first of
 \code{vid}, \code{vessel_id}, \code{VESSEL_ID}, \code{vessel} and \code{mmsi} there is; \code{FALSE}, none.}
@@ -125,6 +135,10 @@ chosen, the reader's choices applied; a cell's value is its sum over its area, s
 zooms. A click on a cell shows its values.
 }
 \details{
+The area is a square kilometre unless \code{per} says otherwise, and the page's \emph{Per} changes it: a square nautical
+mile, or the cell itself (its plain sum, which grows with the cell's size). The legend names it. A value that is itself an area in square kilometres, such as the area a trawl swept, is named by \code{ratio}:
+it is always drawn per square kilometre of its cell, the swept area ratio, a number with no unit.
+
 The page's \emph{Cells} sets their size, live, one size at every zoom: 0.05 degrees (a c-square, the ICES VMS
 datacall's), 0.01, which the page opens on, 0.005 and 0.001 (those the cells' own size allows), so the reader
 sees what a grid's resolution does to the picture. Other sizes are given by \code{sizes}, and \code{ices} adds the ICES
@@ -179,6 +193,11 @@ og_cells(cells, labels = c(gear = "Gear", year = "Years", hours = "Hours"), name
 # trawls in 2021 alone, coloured from 0.5 to 50 hours a km², in blues
 og_cells(cells, filter = list(gear = "trawl", year = c(2021, 2021)), limits = c(0.5, 50),
          palette = "blues")
+
+# per square nautical mile; and the area swept (made up here: 0.3 square km an hour) as a ratio
+cells$swept <- cells$hours * 0.3
+og_cells(cells, per = "nmi2", ratio = "swept",
+         labels = c(hours = "Hours", swept = "Swept area ratio"))
 
 # your own sizes, the first the one the page opens on: a rectangle (width, height), then a square
 og_cells(cells, sizes = list(c(0.02, 0.01), 0.01))

@@ -1,3 +1,19 @@
+# ogis 2026.12.06.2
+
+- **What a cell's value is per is the reader's choice** (the maintainer, 2026-12-06: "some may want to see it as km2
+  others as 'per nautical mile squared'"; "the denominator is important"). `og_cells(per = )` and the page's *Per*:
+  a square kilometre (as before, the default), a square nautical mile, or the cell itself, its plain sum.
+  `og_tracks()` takes `per` too. Between the two areas every value changes by one factor (3.43), so the floor and cap
+  move with it and the picture stays; to or from the cell's sum the colours are fitted to the view again. The
+  choice is in the page's address, and a bundle has it too.
+- **The legend names the value and what it is per** ("Hours per km²") under its bar; it showed numbers alone. The
+  *Value* list and a cell's popup say the same, following *Per*.
+- **A swept area ratio**: `og_cells(ratio = "swept")` names a value that is itself an area in km², such as the area
+  a gear swept (the distance towed times the gear's width, which the user knows). It is drawn per square kilometre
+  of its cell whatever *Per* is, and labelled with no unit.
+- In the page, a colour set right after new tiles were asked for left the old tiles drawn (found on the way): *Per*
+  sets its colours first.
+
 # ogis 2026.12.06.1
 
 - **The effort's cells go 0.05, 0.01, 0.005, 0.001 degrees, and nothing else** (the maintainer, 2026-12-06: no

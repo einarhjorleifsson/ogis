@@ -40,8 +40,11 @@ filters' values, with the cell's south-west corner as whole numbers \code{x} and
 \item \code{columns}: a named character vector, a filter's id to the column it selects on (a range filter's column holds
 the values its two parameters bound);
 \item \code{sums}: the columns added up within a cell;
-\item \code{fields}: a named list, each of the tile's fields a sum's column, or \verb{c(<column>, "km2")} for that sum per
-square kilometre of the cell;
+\item \code{fields}: a named list, each of the tile's fields a sum's column, \verb{c(<column>, "km2")} for that sum per
+area of the cell (a square kilometre, or what \code{per} says), or \verb{c(<column>, "ratio")} for a sum of square
+kilometres per square kilometre of the cell, always;
+\item \code{per}: \code{list(id = , default = )}, the filter that names the area (\code{"km2"}, \code{"nmi2"} or \code{"cell"}) and the one
+the page opens on, if any;
 \item \code{x}, \code{y}: the corner's columns, \code{"x"} and \code{"y"} unless given;
 \item \code{px}: the filter that scales the cells to that many screen pixels, if any.
 }}

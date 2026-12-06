@@ -85,7 +85,8 @@ file whose zone is not known).}
 
 \item{title}{The page's title.}
 
-\item{...}{More for \code{\link[=og_cells]{og_cells()}}: \code{palette} (on a dark map \code{"moss"} by default, dim to pale), \code{sizes}, \code{follow}, ...}
+\item{...}{More for \code{\link[=og_cells]{og_cells()}}: \code{palette} (on a dark map \code{"moss"} by default, dim to pale), \code{per} (what the hours are
+per: \code{"km2"}, \code{"nmi2"} or \code{"cell"}), \code{follow}, ...}
 }
 \value{
 The map.

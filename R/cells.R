@@ -13,6 +13,10 @@
 #' chosen, the reader's choices applied; a cell's value is its sum over its area, so a colour holds across
 #' zooms. A click on a cell shows its values.
 #'
+#' The area is a square kilometre unless `per` says otherwise, and the page's *Per* changes it: a square nautical
+#' mile, or the cell itself (its plain sum, which grows with the cell's size). The legend names it. A value that is itself an area in square kilometres, such as the area a trawl swept, is named by `ratio`:
+#' it is always drawn per square kilometre of its cell, the swept area ratio, a number with no unit.
+#'
 #' The page's *Cells* sets their size, live, one size at every zoom: 0.05 degrees (a c-square, the ICES VMS
 #' datacall's), 0.01, which the page opens on, 0.005 and 0.001 (those the cells' own size allows), so the reader
 #' sees what a grid's resolution does to the picture. Other sizes are given by `sizes`, and `ices` adds the ICES
@@ -66,6 +70,12 @@
 #'   degrees) is one of them. A bundle carries every size offered.
 #' @param pixel Whether the page also offers cells whose size follows the zoom, a screen pixel or so each. `FALSE`
 #'   by default: the sizes alone (and H3's).
+#' @param per The area a value is drawn per when the page opens: `"km2"`, a square kilometre; `"nmi2"`, a square
+#'   nautical mile; or `"cell"`, the cell's sum, whatever its area. The page's *Per* changes it, and the legend names
+#'   it.
+#' @param ratio Columns of `values` that are areas in square kilometres, such as the area a gear swept (the distance
+#'   towed times the gear's width, which the user knows): each is drawn per square kilometre of its cell whatever
+#'   `per` is, a number with no unit, the swept area ratio.
 #' @param cell The cells' size when the page opens: `NULL`, 0.01 degrees of the default sizes, the first of `sizes`
 #'   given (H3 following the zoom
 #'   where the cells have no squares); one of `sizes` (a rectangle as `c(0.01, 0.005)`); `"ices"`; `"h3"`, H3 following the zoom; or
@@ -115,6 +125,11 @@
 #' og_cells(cells, filter = list(gear = "trawl", year = c(2021, 2021)), limits = c(0.5, 50),
 #'          palette = "blues")
 #'
+#' # per square nautical mile; and the area swept (made up here: 0.3 square km an hour) as a ratio
+#' cells$swept <- cells$hours * 0.3
+#' og_cells(cells, per = "nmi2", ratio = "swept",
+#'          labels = c(hours = "Hours", swept = "Swept area ratio"))
+#'
 #' # your own sizes, the first the one the page opens on: a rectangle (width, height), then a square
 #' og_cells(cells, sizes = list(c(0.02, 0.01), 0.01))
 #'
@@ -133,13 +148,15 @@
 og_cells <- function(
   map = NULL, cells = NULL,
   values = NULL, count = "n", by = NULL, one_of = NULL, range = "year", unit = 0.001, h3 = NULL,
-  sizes = c(0.05, 0.01, 0.005, 0.001), ices = FALSE, pixel = FALSE, cell = NULL, vessels = NULL, min_vessels = 1,
+  sizes = c(0.05, 0.01, 0.005, 0.001), ices = FALSE, pixel = FALSE, cell = NULL,
+  per = c("km2", "nmi2", "cell"), ratio = NULL, vessels = NULL, min_vessels = 1,
   follow = "vessel",
   gear = NULL,
   filter = list(), metric = NULL, palette = NULL, opacity = 85, limits = NULL, stretch = c("even", "equal"),
   labels = NULL, codes = NULL, name = "Cells", id = "cells", info = NULL, section = name, visible = TRUE
 ) {
   stretch <- match.arg(stretch)
+  per <- match.arg(per)
   s <- .og_cells_start(map, cells)
   map <- s$map
   .og_seafloor_common(TRUE, visible, "og_cells")
@@ -202,8 +219,8 @@ og_cells <- function(
   by <- union(by, one_of)
   range <- intersect(intersect(range, by), cols[whole])
   named <- c(by, values, count)
-  if (length(bad <- named[!grepl("^[A-Za-z][A-Za-z0-9_]*$", named) | named %in% c("px", "atleast", "follow")])) {
-    stop(sprintf("og_cells(): a column of the cells' is named with letters, digits and _, and not px, atleast or follow (the page's own): rename %s.",
+  if (length(bad <- named[!grepl("^[A-Za-z][A-Za-z0-9_]*$", named) | named %in% c("px", "atleast", "follow", "per")])) {
+    stop(sprintf("og_cells(): a column of the cells' is named with letters, digits and _, and not px, atleast, follow or per (the page's own): rename %s.",
                  paste(bad, collapse = ", ")), call. = FALSE)
   }
   vcol <- if (isFALSE(vessels)) NULL else if (is.null(vessels)) {
@@ -353,6 +370,20 @@ og_cells <- function(
            list(value = "2", label = "coarser"))
     }, fixed, hexes)
   )))
+  # the area a value is drawn per: a square kilometre, a square nautical mile, or the cell (its sum). A `ratio` is
+  # an area in km² (the area swept): always per km² of its cell, a number with no unit
+  if (!is.null(ratio) && (!is.character(ratio) || !all(ratio %in% values))) {
+    stop("og_cells(): `ratio` names columns of `values` that are areas in km\u00b2, such as the area swept.", call. = FALSE)
+  }
+  per_id <- fid("per")
+  if (!all(values %in% ratio)) {
+    filters <- c(filters, list(list(
+      id = per_id, label = "Per", default = per,
+      options = list(list(value = "km2", label = "km\u00b2"),
+                     list(value = "nmi2", label = "nmi\u00b2", tip = "A square nautical mile, 3.43 km\u00b2"),
+                     list(value = "cell", label = "cell (its sum)", tip = "The cell's sum, whatever its area"))
+    )))
+  }
   least_id <- fid("atleast")
   follow_id <- fid("follow")
   if (!isFALSE(follow)) {
@@ -369,9 +400,10 @@ og_cells <- function(
       options = lapply(c(1, 2, 3, 5, 10), function(v) list(value = format(v), label = if (v == 1) "1 (every cell)" else format(v)))
     )))
   }
-  metrics <- lapply(values, function(v) list(field = paste0(v, "_km2"), label = paste(label(v), "per km\u00b2")))
+  # a field keeps its name, `<value>_km2`, whatever it is per: the page's addresses name it
+  metrics <- lapply(values, function(v) list(field = paste0(v, "_km2"), label = label(v), per = !(v %in% ratio)))
   popup <- list(fields = c(
-    lapply(metrics, function(m) list(field = m$field, label = m$label, format = "value")),
+    lapply(metrics, function(m) list(field = m$field, label = m$label, format = "value", per = m$per)),
     if (!is.null(count)) list(list(field = count, label = label(count), format = "count")),
     if (!is.null(vcol)) list(list(field = "vessels", label = "vessels", format = "count"))
   ))
@@ -468,7 +500,9 @@ og_cells <- function(
     sums <- paste(c(sprintf("sum(%1$s) AS %1$s", vapply(values, q, "")),
                     if (!is.null(count)) sprintf("CAST(sum(%1$s) AS BIGINT) AS %1$s", q(count)),
                     if (!is.null(vcol)) sprintf("count(DISTINCT %s) AS og_vessels", q(vcol))), collapse = ", ")
-    fields <- paste(c(sprintf("'%s_km2': CAST(%s / km2 AS FLOAT)", values, vapply(values, q, "")),
+    area <- switch(.og_or(params[[per_id]], per), nmi2 = "(km2 / 3.429904)", cell = "1", "km2")
+    fields <- paste(c(sprintf("'%s_km2': CAST(%s / %s AS FLOAT)", values, vapply(values, q, ""),
+                              ifelse(values %in% ratio, "km2", area)),
                       if (!is.null(count)) sprintf("'%s': %s", count, q(count)),
                       if (!is.null(vcol)) "'vessels': og_vessels"), collapse = ", ")
     least <- suppressWarnings(as.integer(.og_or(params[[least_id]], "1")))
@@ -542,6 +576,7 @@ og_cells <- function(
     }
   }
   layer$config$start <- start
+  layer$config$per <- list(id = per_id, default = per)
   if (!isFALSE(follow)) {
     layer$config$follow <- Filter(Negate(is.null), list(id = follow_id, vessel = fid(vcol), gear = if (!is.null(gcol)) fid(gcol)))
   }
@@ -558,7 +593,8 @@ og_cells <- function(
       vessels = if (!is.null(vcol)) Filter(Negate(is.null), list(column = fid(vcol), least = least_id,
                                                                      follow = if (!isFALSE(follow)) follow_id)),
       columns = stats::setNames(by, vapply(by, fid, "")), sums = c(values, count),
-      fields = c(stats::setNames(lapply(values, function(v) c(v, "km2")), paste0(values, "_km2")),
+      per = list(id = per_id, default = per),
+      fields = c(stats::setNames(lapply(values, function(v) c(v, if (v %in% ratio) "ratio" else "km2")), paste0(values, "_km2")),
                  if (!is.null(count)) stats::setNames(list(count), count)),
       px = px_id
     )

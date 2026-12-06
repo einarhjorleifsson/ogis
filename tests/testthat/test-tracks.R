@@ -449,4 +449,6 @@ test_that("the effort's cells: 0.05, 0.01, 0.005 and 0.001 degrees by default, o
   m <- og_tracks(track_pings(), sizes = list(c(0.01, 0.005), c(0.001, 0.0005)))
   expect_identical(vapply(px(m)$options, `[[`, "", "value"), c("r0.01x0.005", "r0.001x0.0005"))
   expect_identical(m$layers$cells$config$start$cells_px, "r0.01x0.005")
+  # what the hours are per goes to the cells
+  expect_identical(og_tracks(track_pings(), per = "nmi2")$layers$cells$config$per$default, "nmi2")
 })
