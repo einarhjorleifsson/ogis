@@ -1,3 +1,19 @@
+# ogis 2026.12.06.1
+
+- **The effort's cells go 0.05, 0.01, 0.005, 0.001 degrees, and nothing else** (the maintainer, 2026-12-06: no
+  trace of "coarser", "finer (heavy)" and "about a pixel" in an effort map; "just go 0.01 (as now) -> 0.005 ->
+  0.001"; then "we want the 0.05 (the ices datacall default) as part of the default"). `og_cells()` offers those
+  four sizes by default, in that order, and the page opens on 0.01; the sizes that followed the zoom are off
+  (`pixel = FALSE`), and 0.1, 0.5 and the ICES rectangle are no longer offered unasked (`sizes`, `ices = TRUE`). A size the cells' own does not allow is left out; cells coarser than every size
+  are offered at their own. `og_tracks()` sums its effort once, in cells every size is a whole number of (0.001
+  degrees by default; 0.01 before, so no finer size could be drawn).
+- **The sizes are the user's to set, rectangles too.** `og_tracks(sizes = c(0.02, 0.01))` and
+  `og_cells(sizes = )` list the sizes the page offers, in the order given; `cell` is the one it opens on, by default
+  the first of sizes given. A size may be a rectangle, its width and height, `list(c(0.01, 0.005), c(0.002, 0.001))` (the
+  maintainer: "even x = 0.01, y = x / 2"): half as high in degrees as wide, a cell is about square on the ground
+  at 60 to 66 degrees north. A bundle carries every size offered.
+- `og_cells()`'s `pixel = TRUE` still gives the sizes that follow the zoom, for a grid that wants them.
+
 # ogis 2026.12.06
 
 - **A map with no network draws its layers.** Every base map but `none` fetches a style (Carto's, for its names or

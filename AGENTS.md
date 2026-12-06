@@ -98,6 +98,21 @@ designs and choices:
 
 The studies are under `$FISHYDATA/archive/` (`2026-11-11-rebelrebel-*` and others).
 
+## State (2026-12-06)
+
+- **2026.12.06 and .1**, two commits on the local branch `effort-cells-and-offline`, not merged, not pushed (the
+  maintainer: more to do on this release before a push). 2026.12.06: a map draws with no network (a base map whose
+  style cannot be fetched is drawn without it, said in the status line), and the four plain base maps are tiles
+  alone, the layers' texts and their faces in the browser's own font (the maintainer: "Yes, browser font").
+  2026.12.06.1: `og_cells()` and `og_tracks()` offer 0.05, 0.01, 0.005 and 0.001 degrees and open on 0.01, no size
+  following the zoom unless asked (`pixel = TRUE`); `sizes` is the user's, rectangles too.
+  `devtools::test()` under UTF-8: 1,971 pass, 2 skip (they need the installed ogis); every example runs; the nine
+  articles render; `devtools::check()`: no error, no warning, 2 notes (`angle` in `og_names()`, example lines over
+  100 characters), both there before. Not installed in R's library: the installed ogis is 2026.12.04.2.
+- **Thought of, not built** (the maintainer, 2026-12-06): the effort's denominator. A value is drawn per km² of its
+  cell, with no unit in the legend; asked for are per square nautical mile and a swept area ratio (the user knowing
+  the gear's width), "the denominator is important". And H3 has no article yet: later.
+
 ## State (2026-12-04)
 
 - **2026.12.04 to .2**, merged into `main` and pushed on 2026-12-04 at the maintainer's word ("merge into main and

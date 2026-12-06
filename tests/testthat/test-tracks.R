@@ -74,7 +74,7 @@ test_that("og_tracks(): the track, the pings by speed or by what the vessel did,
   # the effort: the fishing pings' hours by cell, vessel, gear and year, following the panel's vessel
   cl <- m$layers$cells
   expect_identical(cl$config$follow, list(id = "cells_follow", vessel = "cells_vid", gear = "cells_gear"))
-  expect_identical(cl$config$start[["cells_px"]], NULL)
+  expect_identical(cl$config$start[["cells_px"]], "s0.01") # the first of the sizes
   mt <- cl$meta()
   expect_identical(mt$follow, list(A = "GN", B = "OTB"))
   expect_setequal(mt$options$cells_gear$value, c("GN", "OTB"))
@@ -110,7 +110,8 @@ test_that("upper-case names are found; what is missing said", {
   expect_error(og_tracks(d[c("DATE_TIME", "LONGITUDE", "LATITUDE", "SPEED")]), "no vessel")
   expect_error(og_tracks(d[setdiff(names(d), "hours")]), "need `activity` and `hours`")
   expect_error(og_tracks(d, lanes = "NOPE"), "`lanes` names columns")
-  expect_error(og_tracks(d, cell = 0), "`cell` is the cells' side")
+  expect_error(og_tracks(d, cell = 0), "`cell` is one of `sizes`")
+  expect_error(og_tracks(d, sizes = c(0.01, 0.00005)), "`sizes` are the effort's cell sizes")
 })
 
 test_that("a segment with a time follows the panel, as a point does", {
@@ -426,4 +427,26 @@ test_that("og_tracks(): the pings are `data`, as in the layer functions", {
   expect_identical(ids(og_tracks(data = track_pings(), effort = FALSE)), c("A", "B"))
   expect_identical(ids(og_tracks(og_map(), data = track_pings(), effort = FALSE)), c("A", "B"))
   expect_identical(ids(og_tracks(og_map(), track_pings(), effort = FALSE)), c("A", "B"))
+})
+
+test_that("the effort's cells: 0.05, 0.01, 0.005 and 0.001 degrees by default, opening on 0.01; the sizes given, rectangles too", {
+  skip_if_no_spatial()
+  px <- function(m) {
+    f <- m$layers$cells$config$filters
+    f[[which(vapply(f, function(x) identical(x$label, "Cells"), NA))]]
+  }
+  m <- og_tracks(track_pings())
+  f <- px(m)
+  expect_identical(vapply(f$options, `[[`, "", "value"), c("s0.05", "s0.01", "s0.005", "s0.001"))
+  expect_match(f$options[[1]]$label, "c-square")
+  expect_identical(m$layers$cells$config$start$cells_px, "s0.01")
+  expect_false(any(grepl("pixel|finer|coarser", vapply(f$options, `[[`, "", "label"))))
+  # the sizes given, in their order; the one it opens on
+  m <- og_tracks(track_pings(), sizes = c(0.02, 0.01), cell = 0.01)
+  expect_identical(vapply(px(m)$options, `[[`, "", "value"), c("s0.02", "s0.01"))
+  expect_identical(m$layers$cells$config$start$cells_px, "s0.01")
+  # rectangles half as high as wide, summed in cells both are a whole number of
+  m <- og_tracks(track_pings(), sizes = list(c(0.01, 0.005), c(0.001, 0.0005)))
+  expect_identical(vapply(px(m)$options, `[[`, "", "value"), c("r0.01x0.005", "r0.001x0.0005"))
+  expect_identical(m$layers$cells$config$start$cells_px, "r0.01x0.005")
 })

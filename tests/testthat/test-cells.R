@@ -1,6 +1,15 @@
 # og_cells(): values by cell coloured per km², chosen by the cells' other columns; summed by DuckDB to about a pixel a
 # zoom as the page asks, or by the browser in a bundle; the cells given, or the file named by OGIS_CELLS
 
+# The sizes these tests were written on: cells following the zoom (`pixel`), 0.01 to 0.5 degrees and the ICES
+# rectangle. og_cells() offers 0.01, 0.005 and 0.001 by default since 2026.12.06.1; the defaults are tested at the end
+px_cells <- function(...) {
+  a <- list(...)
+  for (k in c("sizes", "ices", "pixel")) if (is.null(a[[k]])) a[[k]] <- list(sizes = c(0.01, 0.05, 0.1, 0.5), ices = TRUE, pixel = TRUE)[[k]]
+  do.call(og_cells, a)
+}
+
+
 # five 0.01-degree cells (corners in thousandths of a degree) off Iceland: trawl in all five, longline in one; two
 # presets (two counts of the same hours), 2020 and 2021
 cells_df <- function() {
@@ -22,7 +31,7 @@ tile_at <- function(l, z, params = list(), lon = -22.98, lat = 65.005) {
 
 test_that("og_cells(): a grid layer of the cells' values per km², a control for each column chosen by", {
   skip_if_no_spatial()
-  m <- og_cells(cells_df(), one_of = "preset", name = "Fishing effort")
+  m <- px_cells(cells_df(), one_of = "preset", name = "Fishing effort")
   expect_identical(vapply(m$config$layers, `[[`, "", "id"), "cells")
   expect_identical(vapply(m$config$groups, `[[`, "", "title"), "Fishing effort")
   l <- m$layers$cells
@@ -51,7 +60,7 @@ test_that("og_cells(): a grid layer of the cells' values per km², a control for
   expect_identical(cf$start[c("palette", "stretch", "opacity")], list(palette = "moss", stretch = "even", opacity = 85))
 
   # the start as arguments; codes naming a column's values
-  m2 <- og_cells(cells_df(), one_of = "preset", filter = list(gear = c("trawl", "longline"), year = 2021, preset = "haul"),
+  m2 <- px_cells(cells_df(), one_of = "preset", filter = list(gear = c("trawl", "longline"), year = 2021, preset = "haul"),
                  metric = "kwh", palette = "blues", opacity = 60, limits = c(0.5, 50), stretch = "equal",
                  codes = list(gear = c(trawl = "Bottom trawl (OTB)")), id = "effort", section = "Effort")
   s2 <- m2$layers$effort$config$start
@@ -62,17 +71,17 @@ test_that("og_cells(): a grid layer of the cells' values per km², a control for
                         effort_preset = "haul"))
   expect_identical(m2$layers$effort$meta()$options$effort_gear$name, c("Bottom trawl (OTB)", NA))
   # labels of the reader's own
-  l3 <- og_cells(cells_df(), labels = c(gear = "Gear", hours = "Hours"))$config$layers[[1]]
+  l3 <- px_cells(cells_df(), labels = c(gear = "Gear", hours = "Hours"))$config$layers[[1]]
   expect_identical(l3$filters[[1]]$label, "Gear")
   expect_identical(l3$metrics[[1]]$label, "Hours per km²")
-  expect_error(og_cells(cells_df(), labels = "Gear"), "named character vector")
+  expect_error(px_cells(cells_df(), labels = "Gear"), "named character vector")
   # one value coloured: no choice of it
-  expect_false("metric" %in% vapply(og_cells(cells_df(), values = "hours")$config$layers[[1]]$filters, `[[`, "", "id"))
+  expect_false("metric" %in% vapply(px_cells(cells_df(), values = "hours")$config$layers[[1]]$filters, `[[`, "", "id"))
 })
 
 test_that("a tile: the cells summed to about a pixel at its zoom, no finer than their own, the choices applied", {
   skip_if_no_spatial()
-  l <- og_cells(cells_df(), one_of = "preset")$layers$cells
+  l <- px_cells(cells_df(), one_of = "preset")$layers$cells
   # zoom 9: a pixel is 0.0014 degrees, the cells' own 0.01 the finest; zoom 1, a pixel 0.35 degrees: one cell of 0.3
   expect_identical(tile_at(l, 9), 5)
   expect_identical(tile_at(l, 1), 1)
@@ -89,7 +98,7 @@ test_that("a tile: the cells summed to about a pixel at its zoom, no finer than 
 
 test_that("served: the choices checked against the cells' own values; bundled with no word of its rows", {
   skip_if_no_spatial()
-  m <- og_cells(cells_df(), one_of = "preset")
+  m <- px_cells(cells_df(), one_of = "preset")
   app <- .og_map_app(m)
   get <- function(path, q = "") app$call(list(REQUEST_METHOD = "GET", PATH_INFO = path, QUERY_STRING = q,
                                               HTTP_HOST = "localhost:8811"))
@@ -123,7 +132,7 @@ test_that("a Parquet file: read where it is, labelled by its dictionary; OGIS_CE
   DBI::dbExecute(con, sprintf("COPY (SELECT * FROM c ORDER BY ix, iy) TO '%s' (FORMAT parquet, KV_METADATA {'data_dict': %s})",
                               f, DBI::dbQuoteString(con, dict)))
   DBI::dbDisconnect(con, shutdown = TRUE)
-  m <- og_cells(f)
+  m <- px_cells(f)
   cf <- m$config$layers[[1]]
   expect_identical(cf$filters[[1]]$label, "Gear")
   expect_identical(cf$metrics[[1]]$label, "Hours per km²")
@@ -137,29 +146,29 @@ test_that("a Parquet file: read where it is, labelled by its dictionary; OGIS_CE
   expect_error(og_cells(), "needs the cells.*OGIS_CELLS.*Renviron")
   withr::local_envvar(OGIS_CELLS = file.path(tempdir(), "no-such-cells.parquet"))
   expect_error(og_cells(), "OGIS_CELLS names .*no such file")
-  expect_error(og_cells(file.path(tempdir(), "cells.csv")), "no such file")
+  expect_error(px_cells(file.path(tempdir(), "cells.csv")), "no such file")
 })
 
 test_that("og_cells(): its arguments checked", {
   skip_if_no_spatial()
   d <- cells_df()
-  expect_error(og_cells(d[c("gear", "hours")]), "corners")
-  expect_error(og_cells(d[c("ix", "iy", "gear")]), "no `values`")
-  expect_error(og_cells(d, by = "nope"), "`by` names columns")
-  expect_error(og_cells(d, filter = list(nope = 1)), "`filter` is a list")
-  expect_error(og_cells(d, filter = list(year = "2020")), "first and last of a span")
-  expect_error(og_cells(d, one_of = "preset", filter = list(preset = c("haul", "flow"))), "one value")
-  expect_error(og_cells(d, metric = "n"), "`metric` is one of `values`")
-  expect_error(og_cells(d, palette = "nonesuch"), "palettes for a grid")
-  expect_error(og_cells(d, limits = c(5, 1)), "floor below the cap")
-  expect_error(og_cells(d, opacity = 120), "percentage")
-  expect_error(og_cells(d, d), "the cells go to `cells`")
-  expect_error(og_cells(og_map(), d) |> og_cells(d, id = "more"), "one grid layer")
-  expect_error(og_cells(transform(d, ix = ix + 0.5)), "whole steps of `unit`")
+  expect_error(px_cells(d[c("gear", "hours")]), "corners")
+  expect_error(px_cells(d[c("ix", "iy", "gear")]), "no `values`")
+  expect_error(px_cells(d, by = "nope"), "`by` names columns")
+  expect_error(px_cells(d, filter = list(nope = 1)), "`filter` is a list")
+  expect_error(px_cells(d, filter = list(year = "2020")), "first and last of a span")
+  expect_error(px_cells(d, one_of = "preset", filter = list(preset = c("haul", "flow"))), "one value")
+  expect_error(px_cells(d, metric = "n"), "`metric` is one of `values`")
+  expect_error(px_cells(d, palette = "nonesuch"), "palettes for a grid")
+  expect_error(px_cells(d, limits = c(5, 1)), "floor below the cap")
+  expect_error(px_cells(d, opacity = 120), "percentage")
+  expect_error(px_cells(d, d), "the cells go to `cells`")
+  expect_error(px_cells(og_map(), d) |> px_cells(d, id = "more"), "one grid layer")
+  expect_error(px_cells(transform(d, ix = ix + 0.5)), "whole steps of `unit`")
   names(d)[names(d) == "gear"] <- "gear type"
-  expect_error(og_cells(d), "rename gear type")
+  expect_error(px_cells(d), "rename gear type")
   names(d)[names(d) == "gear type"] <- "px"
-  expect_error(og_cells(d), "rename px")
+  expect_error(px_cells(d), "rename px")
 })
 
 test_that("in the page (a bundle): the cells drawn with the choices and colours given, the address winning", {
@@ -167,7 +176,7 @@ test_that("in the page (a bundle): the cells drawn with the choices and colours 
   skip_if_no_chrome()
   dir <- withr::local_tempdir()
   m <- og_map(view = list(center = c(-22.98, 65.005), zoom = 9)) |>
-    og_cells(cells_df(), one_of = "preset", filter = list(gear = "longline", preset = "haul"), palette = "blues",
+    px_cells(cells_df(), one_of = "preset", filter = list(gear = "longline", preset = "haul"), palette = "blues",
              limits = c(1, 100))
   og_bundle(m, dir, overwrite = TRUE)
   b <- open_page(paste0(serve_dir(dir), "index.html"))
@@ -202,7 +211,7 @@ test_that("in the page (served): the cells drawn with the choices given, the add
   # a guard (2026-11-19): a served map's `filter` was reported to open at "all" and no years, drawing nothing; it did
   # not, but nothing served tested it in a browser
   m <- og_map(view = list(center = c(-22.98, 65.005), zoom = 9)) |>
-    og_cells(cells_df(), one_of = "preset", filter = list(gear = "longline", preset = "haul", year = c(2021, 2021)))
+    px_cells(cells_df(), one_of = "preset", filter = list(gear = "longline", preset = "haul", year = c(2021, 2021)))
   url <- og_serve(m, open = FALSE, wait = FALSE)
   withr::defer(og_stop(as.integer(sub(".*:([0-9]+)/$", "\\1", url))))
   # hours per km² of one 0.01-degree cell at 65 N, as the tiles compute it
@@ -244,7 +253,7 @@ vessel_cells <- function() {
 
 test_that("the cells' size, live: about a pixel, or a size chosen (a c-square, an ICES rectangle) at every zoom", {
   skip_if_no_spatial()
-  l <- og_cells(vessel_cells())$layers$cells
+  l <- px_cells(vessel_cells())$layers$cells
   f <- stats::setNames(l$config$filters, vapply(l$config$filters, `[[`, "", "id"))
   expect_identical(vapply(f$cells_px$options, `[[`, "", "value"),
                    c("1", "0.5", "2", "s0.01", "s0.05", "s0.1", "s0.5", "r1x0.5"))
@@ -261,17 +270,17 @@ test_that("the cells' size, live: about a pixel, or a size chosen (a c-square, a
   expect_identical(.og_cell_size("r1x0.5", 2, 0.001, 10, .og_cell_k), c(1000, 500))
   expect_identical(.og_cell_size("1", 9, 0.001, 10, .og_cell_k), c(10, 10))
   # sizes not a whole number of the cells' own are not offered; the start chosen
-  l2 <- og_cells(vessel_cells(), sizes = c(0.005, 0.05), ices = FALSE, cell = 0.05)$layers$cells
+  l2 <- px_cells(vessel_cells(), sizes = c(0.005, 0.05), ices = FALSE, cell = 0.05)$layers$cells
   expect_identical(vapply(l2$config$filters[[2]]$options, `[[`, "", "value"), c("1", "0.5", "2", "s0.05"))
   expect_identical(l2$config$start$cells_px, "s0.05")
-  expect_identical(og_cells(vessel_cells(), cell = "ices")$layers$cells$config$start$cells_px, "r1x0.5")
-  expect_error(og_cells(vessel_cells(), cell = 0.005), "`cell` is one of `sizes`")
-  expect_error(og_cells(vessel_cells(), sizes = -1), "`sizes` are cell sizes")
+  expect_identical(px_cells(vessel_cells(), cell = "ices")$layers$cells$config$start$cells_px, "r1x0.5")
+  expect_error(px_cells(vessel_cells(), cell = 0.005), "`cell` is one of `sizes`")
+  expect_error(px_cells(vessel_cells(), sizes = -1), "`sizes` are cell sizes")
 })
 
 test_that("at least N vessels: a control where the cells name their vessel, each cell's number of vessels on a click", {
   skip_if_no_spatial()
-  m <- og_cells(vessel_cells(), min_vessels = 2)
+  m <- px_cells(vessel_cells(), min_vessels = 2)
   l <- m$layers$cells
   ids <- vapply(l$config$filters, `[[`, "", "id")
   expect_true("cells_atleast" %in% ids)
@@ -285,17 +294,17 @@ test_that("at least N vessels: a control where the cells name their vessel, each
   # c-squares: the first holds all three vessels
   expect_identical(tile_at(l, 9, list(cells_px = "s0.05", cells_atleast = "3"), lon = -22.96), 1)
   # none named, or none wanted: no control
-  expect_false("cells_atleast" %in% vapply(og_cells(vessel_cells(), vessels = FALSE)$config$layers[[1]]$filters, `[[`, "", "id"))
-  expect_false("cells_atleast" %in% vapply(og_cells(cells_df())$config$layers[[1]]$filters, `[[`, "", "id"))
-  expect_error(og_cells(vessel_cells(), vessels = "boat"), "`vessels` names the column")
-  expect_error(og_cells(vessel_cells(), min_vessels = 4), "1, 2, 3, 5 or 10")
+  expect_false("cells_atleast" %in% vapply(px_cells(vessel_cells(), vessels = FALSE)$config$layers[[1]]$filters, `[[`, "", "id"))
+  expect_false("cells_atleast" %in% vapply(px_cells(cells_df())$config$layers[[1]]$filters, `[[`, "", "id"))
+  expect_error(px_cells(vessel_cells(), vessels = "boat"), "`vessels` names the column")
+  expect_error(px_cells(vessel_cells(), min_vessels = 4), "1, 2, 3, 5 or 10")
 })
 
 test_that("in the page (a bundle), the sizes and the fewest vessels as the server's", {
   skip_if_no_spatial()
   skip_if_no_chrome()
   dir <- withr::local_tempdir()
-  og_bundle(og_map(view = list(center = c(-22.95, 65.005), zoom = 9)) |> og_cells(vessel_cells()), dir, overwrite = TRUE)
+  og_bundle(og_map(view = list(center = c(-22.95, 65.005), zoom = 9)) |> px_cells(vessel_cells()), dir, overwrite = TRUE)
   expect_true("50" %in% list.files(file.path(dir, "grids", "cells")))
   b <- open_page(paste0(serve_dir(dir), "index.html"))
   expect_true(wait_until(function() isTRUE(page_eval(b, "typeof map !== 'undefined' && !!map.getLayer('cells')")), 40))
@@ -335,7 +344,7 @@ hex_cells <- function(squares = TRUE) {
 
 test_that("H3: hexagons offered beside the squares, at a resolution following the zoom or one at every zoom", {
   skip_if_no_h3()
-  l <- og_cells(hex_cells())$layers$cells
+  l <- px_cells(hex_cells())$layers$cells
   f <- stats::setNames(l$config$filters, vapply(l$config$filters, `[[`, "", "id"))
   # the h3 column is the cells' grid, not a choice
   expect_false("cells_h3" %in% names(f))
@@ -357,17 +366,17 @@ test_that("H3: hexagons offered beside the squares, at a resolution following th
   # resolution 9 asked at zoom 4 (a pixel 2.1 km at 65 N): the finest with an edge of half a pixel or more, 7
   expect_identical(.og_h3_res("h9", 4, c(-23, 64.8, -22.3, 65.2), 9, edge), 7L)
   # the start: an H3 resolution, or following the zoom
-  expect_identical(og_cells(hex_cells(), cell = "h3_7")$layers$cells$config$start$cells_px, "h7")
-  expect_identical(og_cells(hex_cells(), cell = "h3")$layers$cells$config$start$cells_px, "h")
-  expect_error(og_cells(hex_cells(), cell = "h3_10"), "`cell` is one of")
-  expect_error(og_cells(vessel_cells(), cell = "h3"), "`cell` is one of")
+  expect_identical(px_cells(hex_cells(), cell = "h3_7")$layers$cells$config$start$cells_px, "h7")
+  expect_identical(px_cells(hex_cells(), cell = "h3")$layers$cells$config$start$cells_px, "h")
+  expect_error(px_cells(hex_cells(), cell = "h3_10"), "`cell` is one of")
+  expect_error(px_cells(vessel_cells(), cell = "h3"), "`cell` is one of")
   # none wanted: the h3 column is then a choice like any other
-  expect_true("cells_h3" %in% vapply(og_cells(hex_cells(), h3 = FALSE)$config$layers[[1]]$filters, `[[`, "", "id"))
+  expect_true("cells_h3" %in% vapply(px_cells(hex_cells(), h3 = FALSE)$config$layers[[1]]$filters, `[[`, "", "id"))
 })
 
 test_that("H3 alone: hexagons only, following the zoom when the page opens; a bundle leaves them out", {
   skip_if_no_h3()
-  m <- og_cells(hex_cells(squares = FALSE))
+  m <- px_cells(hex_cells(squares = FALSE))
   l <- m$layers$cells
   f <- stats::setNames(l$config$filters, vapply(l$config$filters, `[[`, "", "id"))
   expect_identical(vapply(f$cells_px$options, `[[`, "", "value"), c("h", paste0("h", 9:2)))
@@ -383,7 +392,7 @@ test_that("H3 alone: hexagons only, following the zoom when the page opens; a bu
 test_that("a bundle of cells with both grids keeps the squares and says the hexagons are left out", {
   skip_if_no_h3()
   dir <- withr::local_tempdir()
-  expect_message(og_bundle(og_cells(hex_cells(), cell = "h3_8"), dir, overwrite = TRUE), "H3's hexagons left out")
+  expect_message(og_bundle(px_cells(hex_cells(), cell = "h3_8"), dir, overwrite = TRUE), "H3's hexagons left out")
   # the page's config, in its index.html: no hexagon offered, nor opened on
   page <- paste(readLines(file.path(dir, "index.html"), warn = FALSE), collapse = "\n")
   expect_false(grepl("H3 resolution", page, fixed = TRUE))
@@ -394,7 +403,7 @@ test_that("a bundle of cells with both grids keeps the squares and says the hexa
 test_that("in the page (served): hexagons drawn, each cell's value per km² of its own area", {
   skip_if_no_h3()
   skip_if_no_chrome()
-  m <- og_map(view = list(center = c(-22.95, 65.005), zoom = 11)) |> og_cells(hex_cells(), cell = "h3_9")
+  m <- og_map(view = list(center = c(-22.95, 65.005), zoom = 11)) |> px_cells(hex_cells(), cell = "h3_9")
   url <- og_serve(m, open = FALSE, wait = FALSE)
   withr::defer(og_stop(as.integer(sub(".*:([0-9]+)/$", "\\1", url))))
   b <- open_page(url)
@@ -426,7 +435,7 @@ test_that("a cell whose every row lacks the value is grey, served and bundled, s
   # vessel_cells()'s ten cells: a soak in the first five, none in the last five
   d <- vessel_cells()
   d$soak <- ifelse(d$ix < -22950, 2, NA)
-  m <- og_map(view = list(center = c(-22.95, 65.005), zoom = 9)) |> og_cells(d, metric = "soak")
+  m <- og_map(view = list(center = c(-22.95, 65.005), zoom = 9)) |> px_cells(d, metric = "soak")
   look <- function(b) {
     expect_true(wait_until(function() isTRUE(page_eval(b, "typeof map !== 'undefined' && !!map.getLayer('cells') && map.loaded() && map.areTilesLoaded()")), 40))
     expect_true(wait_until(function() length(page_eval(b, "map.queryRenderedFeatures({ layers: ['cells'] })")) > 0, 20))
@@ -486,7 +495,7 @@ fine_cells <- function() {
 
 test_that("pixel = FALSE: the fixed sizes alone, opening on the finest; a bundle carries every size offered", {
   skip_if_no_spatial()
-  l <- og_cells(fine_cells(), sizes = c(0.005, 0.01, 0.05), pixel = FALSE)$layers$cells
+  l <- px_cells(fine_cells(), sizes = c(0.005, 0.01, 0.05), pixel = FALSE)$layers$cells
   f <- stats::setNames(l$config$filters, vapply(l$config$filters, `[[`, "", "id"))
   expect_identical(vapply(f$cells_px$options, `[[`, "", "value"), c("s0.005", "s0.01", "s0.05", "r1x0.5"))
   expect_identical(f$cells_px$default, "s0.005")
@@ -496,11 +505,13 @@ test_that("pixel = FALSE: the fixed sizes alone, opening on the finest; a bundle
   # the bundle's levels: every size offered, 0.005 too, under the base of 0.01 (before, no level divided it, and a
   # bundle drew 0.01-degree cells for it)
   expect_true(all(c(5, 10, 50, 500) %in% l$bundle_grid$levels))
-  expect_true(5 %in% og_cells(fine_cells(), sizes = c(0.005, 0.01))$layers$cells$bundle_grid$levels)
+  expect_true(5 %in% px_cells(fine_cells(), sizes = c(0.005, 0.01))$layers$cells$bundle_grid$levels)
   # about a pixel as before, by default
-  expect_identical(og_cells(fine_cells())$layers$cells$config$filters[[2]]$default, "1")
-  expect_error(og_cells(fine_cells(), sizes = 0.003, ices = FALSE, pixel = FALSE), "needs a size to offer")
-  expect_error(og_cells(fine_cells(), pixel = NA), "TRUE or FALSE")
+  expect_identical(px_cells(fine_cells())$layers$cells$config$filters[[2]]$default, "1")
+  # no size given is a whole number of the cells' own: their own size is the one offered
+  expect_identical(vapply(px_cells(fine_cells(), sizes = 0.003, ices = FALSE, pixel = FALSE)$layers$cells$config$filters[[2]]$options,
+                          `[[`, "", "value"), "s0.005")
+  expect_error(px_cells(fine_cells(), pixel = NA), "TRUE or FALSE")
 })
 
 test_that("in the page (a bundle), pixel = FALSE opens on the finest size and draws it as itself", {
@@ -508,7 +519,7 @@ test_that("in the page (a bundle), pixel = FALSE opens on the finest size and dr
   skip_if_no_chrome()
   dir <- withr::local_tempdir()
   og_bundle(og_map(view = list(center = c(-22.95, 65.005), zoom = 9)) |>
-              og_cells(fine_cells(), sizes = c(0.005, 0.01, 0.05), pixel = FALSE), dir, overwrite = TRUE)
+              px_cells(fine_cells(), sizes = c(0.005, 0.01, 0.05), pixel = FALSE), dir, overwrite = TRUE)
   expect_true("5" %in% list.files(file.path(dir, "grids", "cells")))
   b <- open_page(paste0(serve_dir(dir), "index.html"))
   expect_true(wait_until(function() isTRUE(page_eval(b, "typeof map !== 'undefined' && !!map.getLayer('cells') && map.loaded() && map.areTilesLoaded()")), 40))
@@ -516,4 +527,41 @@ test_that("in the page (a bundle), pixel = FALSE opens on the finest size and dr
   expect_true(wait_until(function() n() > 0, 20))
   expect_identical(page_eval(b, "document.getElementById('cells_px').value"), "s0.005")
   expect_identical(n(), 20L)
+})
+
+# The sizes by default, and rectangles ---------------------------------------------------------------------------------
+
+test_that("by default the page offers 0.05, 0.01, 0.005 and 0.001 degrees and opens on 0.01; no size follows the zoom", {
+  skip_if_no_spatial()
+  one <- data.frame(ix = c(-23000L, -22999L, -22995L), iy = c(65000L, 65001L, 65005L), hours = c(1, 2, 3), n = 1L)
+  f <- og_cells(one)$layers$cells$config$filters
+  px <- f[[which(vapply(f, function(x) identical(x$label, "Cells"), NA))]]
+  expect_identical(vapply(px$options, `[[`, "", "value"), c("s0.05", "s0.01", "s0.005", "s0.001"))
+  expect_identical(vapply(px$options, `[[`, "", "label"), c("0.05\u00b0 (c-square)", "0.01\u00b0", "0.005\u00b0", "0.001\u00b0"))
+  expect_identical(px$default, "s0.01")
+  # sizes given: their order is the page's, the first the one it opens on; cells of 0.005 degrees have no 0.001
+  f <- og_cells(fine_cells(), sizes = c(0.02, 0.01, 0.005, 0.001))$layers$cells$config$filters[[2]]
+  expect_identical(vapply(f$options, `[[`, "", "value"), c("s0.02", "s0.01", "s0.005"))
+  expect_identical(f$default, "s0.02")
+  # cells coarser than every size: their own
+  coarse <- data.frame(ix = c(-23000L, -22980L), iy = c(65000L, 65020L), hours = 1, n = 1L)
+  expect_identical(vapply(og_cells(coarse)$layers$cells$config$filters[[1]]$options, `[[`, "", "value"), "s0.02")
+})
+
+test_that("a size may be a rectangle, its width and height: drawn so, and carried by a bundle", {
+  skip_if_no_spatial()
+  one <- data.frame(ix = c(-23000L, -22999L, -22995L, -22995L), iy = c(65000L, 65001L, 65005L, 65004L), hours = 1, n = 1L)
+  l <- og_cells(one, sizes = list(c(0.01, 0.005), 0.001), cell = c(0.01, 0.005))$layers$cells
+  px <- l$config$filters[[1]]
+  expect_identical(vapply(px$options, `[[`, "", "value"), c("r0.01x0.005", "s0.001"))
+  expect_identical(px$options[[1]]$label, "0.01\u00b0 \u00d7 0.005\u00b0")
+  expect_identical(l$config$start$cells_px, "r0.01x0.005")
+  # ten steps across, five up
+  expect_identical(.og_cell_size("r0.01x0.005", 12, 0.001, 1, .og_cell_k), c(10, 5))
+  # the four cells: 0.001-degree cells, four; rectangles 0.01 by 0.005, two (iy 65000-65004, 65005-65009)
+  expect_identical(tile_at(l, 12, list(cells_px = "s0.001"), lon = -22.998, lat = 65.003), 4)
+  expect_identical(tile_at(l, 12, list(cells_px = "r0.01x0.005"), lon = -22.998, lat = 65.003), 2)
+  expect_true(5 %in% l$bundle_grid$levels) # the level both sides are a whole number of
+  expect_error(og_cells(one, sizes = list(c(0.01, 0.005, 1))), "`sizes` are cell sizes")
+  expect_error(og_cells(one, cell = c(0.01, 0.002)), "`cell` is one of `sizes`")
 })

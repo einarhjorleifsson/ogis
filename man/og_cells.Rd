@@ -14,9 +14,9 @@ og_cells(
   range = "year",
   unit = 0.001,
   h3 = NULL,
-  sizes = c(0.01, 0.05, 0.1, 0.5),
-  ices = TRUE,
-  pixel = TRUE,
+  sizes = c(0.05, 0.01, 0.005, 0.001),
+  ices = FALSE,
+  pixel = FALSE,
   cell = NULL,
   vessels = NULL,
   min_vessels = 1,
@@ -54,16 +54,18 @@ fishing, say): one value shown at a time, the first by default, with no "all".}
 
 \item{h3}{The column of the cells' H3 index: by default \code{"h3"} where the cells have one; \code{FALSE}, none.}
 
-\item{sizes, ices}{The cell sizes in degrees the page offers besides about a pixel, those that are a whole number of the
-cells' own; \code{ices}, whether the ICES statistical rectangle (1 by 0.5 degrees) is one of them. A bundle carries
-every size offered.}
+\item{sizes, ices}{The cell sizes in degrees the page offers, in the order given: those that are a whole number of
+the cells' own (where none is, the cells' own size). A number is a square's side; a list holds rectangles too,
+each its width and height, \code{list(c(0.01, 0.005), c(0.002, 0.001))}: at 60 to 66 degrees north a cell half as
+high in degrees as it is wide is about square on the ground. \code{ices}, whether the ICES statistical rectangle (1 by 0.5
+degrees) is one of them. A bundle carries every size offered.}
 
-\item{pixel}{Whether the page offers cells of about a screen pixel at each zoom (and finer and coarser) beside the
-fixed sizes. \code{FALSE}, the fixed sizes alone (and H3's), opening on the finest: for cells whose own size is already
-about a pixel at the zooms they are looked at, where a pixel's cells are the finest size's.}
+\item{pixel}{Whether the page also offers cells whose size follows the zoom, a screen pixel or so each. \code{FALSE}
+by default: the sizes alone (and H3's).}
 
-\item{cell}{The cells' size when the page opens: \code{NULL}, about a pixel (the finest size with \code{pixel = FALSE}; H3
-following the zoom where the cells have no squares); one of \code{sizes}; \code{"ices"}; \code{"h3"}, H3 following the zoom; or
+\item{cell}{The cells' size when the page opens: \code{NULL}, 0.01 degrees of the default sizes, the first of \code{sizes}
+given (H3 following the zoom
+where the cells have no squares); one of \code{sizes} (a rectangle as \code{c(0.01, 0.005)}); \code{"ices"}; \code{"h3"}, H3 following the zoom; or
 \code{"h3_<resolution>"}, such as \code{"h3_9"}.}
 
 \item{vessels}{The column of \code{by} that names a vessel, for the cells' number of vessels: by default the first of
@@ -118,15 +120,15 @@ so a bundle offers the squares alone, and leaves out cells that have no squares.
 \code{og_cells()} colours a table of cells by a value per square kilometre, such as hours of fishing, summed by cell, gear
 and year. The page has a control for each column the cells are chosen by (all of a gear, one, or several from the
 address; a span of years), and the colours' own: the palette, the stretch, the floor and the cap on a histogram of
-the cells in view, fitted to the view. As the page asks for a tile, DuckDB sums the cells under it to about a screen
-pixel at that zoom, the reader's choices applied; a cell's value is its sum over its area, so a colour holds across
+the cells in view, fitted to the view. As the page asks for a tile, DuckDB sums the cells under it to the size
+chosen, the reader's choices applied; a cell's value is its sum over its area, so a colour holds across
 zooms. A click on a cell shows its values.
 }
 \details{
-The page's \emph{Cells} sets their size, live: about a screen pixel at each zoom (finer or coarser), or one size at every
-zoom (by default 0.01, 0.05, a c-square, 0.1 and 0.5 degrees, and the ICES statistical rectangle, 1 by 0.5
-degrees), so the reader sees what a grid's resolution does to the picture. A size narrower than half a pixel at the
-zoom is drawn at a whole number of it that is not. Where the cells also carry their H3 cell (\code{h3}), the same control
+The page's \emph{Cells} sets their size, live, one size at every zoom: 0.05 degrees (a c-square, the ICES VMS
+datacall's), 0.01, which the page opens on, 0.005 and 0.001 (those the cells' own size allows), so the reader
+sees what a grid's resolution does to the picture. Other sizes are given by \code{sizes}, and \code{ices} adds the ICES
+statistical rectangle (1 by 0.5 degrees). A size narrower than half a pixel at the zoom is drawn at a whole number of it that is not. Where the cells also carry their H3 cell (\code{h3}), the same control
 offers H3's hexagons: at a resolution following the zoom (about eight pixels across), or at one resolution at every
 zoom, from the cells' own to coarser; a square and a hexagon are two grids over the same values. Where the cells name their vessel (\code{vessels}), the page also hides
 the cells of fewer than a number of vessels chosen there (all by default), as a confidentiality rule would, and a
@@ -177,6 +179,9 @@ og_cells(cells, labels = c(gear = "Gear", year = "Years", hours = "Hours"), name
 # trawls in 2021 alone, coloured from 0.5 to 50 hours a km², in blues
 og_cells(cells, filter = list(gear = "trawl", year = c(2021, 2021)), limits = c(0.5, 50),
          palette = "blues")
+
+# your own sizes, the first the one the page opens on: a rectangle (width, height), then a square
+og_cells(cells, sizes = list(c(0.02, 0.01), 0.01))
 
 # the same hours on H3's hexagons too, beside the squares (each row a square and the hexagon it meets)
 \dontrun{

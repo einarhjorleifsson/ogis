@@ -61,8 +61,7 @@ What to look at:
   the lane *behaviour*. *Colour by* behaviour colours the pings by what the vessel was doing instead: fishing at
   slow, steady speed, steaming fast between.
 - **The effort.** *Show* follows the panel's vessel: its own effort, its gear's, or the whole fleet's. *Cells* sets
-  their size, live: about a pixel at each zoom, or 0.01 to 0.5 degrees at every zoom, a c-square (0.05) or an ICES
-  rectangle (1 by 0.5), so the picture's dependence on the grid is seen. *Vessels, at least* hides the cells of fewer
+  their size, live: 0.05 degrees (the ICES VMS datacall's c-square), 0.01, which the page opens on, 0.005 and 0.001, so the picture's dependence on the grid is seen. *Vessels, at least* hides the cells of fewer
   vessels, as a confidentiality rule would; a click on a cell shows its number.
 
 ## Flags against the truth

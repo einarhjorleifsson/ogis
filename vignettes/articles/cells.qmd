@@ -19,7 +19,7 @@ positions <- og_example("trawlsurvey")
 
 `og_cells()` colours a table of cells by a value per square kilometre, such as hours of fishing by cell, gear and
 year; the page has a control for each of the table's other columns, and the colours' own. As the page asks for a tile,
-DuckDB sums the cells under it to about a screen pixel at that zoom, the reader's choices applied. Here the survey's
+DuckDB sums the cells under it to the size chosen in the page's *Cells*, the reader's choices applied. Here the survey's
 positions counted by 0.02-degree cell (each corner in thousandths of a degree), vessel and what it was doing; choose a
 vessel, or hauling:
 
@@ -34,7 +34,9 @@ og_map() |>
 
 `labels` names the columns where the file's data dictionary does not, as it can a gear's code (`codes`). A column of
 years is chosen as a span, from and to; `one_of` names a column whose values are ways of counting the same thing (two
-definitions of fishing), shown one at a time. The arguments are where the map starts:
+definitions of fishing), shown one at a time. The page's *Cells* draws the cells at 0.05, 0.01, 0.005 or 0.001 degrees,
+those the table's own cells allow; `sizes` gives your own, a rectangle as its width and height
+(`sizes = list(c(0.01, 0.005), 0.001)`). The arguments are where the map starts:
 
 ```{r}
 #| eval: false

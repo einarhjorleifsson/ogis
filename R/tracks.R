@@ -41,9 +41,14 @@
 #'   "haul" or "set", any case) have a band under the track. `TRUE` by default; there is none without `activity`.
 #' @param fishing The values of `activity` that are fishing, for the effort: by default those beginning "fish" (any
 #'   case), or `TRUE` in a logical column.
-#' @param effort The effort by cell: `TRUE`, summed from the fishing pings' `hours` by vessel, gear and year at `cell`
-#'   degrees; `FALSE`, none; or a table of cells for [og_cells()].
-#' @param cell The cells' side in degrees, when the effort is summed here.
+#' @param effort The effort by cell: `TRUE`, summed from the fishing pings' `hours` by vessel, gear and year, and
+#'   drawn at the sizes of `sizes` (the page's *Cells*); `FALSE`, none; or a table of cells for [og_cells()].
+#' @param sizes The effort's cell sizes in degrees that the page offers, in the order given: by default 0.05 (a
+#'   c-square, the ICES VMS datacall's), 0.01, 0.005 and 0.001; `c(0.02, 0.01)` for others. A number is a square's side; a list holds rectangles too, each
+#'   its width and height: `list(c(0.01, 0.005), c(0.002, 0.001))`, cells half as high in degrees as they are wide,
+#'   about square on the ground at 60 to 66 degrees north.
+#' @param cell The effort's cell size when the page opens: one of `sizes`; by default 0.01 of the default sizes, the
+#'   first of sizes given.
 #' @param span_open With `trip`, what a vessel opens on: `"whole"`, its whole series (the default), `"first"`, its
 #'   first trip, or `"last"`, its latest; as [og_time()]'s.
 #' @param speed_unit The speed's unit (`"kn"`), shown after the last step of the pings' legend and in their popup:
@@ -68,7 +73,7 @@
 og_tracks <- function(
   map = NULL, data = NULL,
   vessel = NULL, time = NULL, lon = NULL, lat = NULL, speed = NULL, activity = NULL, trip = NULL, gear = NULL,
-  hours = NULL, lanes = NULL, marks = NULL, compare = NULL, band = TRUE, fishing = NULL, effort = TRUE, cell = 0.01,
+  hours = NULL, lanes = NULL, marks = NULL, compare = NULL, band = TRUE, fishing = NULL, effort = TRUE, sizes = c(0.05, 0.01, 0.005, 0.001), cell = NULL,
   span_open = c("whole", "first", "last"), speed_unit = NULL, ping_size = c(6, 16), time_label = "UTC", title = "Tracks",
   ...
 ) {
@@ -117,9 +122,6 @@ og_tracks <- function(
   hours <- find(hours, c("hours", "HOURS"), "hours", need = FALSE)
   if (!is.null(lanes) && (!is.character(lanes) || !all(lanes %in% cols))) {
     stop("og_tracks(): `lanes` names columns of the pings, as strings.", call. = FALSE)
-  }
-  if (!is.numeric(cell) || length(cell) != 1 || is.na(cell) || cell <= 0) {
-    stop("og_tracks(): `cell` is the cells' side in degrees, above 0.", call. = FALSE)
   }
 
   # the pings with the names the layer functions look for, a trip known by its vessel too where its key is not its
@@ -222,10 +224,24 @@ og_tracks <- function(
     if (inherits(x, "tbl_lazy")) x_eff <- dplyr::collect(x) else x_eff <- x
     v <- x_eff[[activity]]
     keep <- if (is.logical(v) && is.null(fishing)) v %in% TRUE else rlang::eval_tidy(is_fishing, x_eff)
-    steps <- round(cell / 0.001)
+    own_sizes <- !missing(sizes)
+    sizes <- if (is.list(sizes)) sizes else as.list(sizes)
+    ok <- length(sizes) && all(vapply(sizes, function(d) is.numeric(d) && length(d) %in% 1:2 && !anyNA(d) && all(d > 0), NA))
+    k <- if (ok) unlist(sizes) / 1e-4
+    if (!ok || any(abs(k - round(k)) > 1e-6)) {
+      stop("og_tracks(): `sizes` are the effort's cell sizes in degrees, each a square's side or a rectangle's width and ",
+           "height, no finer than 0.0001: c(0.05, 0.01, 0.005, 0.001), or list(c(0.01, 0.005), c(0.002, 0.001)).", call. = FALSE)
+    }
+    if (is.null(cell)) cell <- if (own_sizes) sizes[[1]] else 0.01
+    if (!is.numeric(cell) || !any(vapply(sizes, function(d) length(d) == length(cell) && isTRUE(all.equal(d, cell)), NA))) {
+      stop("og_tracks(): `cell` is one of `sizes`, the size the effort opens at.", call. = FALSE)
+    }
+    # summed once, in cells of the largest step every size is a whole number of
+    gcd <- function(a, b) if (b == 0) a else gcd(b, a %% b)
+    step <- Reduce(gcd, as.integer(round(k))) * 1e-4
     e <- x_eff[keep & !is.na(x_eff[[hours]]) & !is.na(x_eff$lon) & !is.na(x_eff$lat), , drop = FALSE]
     cells <- data.frame(
-      ix = floor(e$lon / cell) * steps, iy = floor(e$lat / cell) * steps, vid = as.character(e$vid),
+      ix = floor(e$lon / step), iy = floor(e$lat / step), vid = as.character(e$vid),
       gear = if (!is.null(gear)) dplyr::coalesce(as.character(e[[gear]]), "unknown") else "all",
       year = as.integer(format(e$time, "%Y")), hours = as.numeric(e[[hours]]), stringsAsFactors = FALSE
     )
@@ -235,6 +251,9 @@ og_tracks <- function(
     } else {
       cells <- dplyr::summarise(dplyr::group_by(cells, dplyr::across(-"hours")), hours = sum(hours), n = dplyr::n(),
                                 .groups = "drop")
+      more$sizes <- sizes
+      more$cell <- cell
+      more$unit <- step
       m <- effort_cells(m, cells, labels = c(vid = "Vessel", gear = "Gear", year = "Years", hours = "Hours", n = "Pings"))
     }
   } else if (!isFALSE(effort)) {

@@ -22,7 +22,8 @@ og_tracks(
   band = TRUE,
   fishing = NULL,
   effort = TRUE,
-  cell = 0.01,
+  sizes = c(0.05, 0.01, 0.005, 0.001),
+  cell = NULL,
   span_open = c("whole", "first", "last"),
   speed_unit = NULL,
   ping_size = c(6, 16),
@@ -58,10 +59,16 @@ differently.}
 \item{fishing}{The values of \code{activity} that are fishing, for the effort: by default those beginning "fish" (any
 case), or \code{TRUE} in a logical column.}
 
-\item{effort}{The effort by cell: \code{TRUE}, summed from the fishing pings' \code{hours} by vessel, gear and year at \code{cell}
-degrees; \code{FALSE}, none; or a table of cells for \code{\link[=og_cells]{og_cells()}}.}
+\item{effort}{The effort by cell: \code{TRUE}, summed from the fishing pings' \code{hours} by vessel, gear and year, and
+drawn at the sizes of \code{sizes} (the page's \emph{Cells}); \code{FALSE}, none; or a table of cells for \code{\link[=og_cells]{og_cells()}}.}
 
-\item{cell}{The cells' side in degrees, when the effort is summed here.}
+\item{sizes}{The effort's cell sizes in degrees that the page offers, in the order given: by default 0.05 (a
+c-square, the ICES VMS datacall's), 0.01, 0.005 and 0.001; \code{c(0.02, 0.01)} for others. A number is a square's side; a list holds rectangles too, each
+its width and height: \code{list(c(0.01, 0.005), c(0.002, 0.001))}, cells half as high in degrees as they are wide,
+about square on the ground at 60 to 66 degrees north.}
+
+\item{cell}{The effort's cell size when the page opens: one of \code{sizes}; by default 0.01 of the default sizes, the
+first of sizes given.}
 
 \item{span_open}{With \code{trip}, what a vessel opens on: \code{"whole"}, its whole series (the default), \code{"first"}, its
 first trip, or \code{"last"}, its latest; as \code{\link[=og_time]{og_time()}}'s.}

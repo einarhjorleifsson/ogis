@@ -9,14 +9,14 @@
 #' `og_cells()` colours a table of cells by a value per square kilometre, such as hours of fishing, summed by cell, gear
 #' and year. The page has a control for each column the cells are chosen by (all of a gear, one, or several from the
 #' address; a span of years), and the colours' own: the palette, the stretch, the floor and the cap on a histogram of
-#' the cells in view, fitted to the view. As the page asks for a tile, DuckDB sums the cells under it to about a screen
-#' pixel at that zoom, the reader's choices applied; a cell's value is its sum over its area, so a colour holds across
+#' the cells in view, fitted to the view. As the page asks for a tile, DuckDB sums the cells under it to the size
+#' chosen, the reader's choices applied; a cell's value is its sum over its area, so a colour holds across
 #' zooms. A click on a cell shows its values.
 #'
-#' The page's *Cells* sets their size, live: about a screen pixel at each zoom (finer or coarser), or one size at every
-#' zoom (by default 0.01, 0.05, a c-square, 0.1 and 0.5 degrees, and the ICES statistical rectangle, 1 by 0.5
-#' degrees), so the reader sees what a grid's resolution does to the picture. A size narrower than half a pixel at the
-#' zoom is drawn at a whole number of it that is not. Where the cells also carry their H3 cell (`h3`), the same control
+#' The page's *Cells* sets their size, live, one size at every zoom: 0.05 degrees (a c-square, the ICES VMS
+#' datacall's), 0.01, which the page opens on, 0.005 and 0.001 (those the cells' own size allows), so the reader
+#' sees what a grid's resolution does to the picture. Other sizes are given by `sizes`, and `ices` adds the ICES
+#' statistical rectangle (1 by 0.5 degrees). A size narrower than half a pixel at the zoom is drawn at a whole number of it that is not. Where the cells also carry their H3 cell (`h3`), the same control
 #' offers H3's hexagons: at a resolution following the zoom (about eight pixels across), or at one resolution at every
 #' zoom, from the cells' own to coarser; a square and a hexagon are two grids over the same values. Where the cells name their vessel (`vessels`), the page also hides
 #' the cells of fewer than a number of vessels chosen there (all by default), as a confidentiality rule would, and a
@@ -59,14 +59,16 @@
 #' @param range Columns of `by` chosen as a span of two values, from and to: `"year"` by default, where there is one.
 #' @param unit The degrees of one step of `ix` and `iy`.
 #' @param h3 The column of the cells' H3 index: by default `"h3"` where the cells have one; `FALSE`, none.
-#' @param sizes,ices The cell sizes in degrees the page offers besides about a pixel, those that are a whole number of the
-#'   cells' own; `ices`, whether the ICES statistical rectangle (1 by 0.5 degrees) is one of them. A bundle carries
-#'   every size offered.
-#' @param pixel Whether the page offers cells of about a screen pixel at each zoom (and finer and coarser) beside the
-#'   fixed sizes. `FALSE`, the fixed sizes alone (and H3's), opening on the finest: for cells whose own size is already
-#'   about a pixel at the zooms they are looked at, where a pixel's cells are the finest size's.
-#' @param cell The cells' size when the page opens: `NULL`, about a pixel (the finest size with `pixel = FALSE`; H3
-#'   following the zoom where the cells have no squares); one of `sizes`; `"ices"`; `"h3"`, H3 following the zoom; or
+#' @param sizes,ices The cell sizes in degrees the page offers, in the order given: those that are a whole number of
+#'   the cells' own (where none is, the cells' own size). A number is a square's side; a list holds rectangles too,
+#'   each its width and height, `list(c(0.01, 0.005), c(0.002, 0.001))`: at 60 to 66 degrees north a cell half as
+#'   high in degrees as it is wide is about square on the ground. `ices`, whether the ICES statistical rectangle (1 by 0.5
+#'   degrees) is one of them. A bundle carries every size offered.
+#' @param pixel Whether the page also offers cells whose size follows the zoom, a screen pixel or so each. `FALSE`
+#'   by default: the sizes alone (and H3's).
+#' @param cell The cells' size when the page opens: `NULL`, 0.01 degrees of the default sizes, the first of `sizes`
+#'   given (H3 following the zoom
+#'   where the cells have no squares); one of `sizes` (a rectangle as `c(0.01, 0.005)`); `"ices"`; `"h3"`, H3 following the zoom; or
 #'   `"h3_<resolution>"`, such as `"h3_9"`.
 #' @param vessels The column of `by` that names a vessel, for the cells' number of vessels: by default the first of
 #'   `vid`, `vessel_id`, `VESSEL_ID`, `vessel` and `mmsi` there is; `FALSE`, none.
@@ -113,6 +115,9 @@
 #' og_cells(cells, filter = list(gear = "trawl", year = c(2021, 2021)), limits = c(0.5, 50),
 #'          palette = "blues")
 #'
+#' # your own sizes, the first the one the page opens on: a rectangle (width, height), then a square
+#' og_cells(cells, sizes = list(c(0.02, 0.01), 0.01))
+#'
 #' # the same hours on H3's hexagons too, beside the squares (each row a square and the hexagon it meets)
 #' \dontrun{
 #' con <- DBI::dbConnect(duckdb::duckdb())
@@ -128,7 +133,7 @@
 og_cells <- function(
   map = NULL, cells = NULL,
   values = NULL, count = "n", by = NULL, one_of = NULL, range = "year", unit = 0.001, h3 = NULL,
-  sizes = c(0.01, 0.05, 0.1, 0.5), ices = TRUE, pixel = TRUE, cell = NULL, vessels = NULL, min_vessels = 1,
+  sizes = c(0.05, 0.01, 0.005, 0.001), ices = FALSE, pixel = FALSE, cell = NULL, vessels = NULL, min_vessels = 1,
   follow = "vessel",
   gear = NULL,
   filter = list(), metric = NULL, palette = NULL, opacity = 85, limits = NULL, stretch = c("even", "equal"),
@@ -225,9 +230,16 @@ og_cells <- function(
   if (!(is.numeric(min_vessels) && length(min_vessels) == 1 && min_vessels %in% c(1, 2, 3, 5, 10))) {
     stop("og_cells(): `min_vessels` is 1, 2, 3, 5 or 10.", call. = FALSE)
   }
-  if (!is.numeric(sizes) || anyNA(sizes) || any(sizes <= 0) || !isTRUE(ices) && !isFALSE(ices)) {
-    stop("og_cells(): `sizes` are cell sizes in degrees, above 0; `ices` is TRUE or FALSE.", call. = FALSE)
+  # a size: a square's side, or a rectangle's two (across, up)
+  own_sizes <- !missing(sizes)
+  sizes <- if (is.list(sizes)) sizes else as.list(sizes)
+  if (!length(sizes) || !all(vapply(sizes, function(d) is.numeric(d) && length(d) %in% 1:2 && !anyNA(d) && all(d > 0), NA)) ||
+        !isTRUE(ices) && !isFALSE(ices)) {
+    stop("og_cells(): `sizes` are cell sizes in degrees, above 0, each a square's side or a rectangle's two, ",
+         "list(c(0.01, 0.005), 0.001); `ices` is TRUE or FALSE.", call. = FALSE)
   }
+  sizes <- lapply(sizes, function(d) if (length(d) == 2 && isTRUE(all.equal(d[1], d[2]))) d[1] else d)
+  if (ices) sizes <- c(sizes, list(c(1, 0.5)))
   if (!is.null(metric) && !(is.character(metric) && length(metric) == 1 && metric %in% values)) {
     stop("og_cells(): `metric` is one of `values`.", call. = FALSE)
   }
@@ -303,18 +315,24 @@ og_cells <- function(
   px_id <- fid("px")
   fits <- function(d) {
     k <- d / unit
-    abs(k - round(k)) < 1e-6 && round(k) >= finest && round(k) %% finest == 0
+    all(abs(k - round(k)) < 1e-6 & round(k) >= finest & round(k) %% finest == 0)
   }
-  sq <- if (!is.null(xy)) sort(unique(sizes[vapply(sizes, fits, NA)])) else numeric(0)
-  fixed <- c(
-    lapply(sq, function(d) {
-      list(value = paste0("s", format(d)),
-           label = paste0(format(d), "\u00b0", if (isTRUE(all.equal(d, 0.05))) " (c-square)"))
-    }),
-    if (!is.null(xy) && ices && fits(1) && fits(0.5)) {
-      list(list(value = "r1x0.5", label = "1\u00b0 \u00d7 0.5\u00b0 (ICES rectangle)"))
-    }
-  )
+  if (!isTRUE(pixel) && !isFALSE(pixel)) stop("og_cells(): `pixel` is TRUE or FALSE.", call. = FALSE)
+  pixel <- pixel && !is.null(xy)
+  # in the order given: the page lists them so, and opens on the first
+  sq <- if (!is.null(xy)) unique(Filter(fits, sizes)) else list()
+  # none of the sizes a whole number of the cells' own (cells of 0.02 or 0.05 degrees): the cells' own size
+  if (!is.null(xy) && !length(sq) && !pixel) sq <- list(finest * unit)
+  num <- function(d) format(d, scientific = FALSE, drop0trailing = TRUE)
+  size_value <- function(d) if (length(d) == 1) paste0("s", num(d)) else paste0("r", num(d[1]), "x", num(d[2]))
+  fixed <- lapply(sq, function(d) {
+    list(value = size_value(d),
+         label = if (length(d) == 1) {
+           paste0(num(d), "\u00b0", if (isTRUE(all.equal(d, 0.05))) " (c-square)")
+         } else {
+           paste0(num(d[1]), "\u00b0 \u00d7 ", num(d[2]), "\u00b0", if (isTRUE(all.equal(d, c(1, 0.5)))) " (ICES rectangle)")
+         })
+  })
   # H3's hexagons: a resolution following the zoom, or one at every zoom, from the cells' own down to seven coarser
   hexes <- if (!is.null(hcol)) {
     c(list(list(value = "h", label = "H3, following the zoom", tip = "Hexagons about eight screen pixels across")),
@@ -323,14 +341,10 @@ og_cells <- function(
                                                      format(signif(h3_size$km2[r + 1], 2), big.mark = ",", scientific = FALSE)))
       }))
   }
-  if (!isTRUE(pixel) && !isFALSE(pixel)) stop("og_cells(): `pixel` is TRUE or FALSE.", call. = FALSE)
-  pixel <- pixel && !is.null(xy)
-  if (!pixel && !length(fixed) && is.null(hexes)) {
-    stop("og_cells(): with `pixel = FALSE` the page needs a size to offer: `sizes` (a whole number of the cells' own), ",
-         "`ices`, or H3 cells.", call. = FALSE)
-  }
-  # the size the page opens on where `cell` gives none: about a pixel, else the finest size offered, else H3's
+  # the size the page opens on where `cell` gives none: the first size offered (about a pixel with `pixel`), else H3's
+  # of the default sizes, 0.01 degrees where the cells allow it
   px_default <- if (pixel) "1" else if (length(fixed)) fixed[[1]]$value else "h"
+  if (!pixel && !own_sizes && "s0.01" %in% vapply(fixed, `[[`, "", "value")) px_default <- "s0.01"
   filters <- c(filters, list(list(
     id = px_id, label = "Cells", default = px_default,
     options = c(if (pixel) {
@@ -502,7 +516,7 @@ og_cells <- function(
   start <- list(palette = palette, stretch = stretch, opacity = opacity)
   if (!is.null(metric)) start$metric <- paste0(metric, "_km2")
   if (!is.null(cell)) {
-    v <- if (identical(cell, "ices")) "r1x0.5" else if (is.numeric(cell) && length(cell) == 1) paste0("s", format(cell))
+    v <- if (identical(cell, "ices")) "r1x0.5" else if (is.numeric(cell) && length(cell) %in% 1:2) size_value(cell)
     if (is.character(cell) && length(cell) == 1 && grepl("^h3(_[0-9]+)?$", cell)) v <- sub("^h3_?", "h", cell)
     if (is.null(v) || !v %in% vapply(c(fixed, hexes), `[[`, "", "value")) {
       stop("og_cells(): `cell` is one of `sizes` (a whole number of the cells' own), \"ices\", or with H3 cells \"h3\" ",
@@ -535,7 +549,10 @@ og_cells <- function(
   if (!is.null(xy)) {
     base <- finest * max(1, ceiling(0.01 / unit / finest))
     # every size offered, a finer one than the base too (drawn at another size before, as no level divided it)
-    levels <- sort(unique(c(base * c(1, 2, 4, 10, 20, 50), round(sq / unit))))
+    # a rectangle is drawn from the level that divides both its sides
+    gcd <- function(a, b) if (b == 0) a else gcd(b, a %% b)
+    levels <- sort(unique(c(base * c(1, 2, 4, 10, 20, 50),
+                            unlist(lapply(sq, function(d) Reduce(gcd, round(d / unit)))))))
     layer$bundle_grid <- list(
       rows = d$tbl, unit = unit, levels = levels, x = xy[1], y = xy[2],
       vessels = if (!is.null(vcol)) Filter(Negate(is.null), list(column = fid(vcol), least = least_id,
