@@ -78,8 +78,14 @@ og_bundle(
 
   - `sums`: the columns added up within a cell;
 
-  - `fields`: a named list, each of the tile's fields a sum's column, or
-    `c(<column>, "km2")` for that sum per square kilometre of the cell;
+  - `fields`: a named list, each of the tile's fields a sum's column,
+    `c(<column>, "km2")` for that sum per area of the cell (a square
+    kilometre, or what `per` says), or `c(<column>, "ratio")` for a sum
+    of square kilometres per square kilometre of the cell, always;
+
+  - `per`: `list(id = , default = )`, the filter that names the area
+    (`"km2"`, `"nmi2"` or `"cell"`) and the one the page opens on, if
+    any;
 
   - `x`, `y`: the corner's columns, `"x"` and `"y"` unless given;
 
@@ -175,6 +181,6 @@ pings <- og_map(og_example("dansk")) |> og_point(colour = behaviour, whole = FAL
 light <- og_bundle(pings, file.path(tempdir(), "pings_map"), maxzoom = 8, overwrite = TRUE)
 #> Layer points: its 395,558 rows are not written (2,768,906 values, more than 2 million): a click shows its title alone.
 sum(file.size(list.files(light, recursive = TRUE, full.names = TRUE))) / 1e6  # MB
-#> [1] 4.484083
+#> [1] 4.488302
 # }
 ```

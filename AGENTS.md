@@ -149,6 +149,44 @@ and fishycode (`~/stasi/fishycode`) holds the designs and choices:
 The studies are under `$FISHYDATA/archive/` (`2026-11-11-rebelrebel-*`
 and others).
 
+## State (2026-12-06)
+
+- **2026.12.06 and .1**, the first two commits on the branch
+  `effort-cells-and-offline` (merged since, below). 2026.12.06: a map
+  draws with no network (a base map whose style cannot be fetched is
+  drawn without it, said in the status line), and the four plain base
+  maps are tiles alone, the layers’ texts and their faces in the
+  browser’s own font (the maintainer: “Yes, browser font”).
+  2026.12.06.1:
+  [`og_cells()`](https://einarhjorleifsson.github.io/ogis/reference/og_cells.md)
+  and
+  [`og_tracks()`](https://einarhjorleifsson.github.io/ogis/reference/og_tracks.md)
+  offer 0.05, 0.01, 0.005 and 0.001 degrees and open on 0.01, no size
+  following the zoom unless asked (`pixel = TRUE`); `sizes` is the
+  user’s, rectangles too. `devtools::test()` under UTF-8: 1,971 pass, 2
+  skip (they need the installed ogis); every example runs; the nine
+  articles render; `devtools::check()`: no error, no warning, 2 notes
+  (`angle` in
+  [`og_names()`](https://einarhjorleifsson.github.io/ogis/reference/og_names.md),
+  example lines over 100 characters), both there before.
+- **2026.12.06.2**, a third commit there: what a cell’s value is per
+  (`og_cells(per = , ratio = )`, the page’s *Per*: km², square nautical
+  mile, or the cell’s sum; a swept area as a ratio), the legend naming
+  it (the maintainer: “the denominator is important”).
+- **2026.12.06.3**, a fourth commit there, articles only: *Values by
+  cell* has the sections *Cell sizes* and *The unit of a value* (with
+  the swept area ratio worked on the survey’s tows), and *Vessel tracks*
+  points to them. Both articles render; no code changed, so the suite
+  was not rerun.
+- **Merged, installed and pushed on 2026-12-06** at the maintainer’s
+  word (“Merge and install”; then “update the state note, rebuild the
+  site and push”): `main` fast-forwarded to the four commits, ogis
+  2026.12.06.3 installed in R’s library, the site built locally before
+  the push, which rebuilds the public one.
+- **Thought of, not built**: H3 has no article yet (the maintainer,
+  2026-12-06: later). “H3, following the zoom” is still offered where a
+  table has an H3 column.
+
 ## State (2026-12-04)
 
 - **2026.12.04 to .2**, merged into `main` and pushed on 2026-12-04 at

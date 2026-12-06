@@ -1,5 +1,101 @@
 # Changelog
 
+## ogis 2026.12.06.3
+
+- **The articles say what a cell’s value is per, and why** (the
+  maintainer, 2026-12-06: “should we have a little section on this in
+  the articles”). *Values by cell* has two new sections: *Cell sizes*
+  (the four sizes, your own, rectangles) and *The unit of a value* (why
+  a value is drawn per area, `per`’s three choices and when the cell’s
+  sum is the right one, and the swept area ratio with a worked map: the
+  survey’s tows, a made-up 100 m between the doors). *Vessel tracks*
+  says
+  [`og_tracks()`](https://einarhjorleifsson.github.io/ogis/reference/og_tracks.md)
+  passes `sizes`, `cell` and `per` on, and links there. No code changed.
+
+## ogis 2026.12.06.2
+
+- **What a cell’s value is per is the reader’s choice** (the maintainer,
+  2026-12-06: “some may want to see it as km2 others as ‘per nautical
+  mile squared’”; “the denominator is important”). `og_cells(per = )`
+  and the page’s *Per*: a square kilometre (as before, the default), a
+  square nautical mile, or the cell itself, its plain sum.
+  [`og_tracks()`](https://einarhjorleifsson.github.io/ogis/reference/og_tracks.md)
+  takes `per` too. Between the two areas every value changes by one
+  factor (3.43), so the floor and cap move with it and the picture
+  stays; to or from the cell’s sum the colours are fitted to the view
+  again. The choice is in the page’s address, and a bundle has it too.
+- **The legend names the value and what it is per** (“Hours per km²”)
+  under its bar; it showed numbers alone. The *Value* list and a cell’s
+  popup say the same, following *Per*.
+- **A swept area ratio**: `og_cells(ratio = "swept")` names a value that
+  is itself an area in km², such as the area a gear swept (the distance
+  towed times the gear’s width, which the user knows). It is drawn per
+  square kilometre of its cell whatever *Per* is, and labelled with no
+  unit.
+- In the page, a colour set right after new tiles were asked for left
+  the old tiles drawn (found on the way): *Per* sets its colours first.
+
+## ogis 2026.12.06.1
+
+- **The effort’s cells go 0.05, 0.01, 0.005, 0.001 degrees, and nothing
+  else** (the maintainer, 2026-12-06: no trace of “coarser”, “finer
+  (heavy)” and “about a pixel” in an effort map; “just go 0.01 (as now)
+  -\> 0.005 -\> 0.001”; then “we want the 0.05 (the ices datacall
+  default) as part of the default”).
+  [`og_cells()`](https://einarhjorleifsson.github.io/ogis/reference/og_cells.md)
+  offers those four sizes by default, in that order, and the page opens
+  on 0.01; the sizes that followed the zoom are off (`pixel = FALSE`),
+  and 0.1, 0.5 and the ICES rectangle are no longer offered unasked
+  (`sizes`, `ices = TRUE`). A size the cells’ own does not allow is left
+  out; cells coarser than every size are offered at their own.
+  [`og_tracks()`](https://einarhjorleifsson.github.io/ogis/reference/og_tracks.md)
+  sums its effort once, in cells every size is a whole number of (0.001
+  degrees by default; 0.01 before, so no finer size could be drawn).
+- **The sizes are the user’s to set, rectangles too.**
+  `og_tracks(sizes = c(0.02, 0.01))` and `og_cells(sizes = )` list the
+  sizes the page offers, in the order given; `cell` is the one it opens
+  on, by default the first of sizes given. A size may be a rectangle,
+  its width and height, `list(c(0.01, 0.005), c(0.002, 0.001))` (the
+  maintainer: “even x = 0.01, y = x / 2”): half as high in degrees as
+  wide, a cell is about square on the ground at 60 to 66 degrees north.
+  A bundle carries every size offered.
+- [`og_cells()`](https://einarhjorleifsson.github.io/ogis/reference/og_cells.md)’s
+  `pixel = TRUE` still gives the sizes that follow the zoom, for a grid
+  that wants them.
+
+## ogis 2026.12.06
+
+- **A map with no network draws its layers.** Every base map but `none`
+  fetches a style (Carto’s, for its names or its fonts), and the page
+  added its layers only once that style had loaded: with no network the
+  map stayed blank, the layers with it, and nothing was said (the
+  maintainer: “no network - no map”). A base map whose style cannot be
+  fetched is now drawn without it: its picture where that comes, no
+  names, the layers over it, and the status line says so. A base map
+  chosen later whose style does not come is drawn the same way (it kept
+  the old one before, without a word).
+- **A text’s faces in the browser’s own font.** On a style with no fonts
+  (`none`, a base map of tiles alone, or the case above) MapLibre draws
+  a text in the browser’s font and reads the weight and slant from the
+  font’s name, so `og_text(fontface = )` is drawn there too: every face
+  came out plain before.
+- **The plain base maps draw texts in the browser’s own font** (the
+  maintainer, 2026-12-06: “Yes, browser font”). `dark`, `light`,
+  `satellite` and `osm` took a Carto style since 2026.12.04.2, for its
+  fonts alone; with the faces drawn in the browser’s font they need
+  none. They are tiles alone again: a map that opens on one, as every
+  map does by default, asks the network for its picture only, and its
+  texts are in the system’s sans-serif (Montserrat before). The base
+  maps with names (`emodnet`, `emodnet_dark`, `emodnet_light`, `ocean`)
+  keep Carto’s style and fonts.
+- **A plain text is upright where a base map takes a style’s fonts and
+  none of its names** (`label_layers` matching no layer). The page took
+  the first font of the style, in Carto’s its waters’ italic, so since
+  2026.12.04.2 a text with no `fontface` was drawn in italics on a map
+  that opened on a plain base map. It takes the style’s first upright,
+  regular font.
+
 ## ogis 2026.12.04.2
 
 - **A map opens on the dark grey base map** (the maintainer: “make dark

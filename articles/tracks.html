@@ -11,7 +11,7 @@
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><script src="tracks_files/libs/quarto-html/popper.min.js"></script><script src="tracks_files/libs/quarto-html/tippy.umd.min.js"></script><link href="tracks_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="tracks_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<script src="tracks_files/libs/og-map-3e1f3b79d95e-1/og-locate.js"></script><script src="tracks_files/libs/og-map-c6f7bb43717e-1/og-locate.js"></script><script src="tracks_files/libs/og-map-42c30596e58b-1/og-locate.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<script src="tracks_files/libs/og-map-af9473ca3752-1/og-locate.js"></script><script src="tracks_files/libs/og-map-197b20cc010b-1/og-locate.js"></script><script src="tracks_files/libs/og-map-75c654db8dee-1/og-locate.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Vessel tracks">
 </head>
 <body>
@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ogis</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.04.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.06.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -114,7 +114,7 @@
 <span>  <span class="fu">ramb</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ramb/man/rb_add_effort.html" class="external-link">rb_add_effort</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/og_tracks.html">og_tracks</a></span><span class="op">(</span><span class="va">pings</span>, title <span class="op">=</span> <span class="st">"Danish vessels"</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<iframe class="og-map" data-rr-map="og-map-3e1f3b79d95e" title="Danish vessels" style="width:100%;height:480px;border:1px solid #d9d9d9;border-radius:4px;display:block" loading="lazy"></iframe>
+<iframe class="og-map" data-rr-map="og-map-af9473ca3752" title="Danish vessels" style="width:100%;height:480px;border:1px solid #d9d9d9;border-radius:4px;display:block" loading="lazy"></iframe>
 </div>
 </div>
 <p>What to look at:</p>
@@ -124,12 +124,18 @@
 <li>
 <strong>Speed and what the vessel was doing.</strong> The map opens dark. The pings are coloured by speed, the slowest the lightest (a pale yellow, through red, to a purple for the fastest); <em>On top</em> draws the slow or the fast pings over the others. A band lies under the stretches where the vessel was fishing, the same colour as <em>Fishing</em> in the lane <em>behaviour</em>. <em>Colour by</em> behaviour colours the pings by what the vessel was doing instead: fishing at slow, steady speed, steaming fast between.</li>
 <li>
-<strong>The effort.</strong> <em>Show</em> follows the panel’s vessel: its own effort, its gear’s, or the whole fleet’s. <em>Cells</em> sets their size, live: about a pixel at each zoom, or 0.01 to 0.5 degrees at every zoom, a c-square (0.05) or an ICES rectangle (1 by 0.5), so the picture’s dependence on the grid is seen. <em>Vessels, at least</em> hides the cells of fewer vessels, as a confidentiality rule would; a click on a cell shows its number.</li>
-</ul></section><section class="level2"><h2 id="flags-against-the-truth">Flags against the truth<a class="anchor" aria-label="anchor" href="#flags-against-the-truth"></a>
+<strong>The effort.</strong> <em>Show</em> follows the panel’s vessel: its own effort, its gear’s, or the whole fleet’s. <em>Cells</em> sets their size, live: 0.05 degrees (the ICES VMS datacall’s c-square), 0.01, which the page opens on, 0.005 and 0.001, so the picture’s dependence on the grid is seen. <em>Per</em> sets what the hours are per: a square kilometre, a square nautical mile, or the cell (its plain sum). <em>Vessels, at least</em> hides the cells of fewer vessels, as a confidentiality rule would; a click on a cell shows its number.</li>
+</ul>
+<p>The effort’s cells and unit are <code><a href="../reference/og_cells.html">og_cells()</a></code>’s, and <code><a href="../reference/og_tracks.html">og_tracks()</a></code> passes them on: <code>sizes</code> and <code>cell</code> for the sizes the page offers and the one it opens on, <code>per</code> for what the hours are per. The article on <a href="cells.html#cell-sizes">values by cell</a> says what each does, and why a value is drawn per area.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/og_tracks.html">og_tracks</a></span><span class="op">(</span><span class="va">pings</span>, sizes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.02</span>, <span class="fl">0.01</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.01</span>, <span class="fl">0.005</span><span class="op">)</span><span class="op">)</span>, per <span class="op">=</span> <span class="st">"nmi2"</span><span class="op">)</span></span></code></pre></div>
+</div>
+</section><section class="level2"><h2 id="flags-against-the-truth">Flags against the truth<a class="anchor" aria-label="anchor" href="#flags-against-the-truth"></a>
 </h2>
 <p>A flagging step is checked against faults known to be there. ramb’s <code>dansk_planted</code> is a vessel’s track with faults planted in it (a ping moved, its time shifted, …). The panel marks both, the planted faults and the pings ramb flags, each a row of ticks along the chart’s top and a ring on the map:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">planted</span> <span class="op">&lt;-</span> <span class="fu">ramb</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ramb/man/rb_read_example.html" class="external-link">rb_read_example</a></span><span class="op">(</span><span class="st">"dansk_planted"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/compute.html" class="external-link">collect</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">vid</span> <span class="op">==</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">first</a></span><span class="op">(</span><span class="va">vid</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -147,7 +153,7 @@
 <span>          marks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>planted <span class="op">=</span> <span class="st">"fault"</span>, flagged <span class="op">=</span> <span class="st">"ping_flag"</span><span class="op">)</span>,</span>
 <span>          effort <span class="op">=</span> <span class="cn">FALSE</span>, title <span class="op">=</span> <span class="st">"Planted faults"</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<iframe class="og-map" data-rr-map="og-map-c6f7bb43717e" title="Planted faults" style="width:100%;height:480px;border:1px solid #d9d9d9;border-radius:4px;display:block" loading="lazy"></iframe>
+<iframe class="og-map" data-rr-map="og-map-197b20cc010b" title="Planted faults" style="width:100%;height:480px;border:1px solid #d9d9d9;border-radius:4px;display:block" loading="lazy"></iframe>
 </div>
 </div>
 <p>The map opens on the whole track, a line across the Baltic among it: a ping moved a thousand kilometres east, as one of the planted faults does. A planted fault with no flag is one the step missed; a flag with no planted fault, a good ping it took for a bad one. Drag across the chart where they cluster, to see them on the map.</p>
@@ -155,7 +161,7 @@
 </h2>
 <p>An observer’s labels, ping by ping, against what a rule infers from the track: here Malagasy small-scale gillnet trips (ramb’s <code>ird_mg_gillnet</code>). The observer’s labels say when the net was set or hauled; a speed rule says fishing where the boat is slow. <code>compare</code> holds the two against each other: each is a lane, and the panel marks the pings they give differently, a row of ticks along the chart’s top. The observer’s own labels are a lane too, and show their state (the same activity spelled three ways).</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gillnet</span> <span class="op">&lt;-</span> <span class="fu">ramb</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ramb/man/rb_read_example.html" class="external-link">rb_read_example</a></span><span class="op">(</span><span class="st">"ird_mg_gillnet"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/compute.html" class="external-link">collect</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
@@ -170,7 +176,7 @@
 <span>          compare <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>rule <span class="op">=</span> <span class="st">"rule"</span>, observer <span class="op">=</span> <span class="st">"observer"</span><span class="op">)</span>,</span>
 <span>          effort <span class="op">=</span> <span class="cn">FALSE</span>, title <span class="op">=</span> <span class="st">"Gillnet trips"</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<iframe class="og-map" data-rr-map="og-map-42c30596e58b" title="Gillnet trips" style="width:100%;height:480px;border:1px solid #d9d9d9;border-radius:4px;display:block" loading="lazy"></iframe>
+<iframe class="og-map" data-rr-map="og-map-75c654db8dee" title="Gillnet trips" style="width:100%;height:480px;border:1px solid #d9d9d9;border-radius:4px;display:block" loading="lazy"></iframe>
 </div>
 </div>
 <p>Choose a trip and drag across a cluster of marks: the rule calls fishing where the boat drifts, or misses the net’s setting where the boat moves faster.</p>
@@ -178,7 +184,7 @@
 </h2>
 <p><code><a href="../reference/og_tracks.html">og_tracks()</a></code> finds its columns by name: ramb’s, or upper-case ones (<code>VESSEL_ID</code>, <code>DATE_TIME</code>, <code>LONGITUDE</code>, <code>LATITUDE</code>, <code>SPEED</code>, <code>TRIP_ID</code>, <code>ACTIVITY</code>, <code>GEAR</code>), or those given. A file written by any step of such a workflow is looked at in one line, another method’s trips held against it:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/og_tracks.html">og_tracks</a></span><span class="op">(</span><span class="st">"trips.parquet"</span>, compare <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ramb <span class="op">=</span> <span class="st">"trip_key"</span>, other <span class="op">=</span> <span class="st">"TRIP_ID"</span><span class="op">)</span>, effort <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 </div>
 <p>A set and its haul, drawn as a segment with a time (<code><a href="../reference/og_point.html">og_segment()</a></code>), follow the panel as the pings do: a static gear’s soak is checked on the map beside the track that made it.</p>

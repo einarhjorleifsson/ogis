@@ -13,7 +13,7 @@ the internet only for the base maps: MapLibre, maplibre-contour, uPlot and pmtil
 
     <a class="navbar-brand me-2" href="../index.html">ogis</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.04.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.06.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -112,8 +112,11 @@ filters' values, with the cell's south-west corner as whole numbers <code>x</cod
 <li><p><code>columns</code>: a named character vector, a filter's id to the column it selects on (a range filter's column holds
 the values its two parameters bound);</p></li>
 <li><p><code>sums</code>: the columns added up within a cell;</p></li>
-<li><p><code>fields</code>: a named list, each of the tile's fields a sum's column, or <code>c(&lt;column&gt;, "km2")</code> for that sum per
-square kilometre of the cell;</p></li>
+<li><p><code>fields</code>: a named list, each of the tile's fields a sum's column, <code>c(&lt;column&gt;, "km2")</code> for that sum per
+area of the cell (a square kilometre, or what <code>per</code> says), or <code>c(&lt;column&gt;, "ratio")</code> for a sum of square
+kilometres per square kilometre of the cell, always;</p></li>
+<li><p><code>per</code>: <code>list(id = , default = )</code>, the filter that names the area (<code>"km2"</code>, <code>"nmi2"</code> or <code>"cell"</code>) and the one
+the page opens on, if any;</p></li>
 <li><p><code>x</code>, <code>y</code>: the corner's columns, <code>"x"</code> and <code>"y"</code> unless given;</p></li>
 <li><p><code>px</code>: the filter that scales the cells to that many screen pixels, if any.</p></li>
 </ul></dd>
@@ -178,7 +181,7 @@ made by a server.</p>
 <span class="r-in"><span><span class="va">light</span> <span class="op">&lt;-</span> <span class="fu">og_bundle</span><span class="op">(</span><span class="va">pings</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"pings_map"</span><span class="op">)</span>, maxzoom <span class="op">=</span> <span class="fl">8</span>, overwrite <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Layer points: its 395,558 rows are not written (2,768,906 values, more than 2 million): a click shows its title alone.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.info.html" class="external-link">file.size</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">light</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span>, full.names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1e6</span>  <span class="co"># MB</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 4.484083</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 4.488302</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

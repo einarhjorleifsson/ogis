@@ -79,12 +79,12 @@ sea floor (its 2020 base layer), the same darkened, EMODnet's lighter
 atlas (v12), and Esri's ocean, which reaches beyond Europe's seas. Each
 is a picture with the place and sea names of a Carto style over it,
 Positron's on the light ones and Dark Matter's on the dark. Then four
-plain ones with no names over them (each takes a Carto style's fonts
-alone, for the layers' texts), where the layers carry the colour: Esri's
-dark and light grey canvases (`dark`, `light`), its satellite picture
-(`satellite`) and OpenStreetMap (`osm`). None needs a key. A base map
-with `dark = TRUE` has a dark ground (`dark`, `satellite`,
-`emodnet_dark`): the time panel
+plain ones with no names over them (tiles alone, with no style to fetch:
+the layers' texts are drawn in the browser's own font), where the layers
+carry the colour: Esri's dark and light grey canvases (`dark`, `light`),
+its satellite picture (`satellite`) and OpenStreetMap (`osm`). None
+needs a key. A base map with `dark = TRUE` has a dark ground (`dark`,
+`satellite`, `emodnet_dark`): the time panel
 ([`og_time()`](https://einarhjorleifsson.github.io/ogis/reference/og_time.md))
 is dark on it, and the layer functions choose for it the defaults a
 ground decides: a text pale with a dark halo, an area's outline pale,

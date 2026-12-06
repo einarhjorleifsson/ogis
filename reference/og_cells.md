@@ -6,9 +6,9 @@ control for each column the cells are chosen by (all of a gear, one, or
 several from the address; a span of years), and the colours' own: the
 palette, the stretch, the floor and the cap on a histogram of the cells
 in view, fitted to the view. As the page asks for a tile, DuckDB sums
-the cells under it to about a screen pixel at that zoom, the reader's
-choices applied; a cell's value is its sum over its area, so a colour
-holds across zooms. A click on a cell shows its values.
+the cells under it to the size chosen, the reader's choices applied; a
+cell's value is its sum over its area, so a colour holds across zooms. A
+click on a cell shows its values.
 
 ## Usage
 
@@ -23,10 +23,12 @@ og_cells(
   range = "year",
   unit = 0.001,
   h3 = NULL,
-  sizes = c(0.01, 0.05, 0.1, 0.5),
-  ices = TRUE,
-  pixel = TRUE,
+  sizes = c(0.05, 0.01, 0.005, 0.001),
+  ices = FALSE,
+  pixel = FALSE,
   cell = NULL,
+  per = c("km2", "nmi2", "cell"),
+  ratio = NULL,
   vessels = NULL,
   min_vessels = 1,
   follow = "vessel",
@@ -87,25 +89,42 @@ og_cells(
 
 - sizes, ices:
 
-  The cell sizes in degrees the page offers besides about a pixel, those
-  that are a whole number of the cells' own; `ices`, whether the ICES
-  statistical rectangle (1 by 0.5 degrees) is one of them. A bundle
-  carries every size offered.
+  The cell sizes in degrees the page offers, in the order given: those
+  that are a whole number of the cells' own (where none is, the cells'
+  own size). A number is a square's side; a list holds rectangles too,
+  each its width and height, `list(c(0.01, 0.005), c(0.002, 0.001))`: at
+  60 to 66 degrees north a cell half as high in degrees as it is wide is
+  about square on the ground. `ices`, whether the ICES statistical
+  rectangle (1 by 0.5 degrees) is one of them. A bundle carries every
+  size offered.
 
 - pixel:
 
-  Whether the page offers cells of about a screen pixel at each zoom
-  (and finer and coarser) beside the fixed sizes. `FALSE`, the fixed
-  sizes alone (and H3's), opening on the finest: for cells whose own
-  size is already about a pixel at the zooms they are looked at, where a
-  pixel's cells are the finest size's.
+  Whether the page also offers cells whose size follows the zoom, a
+  screen pixel or so each. `FALSE` by default: the sizes alone (and
+  H3's).
 
 - cell:
 
-  The cells' size when the page opens: `NULL`, about a pixel (the finest
-  size with `pixel = FALSE`; H3 following the zoom where the cells have
-  no squares); one of `sizes`; `"ices"`; `"h3"`, H3 following the zoom;
-  or `"h3_<resolution>"`, such as `"h3_9"`.
+  The cells' size when the page opens: `NULL`, 0.01 degrees of the
+  default sizes, the first of `sizes` given (H3 following the zoom where
+  the cells have no squares); one of `sizes` (a rectangle as
+  `c(0.01, 0.005)`); `"ices"`; `"h3"`, H3 following the zoom; or
+  `"h3_<resolution>"`, such as `"h3_9"`.
+
+- per:
+
+  The area a value is drawn per when the page opens: `"km2"`, a square
+  kilometre; `"nmi2"`, a square nautical mile; or `"cell"`, the cell's
+  sum, whatever its area. The page's *Per* changes it, and the legend
+  names it.
+
+- ratio:
+
+  Columns of `values` that are areas in square kilometres, such as the
+  area a gear swept (the distance towed times the gear's width, which
+  the user knows): each is drawn per square kilometre of its cell
+  whatever `per` is, a number with no unit, the swept area ratio.
 
 - vessels:
 
@@ -205,19 +224,27 @@ have no squares.
 
 ## Details
 
-The page's *Cells* sets their size, live: about a screen pixel at each
-zoom (finer or coarser), or one size at every zoom (by default 0.01,
-0.05, a c-square, 0.1 and 0.5 degrees, and the ICES statistical
-rectangle, 1 by 0.5 degrees), so the reader sees what a grid's
-resolution does to the picture. A size narrower than half a pixel at the
-zoom is drawn at a whole number of it that is not. Where the cells also
-carry their H3 cell (`h3`), the same control offers H3's hexagons: at a
-resolution following the zoom (about eight pixels across), or at one
-resolution at every zoom, from the cells' own to coarser; a square and a
-hexagon are two grids over the same values. Where the cells name their
-vessel (`vessels`), the page also hides the cells of fewer than a number
-of vessels chosen there (all by default), as a confidentiality rule
-would, and a click shows each cell's.
+The area is a square kilometre unless `per` says otherwise, and the
+page's *Per* changes it: a square nautical mile, or the cell itself (its
+plain sum, which grows with the cell's size). The legend names it. A
+value that is itself an area in square kilometres, such as the area a
+trawl swept, is named by `ratio`: it is always drawn per square
+kilometre of its cell, the swept area ratio, a number with no unit.
+
+The page's *Cells* sets their size, live, one size at every zoom: 0.05
+degrees (a c-square, the ICES VMS datacall's), 0.01, which the page
+opens on, 0.005 and 0.001 (those the cells' own size allows), so the
+reader sees what a grid's resolution does to the picture. Other sizes
+are given by `sizes`, and `ices` adds the ICES statistical rectangle (1
+by 0.5 degrees). A size narrower than half a pixel at the zoom is drawn
+at a whole number of it that is not. Where the cells also carry their H3
+cell (`h3`), the same control offers H3's hexagons: at a resolution
+following the zoom (about eight pixels across), or at one resolution at
+every zoom, from the cells' own to coarser; a square and a hexagon are
+two grids over the same values. Where the cells name their vessel
+(`vessels`), the page also hides the cells of fewer than a number of
+vessels chosen there (all by default), as a confidentiality rule would,
+and a click shows each cell's.
 
 The arguments are the starting look and choices; the page's controls
 change them, and a value in the page's address wins over both.
@@ -290,6 +317,18 @@ og_cells(cells, labels = c(gear = "Gear", year = "Years", hours = "Hours"), name
 # trawls in 2021 alone, coloured from 0.5 to 50 hours a km², in blues
 og_cells(cells, filter = list(gear = "trawl", year = c(2021, 2021)), limits = c(0.5, 50),
          palette = "blues")
+#> <og_map> Map
+#>   layers: cells (grid)
+
+# per square nautical mile; and the area swept (made up here: 0.3 square km an hour) as a ratio
+cells$swept <- cells$hours * 0.3
+og_cells(cells, per = "nmi2", ratio = "swept",
+         labels = c(hours = "Hours", swept = "Swept area ratio"))
+#> <og_map> Map
+#>   layers: cells (grid)
+
+# your own sizes, the first the one the page opens on: a rectangle (width, height), then a square
+og_cells(cells, sizes = list(c(0.02, 0.01), 0.01))
 #> <og_map> Map
 #>   layers: cells (grid)
 

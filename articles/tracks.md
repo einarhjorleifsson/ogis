@@ -67,12 +67,28 @@ What to look at:
   vessel was doing instead: fishing at slow, steady speed, steaming fast
   between.
 - **The effort.** *Show* follows the panel’s vessel: its own effort, its
-  gear’s, or the whole fleet’s. *Cells* sets their size, live: about a
-  pixel at each zoom, or 0.01 to 0.5 degrees at every zoom, a c-square
-  (0.05) or an ICES rectangle (1 by 0.5), so the picture’s dependence on
-  the grid is seen. *Vessels, at least* hides the cells of fewer
-  vessels, as a confidentiality rule would; a click on a cell shows its
-  number.
+  gear’s, or the whole fleet’s. *Cells* sets their size, live: 0.05
+  degrees (the ICES VMS datacall’s c-square), 0.01, which the page opens
+  on, 0.005 and 0.001, so the picture’s dependence on the grid is seen.
+  *Per* sets what the hours are per: a square kilometre, a square
+  nautical mile, or the cell (its plain sum). *Vessels, at least* hides
+  the cells of fewer vessels, as a confidentiality rule would; a click
+  on a cell shows its number.
+
+The effort’s cells and unit are
+[`og_cells()`](https://einarhjorleifsson.github.io/ogis/reference/og_cells.md)’s,
+and
+[`og_tracks()`](https://einarhjorleifsson.github.io/ogis/reference/og_tracks.md)
+passes them on: `sizes` and `cell` for the sizes the page offers and the
+one it opens on, `per` for what the hours are per. The article on
+[values by
+cell](https://einarhjorleifsson.github.io/ogis/articles/cells.html#cell-sizes)
+says what each does, and why a value is drawn per area.
+
+``` r
+
+og_tracks(pings, sizes = list(c(0.02, 0.01), c(0.01, 0.005)), per = "nmi2")
+```
 
 ## Flags against the truth
 

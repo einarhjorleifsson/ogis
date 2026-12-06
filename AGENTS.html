@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">ogis</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.04.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.06.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -161,6 +161,19 @@
 <strong>from ramb’s map viewer</strong>: decisions 220, 228 and 277-281, and plans 046, 063 and 064.</li>
 </ul><p>The studies are under <code>$FISHYDATA/archive/</code> (<code>2026-11-11-rebelrebel-*</code> and others).</p>
 </div>
+<div class="section level2">
+<h2 id="state-2026-12-06">State (2026-12-06)<a class="anchor" aria-label="anchor" href="#state-2026-12-06"></a></h2>
+<ul><li>
+<strong>2026.12.06 and .1</strong>, the first two commits on the branch <code>effort-cells-and-offline</code> (merged since, below). 2026.12.06: a map draws with no network (a base map whose style cannot be fetched is drawn without it, said in the status line), and the four plain base maps are tiles alone, the layers’ texts and their faces in the browser’s own font (the maintainer: “Yes, browser font”). 2026.12.06.1: <code><a href="reference/og_cells.html">og_cells()</a></code> and <code><a href="reference/og_tracks.html">og_tracks()</a></code> offer 0.05, 0.01, 0.005 and 0.001 degrees and open on 0.01, no size following the zoom unless asked (<code>pixel = TRUE</code>); <code>sizes</code> is the user’s, rectangles too. <code>devtools::test()</code> under UTF-8: 1,971 pass, 2 skip (they need the installed ogis); every example runs; the nine articles render; <code>devtools::check()</code>: no error, no warning, 2 notes (<code>angle</code> in <code><a href="reference/og_names.html">og_names()</a></code>, example lines over 100 characters), both there before.</li>
+<li>
+<strong>2026.12.06.2</strong>, a third commit there: what a cell’s value is per (<code>og_cells(per = , ratio = )</code>, the page’s <em>Per</em>: km², square nautical mile, or the cell’s sum; a swept area as a ratio), the legend naming it (the maintainer: “the denominator is important”).</li>
+<li>
+<strong>2026.12.06.3</strong>, a fourth commit there, articles only: <em>Values by cell</em> has the sections <em>Cell sizes</em> and <em>The unit of a value</em> (with the swept area ratio worked on the survey’s tows), and <em>Vessel tracks</em> points to them. Both articles render; no code changed, so the suite was not rerun.</li>
+<li>
+<strong>Merged, installed and pushed on 2026-12-06</strong> at the maintainer’s word (“Merge and install”; then “update the state note, rebuild the site and push”): <code>main</code> fast-forwarded to the four commits, ogis 2026.12.06.3 installed in R’s library, the site built locally before the push, which rebuilds the public one.</li>
+<li>
+<strong>Thought of, not built</strong>: H3 has no article yet (the maintainer, 2026-12-06: later). “H3, following the zoom” is still offered where a table has an H3 column.</li>
+</ul></div>
 <div class="section level2">
 <h2 id="state-2026-12-04">State (2026-12-04)<a class="anchor" aria-label="anchor" href="#state-2026-12-04"></a></h2>
 <ul><li>

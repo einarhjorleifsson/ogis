@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ogis</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.04.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.06.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -49,6 +49,41 @@
       <small>Source: <a href="https://github.com/einarhjorleifsson/ogis/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2026.12.06.3" id="ogis-202612063">ogis 2026.12.06.3<a class="anchor" aria-label="anchor" href="#ogis-202612063"></a></h2>
+<ul><li>
+<strong>The articles say what a cell’s value is per, and why</strong> (the maintainer, 2026-12-06: “should we have a little section on this in the articles”). <em>Values by cell</em> has two new sections: <em>Cell sizes</em> (the four sizes, your own, rectangles) and <em>The unit of a value</em> (why a value is drawn per area, <code>per</code>’s three choices and when the cell’s sum is the right one, and the swept area ratio with a worked map: the survey’s tows, a made-up 100 m between the doors). <em>Vessel tracks</em> says <code><a href="../reference/og_tracks.html">og_tracks()</a></code> passes <code>sizes</code>, <code>cell</code> and <code>per</code> on, and links there. No code changed.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2026.12.06.2" id="ogis-202612062">ogis 2026.12.06.2<a class="anchor" aria-label="anchor" href="#ogis-202612062"></a></h2>
+<ul><li>
+<strong>What a cell’s value is per is the reader’s choice</strong> (the maintainer, 2026-12-06: “some may want to see it as km2 others as ‘per nautical mile squared’”; “the denominator is important”). <code>og_cells(per = )</code> and the page’s <em>Per</em>: a square kilometre (as before, the default), a square nautical mile, or the cell itself, its plain sum. <code><a href="../reference/og_tracks.html">og_tracks()</a></code> takes <code>per</code> too. Between the two areas every value changes by one factor (3.43), so the floor and cap move with it and the picture stays; to or from the cell’s sum the colours are fitted to the view again. The choice is in the page’s address, and a bundle has it too.</li>
+<li>
+<strong>The legend names the value and what it is per</strong> (“Hours per km²”) under its bar; it showed numbers alone. The <em>Value</em> list and a cell’s popup say the same, following <em>Per</em>.</li>
+<li>
+<strong>A swept area ratio</strong>: <code>og_cells(ratio = "swept")</code> names a value that is itself an area in km², such as the area a gear swept (the distance towed times the gear’s width, which the user knows). It is drawn per square kilometre of its cell whatever <em>Per</em> is, and labelled with no unit.</li>
+<li>In the page, a colour set right after new tiles were asked for left the old tiles drawn (found on the way): <em>Per</em> sets its colours first.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2026.12.06.1" id="ogis-202612061">ogis 2026.12.06.1<a class="anchor" aria-label="anchor" href="#ogis-202612061"></a></h2>
+<ul><li>
+<strong>The effort’s cells go 0.05, 0.01, 0.005, 0.001 degrees, and nothing else</strong> (the maintainer, 2026-12-06: no trace of “coarser”, “finer (heavy)” and “about a pixel” in an effort map; “just go 0.01 (as now) -&gt; 0.005 -&gt; 0.001”; then “we want the 0.05 (the ices datacall default) as part of the default”). <code><a href="../reference/og_cells.html">og_cells()</a></code> offers those four sizes by default, in that order, and the page opens on 0.01; the sizes that followed the zoom are off (<code>pixel = FALSE</code>), and 0.1, 0.5 and the ICES rectangle are no longer offered unasked (<code>sizes</code>, <code>ices = TRUE</code>). A size the cells’ own does not allow is left out; cells coarser than every size are offered at their own. <code><a href="../reference/og_tracks.html">og_tracks()</a></code> sums its effort once, in cells every size is a whole number of (0.001 degrees by default; 0.01 before, so no finer size could be drawn).</li>
+<li>
+<strong>The sizes are the user’s to set, rectangles too.</strong> <code>og_tracks(sizes = c(0.02, 0.01))</code> and <code>og_cells(sizes = )</code> list the sizes the page offers, in the order given; <code>cell</code> is the one it opens on, by default the first of sizes given. A size may be a rectangle, its width and height, <code>list(c(0.01, 0.005), c(0.002, 0.001))</code> (the maintainer: “even x = 0.01, y = x / 2”): half as high in degrees as wide, a cell is about square on the ground at 60 to 66 degrees north. A bundle carries every size offered.</li>
+<li>
+<code><a href="../reference/og_cells.html">og_cells()</a></code>’s <code>pixel = TRUE</code> still gives the sizes that follow the zoom, for a grid that wants them.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2026.12.06" id="ogis-20261206">ogis 2026.12.06<a class="anchor" aria-label="anchor" href="#ogis-20261206"></a></h2>
+<ul><li>
+<strong>A map with no network draws its layers.</strong> Every base map but <code>none</code> fetches a style (Carto’s, for its names or its fonts), and the page added its layers only once that style had loaded: with no network the map stayed blank, the layers with it, and nothing was said (the maintainer: “no network - no map”). A base map whose style cannot be fetched is now drawn without it: its picture where that comes, no names, the layers over it, and the status line says so. A base map chosen later whose style does not come is drawn the same way (it kept the old one before, without a word).</li>
+<li>
+<strong>A text’s faces in the browser’s own font.</strong> On a style with no fonts (<code>none</code>, a base map of tiles alone, or the case above) MapLibre draws a text in the browser’s font and reads the weight and slant from the font’s name, so <code>og_text(fontface = )</code> is drawn there too: every face came out plain before.</li>
+<li>
+<strong>The plain base maps draw texts in the browser’s own font</strong> (the maintainer, 2026-12-06: “Yes, browser font”). <code>dark</code>, <code>light</code>, <code>satellite</code> and <code>osm</code> took a Carto style since 2026.12.04.2, for its fonts alone; with the faces drawn in the browser’s font they need none. They are tiles alone again: a map that opens on one, as every map does by default, asks the network for its picture only, and its texts are in the system’s sans-serif (Montserrat before). The base maps with names (<code>emodnet</code>, <code>emodnet_dark</code>, <code>emodnet_light</code>, <code>ocean</code>) keep Carto’s style and fonts.</li>
+<li>
+<strong>A plain text is upright where a base map takes a style’s fonts and none of its names</strong> (<code>label_layers</code> matching no layer). The page took the first font of the style, in Carto’s its waters’ italic, so since 2026.12.04.2 a text with no <code>fontface</code> was drawn in italics on a map that opened on a plain base map. It takes the style’s first upright, regular font.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2026.12.04.2" id="ogis-202612042">ogis 2026.12.04.2<a class="anchor" aria-label="anchor" href="#ogis-202612042"></a></h2>
 <ul><li>

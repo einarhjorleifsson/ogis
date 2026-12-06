@@ -34,7 +34,8 @@ og_tracks(
   band = TRUE,
   fishing = NULL,
   effort = TRUE,
-  cell = 0.01,
+  sizes = c(0.05, 0.01, 0.005, 0.001),
+  cell = NULL,
   span_open = c("whole", "first", "last"),
   speed_unit = NULL,
   ping_size = c(6, 16),
@@ -103,13 +104,24 @@ og_tracks(
 - effort:
 
   The effort by cell: `TRUE`, summed from the fishing pings' `hours` by
-  vessel, gear and year at `cell` degrees; `FALSE`, none; or a table of
-  cells for
+  vessel, gear and year, and drawn at the sizes of `sizes` (the page's
+  *Cells*); `FALSE`, none; or a table of cells for
   [`og_cells()`](https://einarhjorleifsson.github.io/ogis/reference/og_cells.md).
+
+- sizes:
+
+  The effort's cell sizes in degrees that the page offers, in the order
+  given: by default 0.05 (a c-square, the ICES VMS datacall's), 0.01,
+  0.005 and 0.001; `c(0.02, 0.01)` for others. A number is a square's
+  side; a list holds rectangles too, each its width and height:
+  `list(c(0.01, 0.005), c(0.002, 0.001))`, cells half as high in degrees
+  as they are wide, about square on the ground at 60 to 66 degrees
+  north.
 
 - cell:
 
-  The cells' side in degrees, when the effort is summed here.
+  The effort's cell size when the page opens: one of `sizes`; by default
+  0.01 of the default sizes, the first of sizes given.
 
 - span_open:
 
@@ -143,8 +155,8 @@ og_tracks(
 
   More for
   [`og_cells()`](https://einarhjorleifsson.github.io/ogis/reference/og_cells.md):
-  `palette` (on a dark map `"moss"` by default, dim to pale), `sizes`,
-  `follow`, ...
+  `palette` (on a dark map `"moss"` by default, dim to pale), `per`
+  (what the hours are per: `"km2"`, `"nmi2"` or `"cell"`), `follow`, ...
 
 ## Value
 

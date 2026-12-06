@@ -11,7 +11,7 @@
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><script src="cells_files/libs/quarto-html/popper.min.js"></script><script src="cells_files/libs/quarto-html/tippy.umd.min.js"></script><link href="cells_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="cells_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<script src="cells_files/libs/og-map-e64ce468c62f-1/og-locate.js"></script><script src="cells_files/libs/og-map-55d991a90e10-1/og-locate.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<script src="cells_files/libs/og-map-93a1f861b18f-1/og-locate.js"></script><script src="cells_files/libs/og-map-ba53b0af653f-1/og-locate.js"></script><script src="cells_files/libs/og-map-bc9156dfe59b-1/og-locate.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Values by cell, and place names">
 </head>
 <body>
@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ogis</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.04.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.06.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -89,7 +89,7 @@
 </div>
 <section class="level2"><h2 id="values-by-cell">Values by cell<a class="anchor" aria-label="anchor" href="#values-by-cell"></a>
 </h2>
-<p><code><a href="../reference/og_cells.html">og_cells()</a></code> colours a table of cells by a value per square kilometre, such as hours of fishing by cell, gear and year; the page has a control for each of the table’s other columns, and the colours’ own. As the page asks for a tile, DuckDB sums the cells under it to about a screen pixel at that zoom, the reader’s choices applied. Here the survey’s positions counted by 0.02-degree cell (each corner in thousandths of a degree), vessel and what it was doing; choose a vessel, or hauling:</p>
+<p><code><a href="../reference/og_cells.html">og_cells()</a></code> colours a table of cells by a value per square kilometre, such as hours of fishing by cell, gear and year; the page has a control for each of the table’s other columns, and the colours’ own. As the page asks for a tile, DuckDB sums the cells under it to the size chosen in the page’s <em>Cells</em>, the reader’s choices applied. Here the survey’s positions counted by 0.02-degree cell (each corner in thousandths of a degree), vessel and what it was doing; choose a vessel, or hauling:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">by_cell</span> <span class="op">&lt;-</span> <span class="va">positions</span> <span class="op">|&gt;</span></span>
@@ -99,7 +99,7 @@
 <span>  <span class="fu"><a href="../reference/og_cells.html">og_cells</a></span><span class="op">(</span><span class="va">by_cell</span>, name <span class="op">=</span> <span class="st">"Positions by cell"</span>,</span>
 <span>           labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>vid <span class="op">=</span> <span class="st">"Vessel"</span>, behaviour <span class="op">=</span> <span class="st">"Doing"</span>, positions <span class="op">=</span> <span class="st">"Positions"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<iframe class="og-map" data-rr-map="og-map-e64ce468c62f" title="Map" style="width:100%;height:480px;border:1px solid #d9d9d9;border-radius:4px;display:block" loading="lazy"></iframe>
+<iframe class="og-map" data-rr-map="og-map-93a1f861b18f" title="Map" style="width:100%;height:480px;border:1px solid #d9d9d9;border-radius:4px;display:block" loading="lazy"></iframe>
 </div>
 </div>
 <p><code>labels</code> names the columns where the file’s data dictionary does not, as it can a gear’s code (<code>codes</code>). A column of years is chosen as a span, from and to; <code>one_of</code> names a column whose values are ways of counting the same thing (two definitions of fishing), shown one at a time. The arguments are where the map starts:</p>
@@ -108,11 +108,84 @@
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/og_cells.html">og_cells</a></span><span class="op">(</span><span class="va">effort</span>, filter <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>gid <span class="op">=</span> <span class="fl">6</span>, year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2015</span>, <span class="fl">2020</span><span class="op">)</span><span class="op">)</span>, one_of <span class="op">=</span> <span class="st">"preset"</span>,</span>
 <span>         palette <span class="op">=</span> <span class="st">"blues"</span>, opacity <span class="op">=</span> <span class="fl">60</span>, limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">300</span><span class="op">)</span>, name <span class="op">=</span> <span class="st">"Fishing effort"</span><span class="op">)</span></span></code></pre></div>
 </div>
-</section><section class="level2"><h2 id="place-names">Place names<a class="anchor" aria-label="anchor" href="#place-names"></a>
+</section><section class="level2"><h2 id="cell-sizes">Cell sizes<a class="anchor" aria-label="anchor" href="#cell-sizes"></a>
+</h2>
+<p>The page’s <em>Cells</em> draws the cells at 0.05, 0.01, 0.005 or 0.001 degrees, and opens on 0.01. The first is the c-square of the ICES VMS datacall. A size is offered only where the table’s own cells allow it: a table of 0.01-degree cells is drawn at 0.05 and 0.01, never finer. <code>sizes</code> lists your own, in the order the page shows them, and the page then opens on the first, or on <code>cell</code>:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/og_cells.html">og_cells</a></span><span class="op">(</span><span class="va">effort</span>, sizes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.02</span>, <span class="fl">0.01</span>, <span class="fl">0.002</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/og_cells.html">og_cells</a></span><span class="op">(</span><span class="va">effort</span>, sizes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.02</span>, <span class="fl">0.01</span>, <span class="fl">0.002</span><span class="op">)</span>, cell <span class="op">=</span> <span class="fl">0.002</span><span class="op">)</span></span></code></pre></div>
+</div>
+<p>A size may be a rectangle, its width and height in degrees. A degree of longitude is shorter than one of latitude, by half at 60 degrees north, so a cell half as high as wide is about square on the ground from 60 to 66 degrees north:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/og_cells.html">og_cells</a></span><span class="op">(</span><span class="va">effort</span>, sizes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.02</span>, <span class="fl">0.01</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.01</span>, <span class="fl">0.005</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.002</span>, <span class="fl">0.001</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+</div>
+<p>Every size must be a whole number of the table’s cells, so cells summed at 0.001 degrees allow most choices. <code><a href="../reference/og_tracks.html">og_tracks()</a></code> takes <code>sizes</code> and <code>cell</code> too, and sums its effort in the largest cells that every size is a whole number of.</p>
+</section><section class="level2"><h2 id="the-unit-of-a-value">The unit of a value<a class="anchor" aria-label="anchor" href="#the-unit-of-a-value"></a>
+</h2>
+<p>A cell’s sum depends on the cell. Ten hours in a 0.05-degree cell and ten hours in a 0.001-degree cell are not the same intensity of fishing: the first cell is 2,500 times the larger. And cells of one size in degrees are not one size on the ground: a 0.01-degree cell is about 0.56 km² at 63 degrees north and 0.48 km² at 67. So <code><a href="../reference/og_cells.html">og_cells()</a></code> divides a value by its cell’s area, and the colours mean the same at every size and latitude. What the area is counted in is the reader’s choice, the page’s <em>Per</em>, and <code>per</code> says where the page starts:</p>
+<table class="table caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th><code>per</code></th>
+<th>A value is drawn</th>
+<th>Use</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>"km2"</code></td>
+<td>per square kilometre (the default)</td>
+<td>intensity, in the unit most reports use</td>
+</tr>
+<tr class="even">
+<td><code>"nmi2"</code></td>
+<td>per square nautical mile</td>
+<td>the same picture, 3.43 times the numbers</td>
+</tr>
+<tr class="odd">
+<td><code>"cell"</code></td>
+<td>as the cell’s plain sum</td>
+<td>totals, to be read at one cell size</td>
+</tr>
+</tbody>
+</table>
+<p>The legend names the value and its unit under the bar (“Hours per km²”), and so do the <em>Value</em> list and a cell’s popup. Between a square kilometre and a square nautical mile only the numbers change: the floor and the cap of the colours move by the same factor, and the map looks the same. The cell’s sum is another picture, which grows with the cell’s size, so the colours are fitted to the view again. Choose it when the number wanted is a total, such as the hours in an ICES rectangle; do not compare it between cell sizes.</p>
+<section class="level3"><h3 id="swept-area-ratio">Swept area ratio<a class="anchor" aria-label="anchor" href="#swept-area-ratio"></a>
+</h3>
+<p>For a towed gear the value often wanted is the swept area ratio: the area the gear swept in a cell over the cell’s own area. It has no unit; 1 says the gear swept an area as large as the cell, 2 that it did so twice. It says nothing of where in the cell: half of it may have been swept four times and the rest never.</p>
+<p>ogis does not know a gear’s width, so the swept area is yours to make, as a column in square kilometres: the distance towed times the gear’s width. <code>ratio</code> names that column. It is then always divided by its cell’s area in km², whatever <em>Per</em> is, and labelled with no unit.</p>
+<p>Here the survey’s hauling pings, each given the time to the next ping (ten minutes; never over fifteen), in 0.005-degree cells. The width, 100 m between the trawl doors, is made up for the example:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">width_km</span> <span class="op">&lt;-</span> <span class="fl">0.1</span></span>
+<span><span class="va">swept</span> <span class="op">&lt;-</span> <span class="va">positions</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/compute.html" class="external-link">collect</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="va">vid</span>, <span class="va">time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">vid</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>hours <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/lead-lag.html" class="external-link">lead</a></span><span class="op">(</span><span class="va">time</span><span class="op">)</span> <span class="op">-</span> <span class="va">time</span>, units <span class="op">=</span> <span class="st">"hours"</span><span class="op">)</span>, <span class="fl">0.25</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">ungroup</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">behaviour</span> <span class="op">==</span> <span class="st">"hauling"</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">hours</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>ix <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">floor</a></span><span class="op">(</span><span class="va">lon</span> <span class="op">*</span> <span class="fl">200</span><span class="op">)</span> <span class="op">*</span> <span class="fl">5</span>, iy <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">floor</a></span><span class="op">(</span><span class="va">lat</span> <span class="op">*</span> <span class="fl">200</span><span class="op">)</span> <span class="op">*</span> <span class="fl">5</span>,</span>
+<span>                swept <span class="op">=</span> <span class="va">speed</span> <span class="op">*</span> <span class="fl">1.852</span> <span class="op">*</span> <span class="va">hours</span> <span class="op">*</span> <span class="va">width_km</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>hours <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">hours</span><span class="op">)</span>, swept <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">swept</span><span class="op">)</span>, .by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">vid</span>, <span class="va">ix</span>, <span class="va">iy</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/og_map.html">og_map</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/og_cells.html">og_cells</a></span><span class="op">(</span><span class="va">swept</span>, ratio <span class="op">=</span> <span class="st">"swept"</span>, name <span class="op">=</span> <span class="st">"Trawling"</span>,</span>
+<span>           labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>vid <span class="op">=</span> <span class="st">"Vessel"</span>, hours <span class="op">=</span> <span class="st">"Hours"</span>, swept <span class="op">=</span> <span class="st">"Swept area ratio"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<iframe class="og-map" data-rr-map="og-map-ba53b0af653f" title="Map" style="width:100%;height:480px;border:1px solid #d9d9d9;border-radius:4px;display:block" loading="lazy"></iframe>
+</div>
+</div>
+<p><em>Value</em> has the two: the hours follow <em>Per</em>, the ratio does not. Change <em>Cells</em> from 0.01 to 0.05: the hours per km² fall where a few tows lie in a large cell, and the sum (<em>Per</em>: cell) rises.</p>
+</section></section><section class="level2"><h2 id="place-names">Place names<a class="anchor" aria-label="anchor" href="#place-names"></a>
 </h2>
 <p><code><a href="../reference/og_names.html">og_names()</a></code> writes a list of place names, each from its own zoom (<code>min_zoom</code>), the larger first where they meet (<code>level</code>); the page’s <em>Find</em> box looks through them, accents aside and <code>ð</code> as <code>d</code>, and a click on one shows what else the table holds. Its controls, folded under ▸, set the names’ colour and the zoom they appear at; where the names have areas, those are a layer of their own. Here a few of Iceland’s bays and banks, at rough places:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">places</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  name <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Faxaflói"</span>, <span class="st">"Breiðafjörður"</span>, <span class="st">"Ísafjarðardjúp"</span>, <span class="st">"Húnaflói"</span>, <span class="st">"Skagafjörður"</span>,</span>
 <span>           <span class="st">"Eyjafjörður"</span>, <span class="st">"Skjálfandi"</span>, <span class="st">"Þistilfjörður"</span>, <span class="st">"Vopnafjörður"</span>, <span class="st">"Selvogsbanki"</span><span class="op">)</span>,</span>
@@ -127,14 +200,14 @@
 <span>           labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>vid <span class="op">=</span> <span class="st">"Vessel"</span>, behaviour <span class="op">=</span> <span class="st">"Doing"</span>, positions <span class="op">=</span> <span class="st">"Positions"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/og_names.html">og_names</a></span><span class="op">(</span><span class="va">places</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<iframe class="og-map" data-rr-map="og-map-55d991a90e10" title="Map" style="width:100%;height:480px;border:1px solid #d9d9d9;border-radius:4px;display:block" loading="lazy"></iframe>
+<iframe class="og-map" data-rr-map="og-map-bc9156dfe59b" title="Map" style="width:100%;height:480px;border:1px solid #d9d9d9;border-radius:4px;display:block" loading="lazy"></iframe>
 </div>
 </div>
 <p>Type <code>thistil</code> in <em>Find</em>. A list of names kept as a file in its own place on each computer is named once, as the depth model is; and the cells too:</p>
 <pre><code>OGIS_NAMES=D:/data/ornefni.parquet
 OGIS_CELLS=D:/data/effort.parquet</code></pre>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/og_map.html">og_map</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/og_relief.html">og_relief</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/og_relief.html">og_contour</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/og_cells.html">og_cells</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"Fishing effort"</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/og_names.html">og_names</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>

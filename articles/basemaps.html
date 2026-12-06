@@ -11,7 +11,7 @@
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><script src="basemaps_files/libs/quarto-html/popper.min.js"></script><script src="basemaps_files/libs/quarto-html/tippy.umd.min.js"></script><link href="basemaps_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="basemaps_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<script src="basemaps_files/libs/og-map-b5a05ddbb093-1/og-locate.js"></script><script src="basemaps_files/libs/og-map-b57f28806f11-1/og-locate.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<script src="basemaps_files/libs/og-map-dddede20b27c-1/og-locate.js"></script><script src="basemaps_files/libs/og-map-2a951e03d3e1-1/og-locate.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Base maps">
 </head>
 <body>
@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ogis</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.04.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.06.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -104,7 +104,7 @@
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/og_map.html">og_map</a></span><span class="op">(</span><span class="va">positions</span>, basemaps <span class="op">=</span> <span class="fu"><a href="../reference/og_palettes.html">og_basemaps</a></span><span class="op">(</span><span class="st">"satellite"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/og_point.html">og_point</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">speed</span>, name <span class="op">=</span> <span class="st">"Positions"</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<iframe class="og-map" data-rr-map="og-map-b5a05ddbb093" title="Map" style="width:100%;height:400px;border:1px solid #d9d9d9;border-radius:4px;display:block" loading="lazy"></iframe>
+<iframe class="og-map" data-rr-map="og-map-dddede20b27c" title="Map" style="width:100%;height:400px;border:1px solid #d9d9d9;border-radius:4px;display:block" loading="lazy"></iframe>
 </div>
 </div>
 <p>Some defaults follow the ground the map opens on, so that they can be read on it: on a dark base map a text is pale with a dark halo, an area’s outline is pale, place names are white, and a grid of cells is coloured in <code>moss</code>, which runs from dim to pale. On a light one they are dark, and the grid in <code>magma</code>.</p>
@@ -132,7 +132,7 @@
 <span><span class="fu"><a href="../reference/og_map.html">og_map</a></span><span class="op">(</span><span class="va">positions</span>, basemaps <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">gebco</span><span class="op">)</span>, <span class="fu"><a href="../reference/og_palettes.html">og_basemaps</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/og_point.html">og_point</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">behaviour</span>, name <span class="op">=</span> <span class="st">"Positions"</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<iframe class="og-map" data-rr-map="og-map-b57f28806f11" title="Map" style="width:100%;height:480px;border:1px solid #d9d9d9;border-radius:4px;display:block" loading="lazy"></iframe>
+<iframe class="og-map" data-rr-map="og-map-2a951e03d3e1" title="Map" style="width:100%;height:480px;border:1px solid #d9d9d9;border-radius:4px;display:block" loading="lazy"></iframe>
 </div>
 </div>
 <p>A picture alone has no place names, and the layers’ texts are drawn in the browser’s own font. <code>labels</code>, a style’s address, puts that style’s names over it with its fonts, as on <code><a href="../reference/og_palettes.html">og_basemaps()</a></code>’s, which take Carto’s.</p>
