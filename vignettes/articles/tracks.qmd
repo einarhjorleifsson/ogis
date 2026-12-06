@@ -62,8 +62,17 @@ What to look at:
   slow, steady speed, steaming fast between.
 - **The effort.** *Show* follows the panel's vessel: its own effort, its gear's, or the whole fleet's. *Cells* sets
   their size, live: 0.05 degrees (the ICES VMS datacall's c-square), 0.01, which the page opens on, 0.005 and 0.001, so the picture's dependence on the grid is seen. *Per* sets what the hours are per: a square
-  kilometre, a square nautical mile, or the cell. *Vessels, at least* hides the cells of fewer
+  kilometre, a square nautical mile, or the cell (its plain sum). *Vessels, at least* hides the cells of fewer
   vessels, as a confidentiality rule would; a click on a cell shows its number.
+
+The effort's cells and unit are `og_cells()`'s, and `og_tracks()` passes them on: `sizes` and `cell` for the sizes
+the page offers and the one it opens on, `per` for what the hours are per. The article on
+[values by cell](cells.html#cell-sizes) says what each does, and why a value is drawn per area.
+
+```{r}
+#| eval: false
+og_tracks(pings, sizes = list(c(0.02, 0.01), c(0.01, 0.005)), per = "nmi2")
+```
 
 ## Flags against the truth
 

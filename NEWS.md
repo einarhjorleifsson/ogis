@@ -1,3 +1,12 @@
+# ogis 2026.12.06.3
+
+- **The articles say what a cell's value is per, and why** (the maintainer, 2026-12-06: "should we have a little
+  section on this in the articles"). *Values by cell* has two new sections: *Cell sizes* (the four sizes, your
+  own, rectangles) and *The unit of a value* (why a value is drawn per area, `per`'s three choices and when the
+  cell's sum is the right one, and the swept area ratio with a worked map: the survey's tows, a made-up 100 m
+  between the doors). *Vessel tracks* says `og_tracks()` passes `sizes`, `cell` and `per` on, and links there.
+  No code changed.
+
 # ogis 2026.12.06.2
 
 - **What a cell's value is per is the reader's choice** (the maintainer, 2026-12-06: "some may want to see it as km2

@@ -112,6 +112,9 @@ The studies are under `$FISHYDATA/archive/` (`2026-11-11-rebelrebel-*` and other
 - **2026.12.06.2**, a third commit there: what a cell's value is per (`og_cells(per = , ratio = )`, the page's
   *Per*: km², square nautical mile, or the cell's sum; a swept area as a ratio), the legend naming it (the
   maintainer: "the denominator is important").
+- **2026.12.06.3**, a fourth commit there, articles only: *Values by cell* has the sections *Cell sizes* and *The
+  unit of a value* (with the swept area ratio worked on the survey's tows), and *Vessel tracks* points to them.
+  Both articles render; no code changed, so the suite was not rerun.
 - **Thought of, not built**: H3 has no article yet (the maintainer, 2026-12-06: later). "H3, following the zoom" is
   still offered where a table has an H3 column.
 
