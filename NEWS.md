@@ -1,3 +1,25 @@
+# ogis 2026.12.06
+
+- **A map with no network draws its layers.** Every base map but `none` fetches a style (Carto's, for its names or
+  its fonts), and the page added its layers only once that style had loaded: with no network the map stayed blank,
+  the layers with it, and nothing was said (the maintainer: "no network - no map"). A base map whose style cannot be
+  fetched is now drawn without it: its picture where that comes, no names, the layers over it, and the status line
+  says so. A base map chosen later whose style does not come is drawn the same way (it kept the old one before,
+  without a word).
+- **A text's faces in the browser's own font.** On a style with no fonts (`none`, a base map of tiles alone, or the
+  case above) MapLibre draws a text in the browser's font and reads the weight and slant from the font's name, so
+  `og_text(fontface = )` is drawn there too: every face came out plain before.
+- **The plain base maps draw texts in the browser's own font** (the maintainer, 2026-12-06: "Yes, browser font").
+  `dark`, `light`, `satellite` and `osm` took a Carto style since 2026.12.04.2, for its fonts alone; with the faces
+  drawn in the browser's font they need none. They are tiles alone again: a map that opens on one, as every map does
+  by default, asks the network for its picture only, and its texts are in the system's sans-serif (Montserrat
+  before). The base maps with names (`emodnet`, `emodnet_dark`, `emodnet_light`, `ocean`) keep Carto's style and
+  fonts.
+- **A plain text is upright where a base map takes a style's fonts and none of its names** (`label_layers`
+  matching no layer). The page took the first font of the style, in Carto's its waters' italic, so since
+  2026.12.04.2 a text with no `fontface` was drawn in italics on a map that opened on a plain base map. It takes
+  the style's first upright, regular font.
+
 # ogis 2026.12.04.2
 
 - **A map opens on the dark grey base map** (the maintainer: "make dark the default basemap"). `og_basemaps()` puts

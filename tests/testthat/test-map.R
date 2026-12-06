@@ -195,14 +195,14 @@ test_that("the base maps are those that show the sea floor, each a picture with 
   names(b) <- vapply(b, `[[`, "", "id")
   # a map opens on the dark grey; none is the one that is not a map
   expect_equal(names(b)[1], "dark")
-  # the plain ones: a picture alone, no names over it (a style's fonts alone, for the layers' texts) and no key in
+  # the plain ones: a picture alone, no names over it, no style and no key in
   # its address; which are dark
   plain <- c("dark", "light", "satellite", "osm")
   for (id in plain) {
     expect_match(b[[id]]$tiles, "^https://.*\\{z\\}.*\\{x\\}|^https://.*\\{z\\}/\\{y\\}/\\{x\\}")
     expect_no_match(b[[id]]$tiles, "token|key=", ignore.case = TRUE)
-    expect_match(b[[id]]$labels, "^https://basemaps\\.cartocdn\\.com/gl/.*/style\\.json$")
-    expect_identical(b[[id]]$label_layers, "^$")
+    expect_null(b[[id]]$labels) # no style to fetch: the layers' texts in the browser's own font
+    expect_null(b[[id]]$label_layers)
     expect_true(nzchar(b[[id]]$attribution))
   }
   expect_identical(names(Filter(function(x) isTRUE(x$dark), b)), c("dark", "emodnet_dark", "satellite"))

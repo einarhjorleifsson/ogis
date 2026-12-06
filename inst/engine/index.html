@@ -278,6 +278,7 @@ const ENGINE_TEXTS = {
   kAutoTip: "About a dozen lines at round values near the view's quantiles, so they fall where the area is; unticked, the fixed spacing",
   sAuto: "intensity from the view", sAutoTip: "The intensity fitted to the view's relief each time the map settles: stronger where the seabed is gentle; setting it by hand stops it", cAutoTip: "Fit the floor and cap to the view each time it settles; setting either by hand stops it",
   loading: "loading tiles…", zoom: "zoom", refused: "the server refused tiles (HTTP {1})",
+  noBase: "the base map's style could not be fetched (no network?): drawn without it",
   older: "the server is an older version ({1}) than this page ({2}): restart it", colour: "Colour",
   colours: "Colours", stretch: "Stretch", stretchTip: "How the colours are spread between floor and cap",
   sEven: "even on a log scale", sEqual: "equal shares of the cells in view", floor: "Floor", cap: "Cap",
@@ -621,9 +622,12 @@ const counts = {};      // a layer's features, for the text beside it; -1 when t
 let FONT = ["Open Sans Regular"];   // the first style's label font, for the layers' labels on any base map
 // a text layer's faces (og_text(fontface = )): each the fonts the base style itself uses for that face, for a base
 // map's glyphs hold only its own fonts (Carto's: Montserrat Medium, Montserrat Regular Italic, Montserrat SemiBold,
-// Montserrat SemiBold Italic); a face the style lacks takes the plain one
+// Montserrat SemiBold Italic); a face the style lacks takes the plain one. A style with no glyphs (no base map, or one
+// that could not be fetched) is drawn in the browser's own font, where MapLibre reads the weight and slant from the
+// font's name: the faces are then names alone
 let FACES = { plain: FONT };
-function facesOf(style) {
+function facesOf(style, local = false) {
+  if (local) return { plain: FONT, italic: ["Open Sans Italic"], bold: ["Open Sans Bold"], "bold.italic": ["Open Sans Bold Italic"] };
   const stacks = style.layers.map(l => l.type === "symbol" && l.layout?.["text-font"]).filter(f => Array.isArray(f) && f.every(x => typeof x === "string"));
   const has = (f, re) => re.test(f[0]);
   const find = (bold, italic) => stacks.find(f => has(f, /bold/i) === bold && has(f, /italic|oblique/i) === italic);
@@ -1287,6 +1291,8 @@ function fitToView() {
 
 // The map --------------------------------------------------------------------------------------------------------------
 // a picture base map opens on its names' style, put under its names by setBase() before the map has loaded
+let baseFetch = null;   // the base map whose style is being fetched, until it has come
+let baseError = "";        // said in the status line when a base map's style could not be fetched
 const map = new maplibregl.Map({
   container: "map",
   style: BASEMAPS[0].style ?? BASEMAPS[0].labels ?? baseStyle(BASEMAPS[0]),
@@ -1357,9 +1363,11 @@ applyLang(new URLSearchParams(location.search).get("lang"));
 
 // A raster base or none has no glyphs of its own: the layers' labels keep the previous style's. A picture with
 // `labels` opens on that style, and compose() puts the picture under its names
-function baseStyle(b) {
-  if (b.style) return b.style;
-  if (b.tiles && b.labels) return b.labels;
+// `plain`: the base map with nothing fetched as a style (its picture alone, or its background): what is drawn when
+// its style cannot be fetched
+function baseStyle(b, plain = false) {
+  if (b.style && !plain) return b.style;
+  if (b.tiles && b.labels && !plain) return b.labels;
   const layers = [{ id: "base-bg", type: "background", paint: { "background-color": b.background ?? "#eef0f2" } }];
   if (!b.tiles) return { version: 8, sources: {}, layers };
   return { version: 8, layers: [...layers, { id: "base", type: "raster", source: "base", ...(b.paint ? { paint: b.paint } : {}) }],
@@ -1380,13 +1388,17 @@ function compose(b, next) {
            layers: [{ id: "base-bg", type: "background", paint: { "background-color": b.background ?? "#eef0f2" } },
                     { id: "base", type: "raster", source: "base", ...(b.paint ? { paint: b.paint } : {}) }, ...names] };
 }
-function setBase(id) {
+function setBase(id, plain = false) {
   const b = BASEMAPS.find(x => x.id === id) ?? BASEMAPS[0];
+  const style = baseStyle(b, plain);
+  baseFetch = typeof style === "string" ? b : null;
   // a dark base map (og_basemaps()' `dark`): the time panel dark with it
   document.body.classList.toggle("base-dark", !!b.dark);
   try { TU?.redraw(false, false); } catch (e) {}   // the lanes' labels in the panel's ink
-  map.setStyle(baseStyle(b), { transformStyle: (prev, next) => {
-    next = compose(b, next);
+  // a first style that never came has no layers to carry over, and MapLibre would wait for its load to transform it
+  if (plain && !map.style?._loaded) return map.setStyle(style);
+  map.setStyle(style, { transformStyle: (prev, next) => {
+    if (!plain) next = compose(b, next);
     if (!prev) return next;
     const own = prev.layers.filter(l => SOURCES.has(l.source));
     const sources = Object.fromEntries(Object.entries(prev.sources).filter(([k]) => SOURCES.has(k)));
@@ -1403,6 +1415,17 @@ function setBase(id) {
   } });
 }
 $("bases").addEventListener("change", e => { popup?.remove(); setBase(e.target.value); });
+// A base map's style that cannot be fetched (no network, or its server down) would leave the map without its first
+// load, so with none of the page's layers, or a later choice with the old base map and not a word: the base map is
+// then drawn plain, its picture where that comes and no names, the layers' texts in the browser's font
+map.on("style.load", () => { baseFetch = null; });
+map.on("error", e => {
+  if (!baseFetch || e.sourceId || e.tile) return;
+  const b = baseFetch;
+  baseError = tr("noBase");
+  $("status").textContent = baseError;
+  setBase(b.id, true);
+});
 
 // The first view: /meta, then the address ----------------------------------------------------------------------------
 const optionLabel = (f, o) => `${o.name ?? (f.unnamed ? tr(f.unnamed) + " " : "") + o.value}${o.code ? " (" + o.code + ")" : ""}`;
@@ -1484,8 +1507,11 @@ Promise.all([BUNDLE ? BUNDLE.meta : fetch("/meta").then(r => r.json()), styleLoa
   // the fonts of the names drawn; of the labels' style itself where a base map takes its fonts and none of its names
   const hasFont = st => st?.layers.some(l => l.type === "symbol" && l.layout?.["text-font"]);
   const fontStyle = hasFont(map.getStyle()) ? map.getStyle() : hasFont(STYLE_FONTS) ? STYLE_FONTS : map.getStyle();
-  FONT = fontStyle.layers.find(l => l.type === "symbol" && l.layout?.["text-font"])?.layout["text-font"] ?? FONT;
-  FACES = facesOf(fontStyle);
+  // the first upright, regular font: a style's first names may be its waters', in italics (Carto's), and the layers'
+  // plain texts were then drawn italic
+  const fonts = fontStyle.layers.map(l => l.type === "symbol" && l.layout?.["text-font"]).filter(f => Array.isArray(f) && f.every(x => typeof x === "string"));
+  FONT = fonts.find(f => !/bold|italic|oblique/i.test(f[0])) ?? fonts[0] ?? FONT;
+  FACES = facesOf(fontStyle, !map.getStyle().glyphs);
   if (G) {
     G.followNow?.();   // the cells following the time panel's vessel, before their first tiles
     const firstSymbol = map.getStyle().layers.find(l => l.type === "symbol")?.id;
@@ -2636,7 +2662,8 @@ for (const b of document.querySelectorAll(".info-btn"))
 $("menu").addEventListener("click", () => document.body.classList.add("side-open"));
 $("close").addEventListener("click", () => document.body.classList.remove("side-open"));
 
-map.on("dataloading", () => { $("status").textContent = tr("loading"); });
+// a base map drawn without its style stays said: with no network its tiles are asked for again and again
+map.on("dataloading", () => { $("status").textContent = baseError ? `${baseError} · ${tr("loading")}` : tr("loading"); });
 // a dem layer's colours, and a contour layer's levels, following the view are fitted again each time the map settles
 map.on("moveend", () => {
   for (const l of OTHER) if (following(l) && map.getLayer(l.style[0].id)) {
@@ -2671,7 +2698,7 @@ function sampleView() {
 
 map.on("idle", () => {
   sampleView();
-  $("status").textContent = tileError || zoomText();
+  $("status").textContent = tileError || (baseError ? `${baseError} · ${zoomText()}` : zoomText());
   // the first fit waits for cells to fit to: a page opened with the grid off fits when it is turned on
   if (G && !fitted && map.getLayer(G.id) && $(G.id).checked) fitted = fitToView();
 });

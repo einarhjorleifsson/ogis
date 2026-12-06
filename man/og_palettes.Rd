@@ -54,7 +54,7 @@ tidyterra to 17 stops at even steps in OKLab, their whitest stops dropped.
 \code{og_basemaps()}: base maps that show the sea floor, and none: EMODnet's sea floor (its 2020 base layer), the same
 darkened, EMODnet's lighter atlas (v12), and Esri's ocean, which reaches beyond
 Europe's seas. Each is a picture with the place and sea names of a Carto style over it, Positron's on the light ones
-and Dark Matter's on the dark. Then four plain ones with no names over them (each takes a Carto style's fonts alone, for the layers' texts),
+and Dark Matter's on the dark. Then four plain ones with no names over them (tiles alone, with no style to fetch: the layers' texts are drawn in the browser's own font),
 where the layers carry the colour:
 Esri's dark and light grey canvases (\code{dark}, \code{light}), its satellite picture (\code{satellite}) and OpenStreetMap
 (\code{osm}). None needs a key. A base map with \code{dark = TRUE} has a dark ground (\code{dark}, \code{satellite}, \code{emodnet_dark}):
