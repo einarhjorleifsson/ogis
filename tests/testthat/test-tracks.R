@@ -1,4 +1,4 @@
-# og_tracks(): pings as a track, a time panel of speed (a vessel, then a trip), and the effort by cell following the
+# og_tracks(): pings as a track, a time panel of speed (a vessel, then a trip), and the effort by cell, whatever the
 # vessel chosen there; ramb's columns or upper-case ones
 
 # two vessels off Jutland, a ping every 10 minutes: A two gillnet trips, B one trawl trip; fishing in each trip's middle
@@ -71,12 +71,14 @@ test_that("og_tracks(): the track, the pings by speed or by what the vessel did,
   q <- og_tracks(track_pings()[, setdiff(names(track_pings()), "behaviour")], effort = FALSE)$config$layers[[1]]
   expect_null(q$variants)
   expect_identical(inferno(q$style[[1]]$paint), .og_track_speed)
-  # the effort: the fishing pings' hours by cell, vessel, gear and year, following the panel's vessel
+  # the effort: the fishing pings' hours by cell, vessel, gear and year, each chosen in the sidebar
   cl <- m$layers$cells
-  expect_identical(cl$config$follow, list(id = "cells_follow", vessel = "cells_vid", gear = "cells_gear"))
-  expect_identical(cl$config$start[["cells_px"]], "s0.01") # the first of the sizes
+  expect_null(cl$config$follow)
+  expect_identical(vapply(cl$config$filters, `[[`, "", "id"), c("cells_vid", "cells_gear", "cells_year", "cells_px"))
+  expect_identical(cl$config$start[["cells_px"]], "s0.01")
   mt <- cl$meta()
-  expect_identical(mt$follow, list(A = "GN", B = "OTB"))
+  expect_null(mt$follow)
+  expect_setequal(mt$options$cells_vid$value, c("A", "B"))
   expect_setequal(mt$options$cells_gear$value, c("GN", "OTB"))
   # no effort; the effort given; the arguments passed on to og_cells()
   expect_identical(vapply(og_tracks(track_pings(), effort = FALSE)$config$layers, `[[`, "", "id"), c("band", "pings"))
@@ -123,7 +125,7 @@ test_that("a segment with a time follows the panel, as a point does", {
   expect_true("sets" %in% vapply(m$config$time$layers, `[[`, "", "id"))
 })
 
-test_that("in the page (a bundle), the effort follows the panel's vessel: its own, its gear's, the fleet's", {
+test_that("in the page (a bundle), the effort is the fleet's whatever the panel's vessel, a vessel or gear chosen in the sidebar", {
   skip_if_no_spatial()
   skip_if_no_chrome()
   dir <- withr::local_tempdir()
@@ -132,15 +134,16 @@ test_that("in the page (a bundle), the effort follows the panel's vessel: its ow
   expect_true(wait_until(function() isTRUE(page_eval(b, "typeof map !== 'undefined' && !!map.getLayer('cells') && !!document.getElementById('t-vessel').value")), 40))
   st <- function() page_eval(b, paste(
     "({ vessel: document.getElementById('t-vessel').value, vid: document.getElementById('cells_vid').value,",
-    "   gear: document.getElementById('cells_gear').value })"))
+    "   gear: document.getElementById('cells_gear').value, follow: document.getElementById('cells_follow') === null })"))
   set <- function(id, v) page_eval(b, sprintf("(() => { const s = document.getElementById('%s'); s.value = '%s'; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()", id, v))
-  expect_identical(st(), list(vessel = "B", vid = "B", gear = ""))
-  set("cells_follow", "gear")
-  expect_identical(st(), list(vessel = "B", vid = "", gear = "OTB"))
+  # the cells do not follow the panel's vessel (2026.12.07): all vessels, all gears, and no control for it
+  expect_identical(st(), list(vessel = "B", vid = "", gear = "", follow = TRUE))
   set("t-vessel", "A")
-  expect_identical(st(), list(vessel = "A", vid = "", gear = "GN"))
-  set("cells_follow", "fleet")
-  expect_identical(st(), list(vessel = "A", vid = "", gear = ""))
+  expect_identical(st(), list(vessel = "A", vid = "", gear = "", follow = TRUE))
+  # a vessel chosen in the sidebar stays as the panel's changes
+  set("cells_vid", "B")
+  set("t-vessel", "B")
+  expect_identical(st(), list(vessel = "B", vid = "B", gear = "", follow = TRUE))
 })
 
 test_that("in the page, og_tracks() opens dark: the base map, the time panel with it, a thin line, the band under the pings", {
@@ -348,9 +351,9 @@ test_that("in the page (served), the effort's tiles come for a vessel whose id h
   d$vid <- unname(c(A = "vessel 4", B = "vessel 7")[d$vid])
   url <- og_serve(og_tracks(d), open = FALSE, wait = FALSE)
   withr::defer(og_stop(as.integer(sub(".*:([0-9]+)/$", "\\1", url))))
-  b <- open_page(paste0(url, "?tv=vessel%204"))
-  # the page asks for the vessel's cells as a form writes it (cells_vid=vessel+4); refused, it draws none (its status
-  # says so only until the next reload of the tiles)
+  b <- open_page(paste0(url, "?tv=vessel%204&cells_vid=vessel%204"))
+  # the vessel chosen in the address: the page asks for its cells as a form writes it (cells_vid=vessel+4); refused,
+  # it draws none (its status says so only until the next reload of the tiles)
   drawn <- function() isTRUE(page_eval(b, paste(
     "typeof map !== 'undefined' && !!map.getSource('cells') && map.getSource('cells').tiles[0].includes('cells_vid=vessel+4')",
     "&& map.areTilesLoaded() && map.queryRenderedFeatures({ layers: ['cells'] }).length > 0")))
@@ -437,18 +440,26 @@ test_that("the effort's cells: 0.05, 0.01, 0.005 and 0.001 degrees by default, o
   }
   m <- og_tracks(track_pings())
   f <- px(m)
-  expect_identical(vapply(f$options, `[[`, "", "value"), c("s0.05", "s0.01", "s0.005", "s0.001"))
+  # squares in degrees
+  expect_identical(vapply(f$options, `[[`, "", "value"), c("s0.05", "s0.01", "s0.005", "s0.001", "z"))
   expect_match(f$options[[1]]$label, "c-square")
   expect_identical(m$layers$cells$config$start$cells_px, "s0.01")
   expect_false(any(grepl("pixel|finer|coarser", vapply(f$options, `[[`, "", "label"))))
+  # og_cells()'s `aspect` through `...`: a size is a cell's height, its width twice that
+  m2 <- og_tracks(track_pings(), aspect = 2)
+  expect_identical(vapply(px(m2)$options, `[[`, "", "value"), c("r0.1x0.05", "r0.02x0.01", "r0.01x0.005", "r0.002x0.001", "z"))
+  expect_identical(m2$layers$cells$config$start$cells_px, "r0.02x0.01")
   # the sizes given, in their order; the one it opens on
   m <- og_tracks(track_pings(), sizes = c(0.02, 0.01), cell = 0.01)
-  expect_identical(vapply(px(m)$options, `[[`, "", "value"), c("s0.02", "s0.01"))
+  expect_identical(vapply(px(m)$options, `[[`, "", "value"), c("s0.02", "s0.01", "z"))
   expect_identical(m$layers$cells$config$start$cells_px, "s0.01")
-  # rectangles half as high as wide, summed in cells both are a whole number of
+  # cells given by both their sides, drawn as given, summed in cells both are a whole number of
   m <- og_tracks(track_pings(), sizes = list(c(0.01, 0.005), c(0.001, 0.0005)))
-  expect_identical(vapply(px(m)$options, `[[`, "", "value"), c("r0.01x0.005", "r0.001x0.0005"))
+  expect_identical(vapply(px(m)$options, `[[`, "", "value"), c("r0.01x0.005", "r0.001x0.0005", "z"))
   expect_identical(m$layers$cells$config$start$cells_px, "r0.01x0.005")
-  # what the hours are per goes to the cells
-  expect_identical(og_tracks(track_pings(), per = "nmi2")$layers$cells$config$per$default, "nmi2")
+  # opened on the size following the zoom
+  expect_identical(og_tracks(track_pings(), cell = "zoom")$layers$cells$config$start$cells_px, "z")
+  expect_error(og_tracks(track_pings(), cell = "pixel"), "`cell` is one of `sizes`, or \"zoom\"")
+  # the hours are per km², with no other choice
+  expect_null(og_tracks(track_pings())$layers$cells$config$per)
 })

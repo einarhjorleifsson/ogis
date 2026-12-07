@@ -15,15 +15,9 @@ og_cells(
   unit = 0.001,
   h3 = NULL,
   sizes = c(0.05, 0.01, 0.005, 0.001),
-  ices = FALSE,
-  pixel = FALSE,
+  zoom = TRUE,
+  aspect = 1,
   cell = NULL,
-  per = c("km2", "nmi2", "cell"),
-  ratio = NULL,
-  vessels = NULL,
-  min_vessels = 1,
-  follow = "vessel",
-  gear = NULL,
   filter = list(),
   metric = NULL,
   palette = NULL,
@@ -56,39 +50,24 @@ fishing, say): one value shown at a time, the first by default, with no "all".}
 
 \item{h3}{The column of the cells' H3 index: by default \code{"h3"} where the cells have one; \code{FALSE}, none.}
 
-\item{sizes, ices}{The cell sizes in degrees the page offers, in the order given: those that are a whole number of
-the cells' own (where none is, the cells' own size). A number is a square's side; a list holds rectangles too,
-each its width and height, \code{list(c(0.01, 0.005), c(0.002, 0.001))}: at 60 to 66 degrees north a cell half as
-high in degrees as it is wide is about square on the ground. \code{ices}, whether the ICES statistical rectangle (1 by 0.5
-degrees) is one of them. A bundle carries every size offered.}
+\item{sizes}{The cell sizes in degrees the page offers, in the order given: those that are a whole number of
+the cells' own (where none is, the cells' own size). A number is a square's side (a cell's height, its width
+\code{aspect} times that, where \code{aspect} is given). A list also holds cells given by both sides, width and height,
+drawn as given whatever \code{aspect} is: \code{list(c(0.02, 0.01), 0.01)}, or \code{c(1, 0.5)}, the ICES statistical
+rectangle. A bundle carries every size offered.}
 
-\item{pixel}{Whether the page also offers cells whose size follows the zoom, a screen pixel or so each. \code{FALSE}
-by default: the sizes alone (and H3's).}
+\item{zoom}{Whether the page also offers a size following the zoom, after the sizes: round sizes, each cell at
+most four screen pixels wide (see the details). \code{TRUE} by default; \code{FALSE}, the sizes alone (and H3's).}
+
+\item{aspect}{How many times as wide as high a cell is, in degrees: a whole number, 1 by default, a square in
+degrees. 2 makes a cell about square on the ground from 45 to 69 degrees north, 4 from 69 to 80. It is the width
+of a size given as one number, and of the cells following the zoom. With 2 or more a cell drawn is two or more
+of the cells' own, side by side.}
 
 \item{cell}{The cells' size when the page opens: \code{NULL}, 0.01 degrees of the default sizes, the first of \code{sizes}
-given (H3 following the zoom
-where the cells have no squares); one of \code{sizes} (a rectangle as \code{c(0.01, 0.005)}); \code{"ices"}; \code{"h3"}, H3 following the zoom; or
-\code{"h3_<resolution>"}, such as \code{"h3_9"}.}
-
-\item{per}{The area a value is drawn per when the page opens: \code{"km2"}, a square kilometre; \code{"nmi2"}, a square
-nautical mile; or \code{"cell"}, the cell's sum, whatever its area. The page's \emph{Per} changes it, and the legend names
-it.}
-
-\item{ratio}{Columns of \code{values} that are areas in square kilometres, such as the area a gear swept (the distance
-towed times the gear's width, which the user knows): each is drawn per square kilometre of its cell whatever
-\code{per} is, a number with no unit, the swept area ratio.}
-
-\item{vessels}{The column of \code{by} that names a vessel, for the cells' number of vessels: by default the first of
-\code{vid}, \code{vessel_id}, \code{VESSEL_ID}, \code{vessel} and \code{mmsi} there is; \code{FALSE}, none.}
-
-\item{min_vessels}{The fewest vessels a cell shown has when the page opens: 1 (all), 2, 3, 5 or 10.}
-
-\item{follow}{On a map with a time panel (\code{\link[=og_time]{og_time()}}) whose groups are the cells' vessels, the cells shown follow
-the vessel chosen there: \code{"vessel"}, its own; \code{"gear"}, its gear's (the gear of most of its first value); or
-\code{"fleet"}, all of them. The page's \emph{Show} changes it; \code{FALSE}, no such control. Needs \code{vessels}.}
-
-\item{gear}{The column of \code{by} that names a gear, for \code{follow}: by default the first of \code{gear}, \code{gid}, \code{GEAR},
-\code{gear_code} and \code{metier} there is.}
+given (H3 following the zoom where the cells have no squares); one of \code{sizes}, as given there (\code{0.01}, or both
+sides, \code{c(0.02, 0.01)}); \code{"zoom"}, the size following the zoom (H3's where the cells have no squares); \code{"h3"},
+H3 following the zoom; or \code{"h3_<resolution>"}, such as \code{"h3_9"}.}
 
 \item{filter}{The choices when the page opens, by column: \code{list(gid = 6, year = c(2015, 2020))}, a value or several
 of a list (several, comma-separated in the address), the first and last of a span. Those not given: all, the
@@ -123,30 +102,53 @@ column, each a named vector, code to name (\code{list(gid = c("6" = "Bottom traw
 }
 \value{
 The map, with the layer. A map has one such layer at most. \code{\link[=og_bundle]{og_bundle()}} carries it with no further word,
-summed by the browser from the cells at sizes from 0.01 degrees up; H3's hexagons are drawn on a served map only,
-so a bundle offers the squares alone, and leaves out cells that have no squares.
+summed by the browser from the cells at the sizes offered; a size following the zoom is there never finer than
+0.01 degrees or the finest size offered. H3's hexagons are drawn on a served map only, so a bundle offers the
+squares alone, and leaves out cells that have no squares.
 }
 \description{
 \code{og_cells()} colours a table of cells by a value per square kilometre, such as hours of fishing, summed by cell, gear
 and year. The page has a control for each column the cells are chosen by (all of a gear, one, or several from the
 address; a span of years), and the colours' own: the palette, the stretch, the floor and the cap on a histogram of
 the cells in view, fitted to the view. As the page asks for a tile, DuckDB sums the cells under it to the size
-chosen, the reader's choices applied; a cell's value is its sum over its area, so a colour holds across
-zooms. A click on a cell shows its values.
+chosen, the reader's choices applied; a cell's value is its sum over its area. A click on a cell shows its
+values.
 }
 \details{
-The area is a square kilometre unless \code{per} says otherwise, and the page's \emph{Per} changes it: a square nautical
-mile, or the cell itself (its plain sum, which grows with the cell's size). The legend names it. A value that is itself an area in square kilometres, such as the area a trawl swept, is named by \code{ratio}:
-it is always drawn per square kilometre of its cell, the swept area ratio, a number with no unit.
+The area is always a square kilometre, and the page names a value so ("Hours per km²"). Another measure is a
+column you make before the map: the area a trawl swept, in square kilometres, is drawn per square kilometre of
+its cell, which is the swept area ratio.
 
-The page's \emph{Cells} sets their size, live, one size at every zoom: 0.05 degrees (a c-square, the ICES VMS
-datacall's), 0.01, which the page opens on, 0.005 and 0.001 (those the cells' own size allows), so the reader
-sees what a grid's resolution does to the picture. Other sizes are given by \code{sizes}, and \code{ices} adds the ICES
-statistical rectangle (1 by 0.5 degrees). A size narrower than half a pixel at the zoom is drawn at a whole number of it that is not. Where the cells also carry their H3 cell (\code{h3}), the same control
-offers H3's hexagons: at a resolution following the zoom (about eight pixels across), or at one resolution at every
-zoom, from the cells' own to coarser; a square and a hexagon are two grids over the same values. Where the cells name their vessel (\code{vessels}), the page also hides
-the cells of fewer than a number of vessels chosen there (all by default), as a confidentiality rule would, and a
-click shows each cell's.
+The page's \emph{Cells} sets their size, live. Four sizes are each one size at every zoom: squares of 0.05 degrees (a
+c-square, the ICES VMS datacall's), 0.01, which the page opens on, 0.005 and 0.001 (those the cells' own size
+allows), so the reader sees what a grid's resolution does to the picture. Other sizes are given by \code{sizes}, a
+cell by both its sides too: \code{c(1, 0.5)} is the ICES statistical rectangle. Far out, a size narrower than half a
+screen pixel is drawn at a whole number of it that is not.
+
+A square in degrees is not square on the ground: a degree of longitude shrinks towards the poles, so the cell is
+1.3 times as high as wide at 38 degrees north, 1.8 times at 56 and 2.4 times at 65. \code{aspect} makes every cell
+that many times as wide in degrees as it is high: with \code{aspect = 2}, which suits 45 to 69 degrees north, a size
+is the cell's height and its width twice that (0.02 by 0.01 degrees, about 0.6 by 0.6 nautical miles at 60
+degrees north). The height is the side named because a degree of latitude is the same distance everywhere: a
+minute of it is a nautical mile, so 0.05 degrees are 3 nautical miles (5.6 km) and 0.01 degrees 0.6 (1.1 km).
+
+The last choice, \emph{following the zoom}, is a size that changes with the zoom: of round sizes (1, 2 and 5 times the
+cells' own, and ten times those: 0.001, 0.002, 0.005, 0.01, 0.02, 0.05 degrees and so on, each \code{aspect} times as
+wide) the largest that is no more than four screen pixels wide at the zoom, never finer than the cells' own. It is
+for looking around: a picture as fine as the screen can show, at every zoom. A value quoted from it is quoted with
+its size.
+
+Whatever the choice, the legend says under its bar which size is drawn now and its height in nautical miles
+("Hours per km² · cells 0.02° (1.2 nmi)", or "cells 0.04° × 0.02° (1.2 nmi)", width by height, for a cell that is
+not a square). The page's choices name a size the same way. And as
+a cell's value per area changes with the cell's size (a small cell on a tow line holds a high value, a large
+cell around it the same hours over more sea), the colours are fitted to the view again each time the size drawn
+changes, unless the reader has set the floor and cap by hand.
+
+Where the cells also carry their H3 cell (\code{h3}), the same control offers H3's hexagons: at a resolution following
+the zoom (the finest whose hexagons are four screen pixels across or more, one resolution for the whole
+map at each zoom), or at one resolution at every zoom, from the cells' own to coarser; a square and a hexagon are
+two grids over the same values.
 
 The arguments are the starting look and choices; the page's controls change them, and a value in the page's address
 wins over both.
@@ -194,13 +196,21 @@ og_cells(cells, labels = c(gear = "Gear", year = "Years", hours = "Hours"), name
 og_cells(cells, filter = list(gear = "trawl", year = c(2021, 2021)), limits = c(0.5, 50),
          palette = "blues")
 
-# per square nautical mile; and the area swept (made up here: 0.3 square km an hour) as a ratio
+# your own measure, made before the map: the area swept (made up here: 0.3 square km an hour),
+# which per square km of its cell is the swept area ratio
 cells$swept <- cells$hours * 0.3
-og_cells(cells, per = "nmi2", ratio = "swept",
-         labels = c(hours = "Hours", swept = "Swept area ratio"))
+og_cells(cells, labels = c(hours = "Hours", swept = "Swept area (km²)"))
 
-# your own sizes, the first the one the page opens on: a rectangle (width, height), then a square
-og_cells(cells, sizes = list(c(0.02, 0.01), 0.01))
+# these cells lie at 65 degrees north, where a square in degrees is a tall strip on the ground:
+# every cell twice as wide in degrees as high, about square there
+og_cells(cells, aspect = 2)
+
+# your own sizes, the first the one the page opens on: a square of 0.02 degrees,
+# and a cell given by both its sides (width, height)
+og_cells(cells, sizes = list(0.02, c(0.1, 0.05)))
+
+# opened on the size following the zoom: round sizes, a cell at most four pixels wide
+og_cells(cells, cell = "zoom")
 
 # the same hours on H3's hexagons too, beside the squares (each row a square and the hexagon it meets)
 \dontrun{
@@ -210,6 +220,8 @@ duckdb::duckdb_register(con, "cells", cells)
 hex <- DBI::dbGetQuery(con, "SELECT ix, iy, h3_latlng_to_cell_string((iy + 5) / 1000, (ix + 5) / 1000, 8) AS h3,
                                     gear, year, hours FROM cells")
 og_cells(hex, cell = "h3_7", name = "Fishing effort")
+# the hexagons following the zoom
+og_cells(hex, cell = "h3", name = "Fishing effort")
 }
 
 # cells named once, by OGIS_CELLS in .Renviron, over the sea floor:

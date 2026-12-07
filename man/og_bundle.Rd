@@ -41,12 +41,13 @@ filters' values, with the cell's south-west corner as whole numbers \code{x} and
 the values its two parameters bound);
 \item \code{sums}: the columns added up within a cell;
 \item \code{fields}: a named list, each of the tile's fields a sum's column, \verb{c(<column>, "km2")} for that sum per
-area of the cell (a square kilometre, or what \code{per} says), or \verb{c(<column>, "ratio")} for a sum of square
-kilometres per square kilometre of the cell, always;
-\item \code{per}: \code{list(id = , default = )}, the filter that names the area (\code{"km2"}, \code{"nmi2"} or \code{"cell"}) and the one
-the page opens on, if any;
+square kilometre of the cell;
 \item \code{x}, \code{y}: the corner's columns, \code{"x"} and \code{"y"} unless given;
-\item \code{px}: the filter that scales the cells to that many screen pixels, if any.
+\item \code{px}: the filter that sets the cells' size, if any: a number scales the cells to that many screen pixels
+(one to two each, from the sizes written), \verb{s<degrees>} or \verb{r<x>x<y>} is one size at every zoom, and \code{z}
+follows the zoom on \code{ladder};
+\item \code{ladder}, \code{zoom_px}, \code{aspect}: those of \code{levels} a size following the zoom is drawn at (a cell's height), the
+screen pixels such a cell is wide at the most, and how many times as wide as high it is (1 by default).
 }}
 
 \item{overwrite}{Whether to replace a bundle already in \code{dir}.}
@@ -82,9 +83,9 @@ feature, to the deepest zoom written, and the rows a click shows;
 \item a time panel (\code{\link[=og_time]{og_time()}}), each vessel's spans, the whole and each month, a file each (\verb{time/});
 \item a grid layer named in \code{grids}, or made by \code{\link[=og_cells]{og_cells()}} (which gives its own), its rows: summed by cell at a few
 cell sizes and written in blocks of cells (\verb{grids/}), from which the page makes each tile, its filters applied and
-its cells summed in the browser, with the fields its server would send. Its cells hold one to two screen pixels
-(the filter \code{px} times that), from the cell sizes written. A filter the rows have no column for is left out, with
-a message.
+its cells summed in the browser, with the fields its server would send, at the sizes its \emph{Cells} offers; a size
+following the zoom is drawn from the round sizes written, never finer than the finest of them. A filter the rows
+have no column for is left out, with a message.
 }
 
 Another vector layer, or a grid layer of \code{\link[=og_layer]{og_layer()}}'s not in \code{grids}, is left out, with a message: their tiles are

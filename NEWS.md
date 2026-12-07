@@ -1,3 +1,79 @@
+# ogis 2026.12.07
+
+`og_cells()` made simpler: one new choice of size, and seven arguments fewer (the maintainer, 2026-12-07: "i am
+wandering if we are not starting to make ogis a bit too smart. i suggest we trim down some of the features"; "take
+a little broader view of what is of use and what is just bling ... users can always generate their own metric").
+2026.12.06.4 to .6 were steps towards it, never merged or installed.
+
+What is new:
+
+- **A size following the zoom is back, as one choice, and made to work** (the maintainer, 2026-12-06: dropping
+  it "was a wrong call"; "one choice, 'following the zoom' - but you better test this really well. say this because
+  i never felt is worked in the earlier version"). *Cells* ends with *following the zoom*: at each zoom the
+  largest round size (1, 2 and 5 times the cells' own, and ten times those) that is no more than four screen
+  pixels wide, never finer than the cells' own. `og_cells(zoom = FALSE)` leaves it out, `cell = "zoom"` opens on it
+  (`og_tracks()` too). `pixel`, of 2026.12.06.1, is gone with its three choices; an address of before that holds a
+  number of pixels opens following the zoom.
+- **What was wrong before, measured on a large table of effort (4 million cells)**, and what is done:
+  - *The colours were fitted once.* A cell's value per km² changes with its size; colours fitted at zoom 5 left the
+    median eight times higher and a tenth of the cells above the cap at zoom 7. The floor and cap are now fitted
+    to the view each time the size drawn changes (a size following the zoom, a size drawn coarser far out, the
+    page's *Cells*), unless set by hand or given.
+  - *The reader could not tell which size was drawn.* The legend says it under its bar, after the value and its
+    unit: "Hours per km² · cells 0.02° (1.2 nmi)", "· H3 resolution 7 (5.2 km²)". For every choice of *Cells*.
+  - *A cell was a pixel*: 275,000 cells in a view, 2 to 4 MB a tile. At four pixels, 55,000 at the most, in sizes
+    a reader can quote (0.02 degrees, not 0.007 or 0.015).
+- **A size is said in nautical miles too** (the maintainer, 2026-12-06: relating a size to a nautical mile "would
+  be more kosher"). A minute of latitude is a nautical mile, so a cell's height in degrees is a round number of
+  them: 0.05 degrees are 3, 0.01 are 0.6. The page's *Cells* names each size with it, "0.01° (0.6 nmi)", "0.05°
+  (c-square, 3 nmi)", "1° × 0.5° (ICES rectangle, 30 nmi)", and so does the legend's line for the size drawn.
+- **`aspect`: cells wider in degrees than high, where asked for.** A square in degrees is 1.3 times as high as
+  wide on the ground at 38 degrees north, 1.8 times at 56 and 2.4 times at 65. `og_cells(aspect = 2)` makes every
+  cell twice as wide in degrees as high, about square on the ground from 45 to 69 degrees north; a size is then
+  the cell's height, and the page names both sides ("0.02° × 0.01° (0.6 nmi)"). Measured in a browser on a large
+  table of effort: a cell's height over its width on the screen 1.2 at 65 degrees north with 2 (2.4 as a square),
+  0.9 at 56 (1.8). The default is 1, squares, as before; `og_tracks()` takes it through `...`. A size given by
+  both its sides in `sizes` is drawn as given, whatever `aspect` is.
+- **H3 following the zoom draws one resolution at a zoom.** The hexagons' size on the screen was taken at each
+  tile's own latitude, so two rows of tiles in one view could draw two resolutions (over Iceland at zooms 3, 4 and
+  11; over 50 to 72 degrees north at seven zooms of ten). It is taken at one latitude, the middle of the cells'.
+  And it is as fine as the squares: the finest resolution whose hexagons are four pixels across or more (eight
+  before).
+- **A served map's tiles carry ogis's version and the layer's settings in their address.** A browser keeps a tile
+  a day by its address, so it showed tiles made by an older ogis's rule after an upgrade, and tiles of the same
+  file made with other settings (other columns summed): found while measuring, when three runs drew the first
+  run's tiles.
+- A bundle holds the round sizes a size following the zoom is drawn at, from 0.01 degrees or the finest size
+  offered up to a degree (`grids$<id>$ladder`, `zoom_px`, `aspect`), so it draws what a served map draws. Hexagons
+  stay a served map's.
+
+What is taken out. Each was written twice, in SQL for a served map and in JavaScript for a bundle, and none was
+found in use outside ogis's own tests and articles. Each is now an unused argument, also through `og_tracks()`'s
+`...`:
+
+- **`per` and the page's *Per*** (2026.12.06.2). A value is always per km². Per square nautical mile was the same
+  picture with every number 3.43 times as large, and the cell's plain sum changes with the cell's size, which
+  drawing per area is there to avoid.
+- **`ratio`** (2026.12.06.2). Your own measure is a column you make before the map: the area swept, in km², drawn
+  per km² of its cell, is the swept area ratio. Name it with `labels`.
+- **The vessel count: `vessels`, `min_vessels` and the page's *Vessels, at least***. It hid cells without
+  protecting them, as a bundle holds every row. Filter the table before the map.
+- **`follow` and `gear`: the cells following the time panel's vessel**, and the page's *Show*. On an `og_tracks()`
+  page the effort is every vessel's, whatever the panel shows; *Vessel* and *Gear* in the sidebar choose one.
+- **`ices`**. The ICES statistical rectangle is a size like any other, `sizes = list(0.05, c(1, 0.5))`, and still
+  named so in the page. `cell = "ices"` is `cell = c(1, 0.5)`.
+- A page's address that names one of these (`cells_per`, `cells_atleast`, `cells_follow`) opens without it. A
+  bundle's grid has no `per` or `vessels`, and its fields no `"ratio"`.
+- Tried on the way and not kept: a cell's width chosen from the cells' latitude (2026.12.06.5), which made the
+  same `sizes` draw different cells in different seas.
+
+What stays that was weighed with these: **H3's hexagons** (`h3`, `cell = "h3"` or `"h3_<resolution>"`), as tables
+with an H3 index are made for `og_cells()` outside ogis (the maintainer, 2026-12-07: "keep h3 in ogis then"). With
+no vessel count, a click on a hexagon shows its values alone.
+
+**The articles**: *Values by cell* has *Cells wider than high*, *Following the zoom* (the sizes by zoom, the legend,
+the colours, quoting a value) and *Your own measure: the swept area ratio*; *Hexagons: H3* is as before.
+
 # ogis 2026.12.06.3
 
 - **The articles say what a cell's value is per, and why** (the maintainer, 2026-12-06: "should we have a little

@@ -1,6 +1,6 @@
 # tracks.R — vessel tracks as one layer function: og_tracks() draws pings (ramb's columns, or upper-case ones) as
 # a track and its pings, a time panel of speed under the map (a vessel, then a trip), and the fishing effort by cell,
-# which follows the vessel chosen there. A quick look at each step of a track's processing: trips, fishing, gear,
+# every vessel's or one chosen in the sidebar. A quick look at each step of a track's processing: trips, fishing, gear,
 # effort. Built on og_path(), og_point(), og_time() and og_cells().
 
 #' Vessel tracks: the track, a time panel of speed, trips, and the effort by cell
@@ -10,7 +10,7 @@
 #' there, then one of its trips), the map showing the path and pings of the window shown on the chart, the pings
 #' coloured by speed, the slowest the lightest, or by what the vessel was doing, and slow or fast pings on top (*On
 #' top*); a band under the stretches where it was fishing, hauling or setting; and the fishing effort by cell, summed
-#' from the fishing pings' hours, showing the chosen vessel's, its gear's or the fleet's ([og_cells()]'s `follow`).
+#' from the fishing pings' hours: the whole fleet's, or a vessel's or a gear's chosen in the sidebar ([og_cells()]).
 #'
 #' The map opens on a dark base map, and the colours are chosen for it. A slow ping is what a reader looks for, so
 #' the speed runs from a pale yellow (slow) through orange and red to a purple (fast), every colour lighter than the
@@ -43,12 +43,11 @@
 #'   case), or `TRUE` in a logical column.
 #' @param effort The effort by cell: `TRUE`, summed from the fishing pings' `hours` by vessel, gear and year, and
 #'   drawn at the sizes of `sizes` (the page's *Cells*); `FALSE`, none; or a table of cells for [og_cells()].
-#' @param sizes The effort's cell sizes in degrees that the page offers, in the order given: by default 0.05 (a
-#'   c-square, the ICES VMS datacall's), 0.01, 0.005 and 0.001; `c(0.02, 0.01)` for others. A number is a square's side; a list holds rectangles too, each
-#'   its width and height: `list(c(0.01, 0.005), c(0.002, 0.001))`, cells half as high in degrees as they are wide,
-#'   about square on the ground at 60 to 66 degrees north.
-#' @param cell The effort's cell size when the page opens: one of `sizes`; by default 0.01 of the default sizes, the
-#'   first of sizes given.
+#' @param sizes The effort's cell sizes in degrees that the page offers, in the order given: by default 0.05, 0.01,
+#'   0.005 and 0.001; `c(0.02, 0.01)` for others. A number is a square's side. A list also holds cells given by both
+#'   sides, width and height: `list(c(0.02, 0.01), 0.01)`.
+#' @param cell The effort's cell size when the page opens: one of `sizes`, or `"zoom"`, a size following the zoom
+#'   (see [og_cells()]); by default 0.01 of the default sizes, the first of sizes given.
 #' @param span_open With `trip`, what a vessel opens on: `"whole"`, its whole series (the default), `"first"`, its
 #'   first trip, or `"last"`, its latest; as [og_time()]'s.
 #' @param speed_unit The speed's unit (`"kn"`), shown after the last step of the pings' legend and in their popup:
@@ -59,8 +58,8 @@
 #' @param time_label The clock the times are on, shown beside them in the panel ("UTC" by default; "as written" for a
 #'   file whose zone is not known).
 #' @param title The page's title.
-#' @param ... More for [og_cells()]: `palette` (on a dark map `"moss"` by default, dim to pale), `per` (what the hours are
-#'   per: `"km2"`, `"nmi2"` or `"cell"`), `follow`, ...
+#' @param ... More for [og_cells()]: `palette` (on a dark map `"moss"` by default, dim to pale), `aspect` (how many times
+#'   as wide in degrees as high a cell is: 2 is about square on the ground from 45 to 69 degrees north), `opacity`, ...
 #' @return The map.
 #' @seealso [og_time()], [og_cells()]; ramb, which makes trips, fishing and hours of a track.
 #' @export
@@ -234,8 +233,9 @@ og_tracks <- function(
            "height, no finer than 0.0001: c(0.05, 0.01, 0.005, 0.001), or list(c(0.01, 0.005), c(0.002, 0.001)).", call. = FALSE)
     }
     if (is.null(cell)) cell <- if (own_sizes) sizes[[1]] else 0.01
-    if (!is.numeric(cell) || !any(vapply(sizes, function(d) length(d) == length(cell) && isTRUE(all.equal(d, cell)), NA))) {
-      stop("og_tracks(): `cell` is one of `sizes`, the size the effort opens at.", call. = FALSE)
+    if (!identical(cell, "zoom") &&
+          (!is.numeric(cell) || !any(vapply(sizes, function(d) length(d) == length(cell) && isTRUE(all.equal(d, cell)), NA)))) {
+      stop("og_tracks(): `cell` is one of `sizes`, or \"zoom\" (following the zoom): the size the effort opens at.", call. = FALSE)
     }
     # summed once, in cells of the largest step every size is a whole number of
     gcd <- function(a, b) if (b == 0) a else gcd(b, a %% b)

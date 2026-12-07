@@ -117,8 +117,50 @@ The studies are under `$FISHYDATA/archive/` (`2026-11-11-rebelrebel-*` and other
 - **Merged, installed and pushed on 2026-12-06** at the maintainer's word ("Merge and install"; then "update the
   state note, rebuild the site and push"): `main` fast-forwarded to the four commits, ogis 2026.12.06.3 installed
   in R's library, the site built locally before the push, which rebuilds the public one.
-- **Thought of, not built**: H3 has no article yet (the maintainer, 2026-12-06: later). "H3, following the zoom" is
-  still offered where a table has an H3 column.
+- **2026.12.07**, one commit on the branch `cells-following-the-zoom`, not merged into `main`, not installed (the
+  maintainer, 2026-12-07: "one commit - do not merge with main"; "do not fold into main branch in the end"). `main`
+  and the public site are without it. It holds what was 2026.12.06.4 to .6 and a
+  trim of them:
+  - A size following the zoom back as one choice of *Cells* (the maintainer: dropping it "was a wrong call"; "test
+    this really well ... i never felt is worked in the earlier version"). What was wrong, measured in a browser on
+    a large table of effort, and done: the colours were fitted once (now again whenever the size drawn changes,
+    unless set by hand); the reader could not tell which size was drawn (the legend says it, for every choice); a
+    cell was a pixel (now at most four, on round sizes, 1-2-5 times the cells' own: `.og_zoom_px`); H3 took its
+    resolution at each tile's latitude, two in one view (now one latitude, the cells' middle, and as fine as the
+    squares); a browser kept tiles a day by address (the address now carries ogis's version and the layer's
+    settings). `og_cells(zoom = , cell = "zoom")`; `pixel` gone.
+  - A size's height in nautical miles after its degrees, in the page's *Cells* and the legend ("0.01° (0.6
+    nmi)"), at the maintainer's word.
+  - `og_cells(aspect = )`, a plain argument, 1 by default (squares): with 2, every cell twice as wide in degrees
+    as high and a size its height. Measured in a browser: a cell's height over its width on the screen 1.2 at 65
+    degrees north with 2 (2.4 as a square), 0.9 at 56 (1.8).
+  - **Tried and taken out** (the maintainer, 2026-12-07: "starting to make ogis a bit too smart"; "users can
+    always generate their own metric"): the aspect chosen from the cells' latitude (the power of two nearest 1 /
+    cos of the median latitude; it made one `sizes` draw different cells in different seas and drew the table's
+    own cells two side by side), with its rule for old addresses.
+  - **The trim** (the maintainer, 2026-12-07: "take a little broader view of what is of use and what is just
+    bling"). Each cell feature is written twice, in SQL for a served map and in JavaScript for a bundle, and
+    tested twice; the features were ranked by that upkeep against their use outside ogis's own tests and
+    articles. Taken out, seven arguments of `og_cells()` (26 left): `per` and the page's *Per* (per nmi² was the
+    same picture, the cell's sum changes with the cell's size; a value is always per km²); `ratio` (a measure of
+    one's own is a column made before the map); the vessel count, `vessels` and `min_vessels`, with the page's
+    *Vessels, at least* (it hid cells without protecting them, a bundle holding every row); `follow` and `gear`,
+    the cells following the time panel's vessel, with the page's *Show*; `ices` (the rectangle is a size like any
+    other, `c(1, 0.5)`, still named so in the page).
+  - **H3 is kept** (the maintainer, 2026-12-07: "keep h3 in ogis then"). It was first on the list to drop, on a
+    search of the callers of `og_cells()` that found no table with an H3 index. The search missed the code that
+    makes such tables for `og_cells()` without calling it. Before a feature is called unused, search for what
+    produces its input too, not only for calls.
+  - `aspect` and the nautical miles in the labels, weighed with these, stay (the maintainer, 2026-12-07: "keep
+    aspect and the nautical miles").
+  - Thought of, not built: a grid in minutes of arc (`unit = 1/600` is drawn today, its sizes named in degrees).
+  - `devtools::test()` under UTF-8: 2,225 pass, 2 skip; the examples run; the ten articles render;
+    `devtools::check()`: no error, no warning, the 2 notes of before. (A run of the cell and track tests alone had one
+    page not load within a minute; that test passed three times on its own and in the full run.)
+- **When measuring a served map in a browser, give each run its own port**: Chrome keeps tiles a day by address,
+  and `Network.setCacheDisabled` did not stop it.
+- **Thought of, not built**: `og_tracks()` sums its effort in squares, so it has no hexagons. A bundle has no
+  hexagons either.
 
 ## State (2026-12-04)
 

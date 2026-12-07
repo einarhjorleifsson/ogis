@@ -27,9 +27,9 @@
 #' * a time panel ([og_time()]), each vessel's spans, the whole and each month, a file each (`time/`);
 #' * a grid layer named in `grids`, or made by [og_cells()] (which gives its own), its rows: summed by cell at a few
 #'   cell sizes and written in blocks of cells (`grids/`), from which the page makes each tile, its filters applied and
-#'   its cells summed in the browser, with the fields its server would send. Its cells hold one to two screen pixels
-#'   (the filter `px` times that), from the cell sizes written. A filter the rows have no column for is left out, with
-#'   a message.
+#'   its cells summed in the browser, with the fields its server would send, at the sizes its *Cells* offers; a size
+#'   following the zoom is drawn from the round sizes written, never finer than the finest of them. A filter the rows
+#'   have no column for is left out, with a message.
 #'
 #' Another vector layer, or a grid layer of [og_layer()]'s not in `grids`, is left out, with a message: their tiles are
 #' made by a server.
@@ -55,12 +55,13 @@
 #'     the values its two parameters bound);
 #'   * `sums`: the columns added up within a cell;
 #'   * `fields`: a named list, each of the tile's fields a sum's column, `c(<column>, "km2")` for that sum per
-#'     area of the cell (a square kilometre, or what `per` says), or `c(<column>, "ratio")` for a sum of square
-#'     kilometres per square kilometre of the cell, always;
-#'   * `per`: `list(id = , default = )`, the filter that names the area (`"km2"`, `"nmi2"` or `"cell"`) and the one
-#'     the page opens on, if any;
+#'     square kilometre of the cell;
 #'   * `x`, `y`: the corner's columns, `"x"` and `"y"` unless given;
-#'   * `px`: the filter that scales the cells to that many screen pixels, if any.
+#'   * `px`: the filter that sets the cells' size, if any: a number scales the cells to that many screen pixels
+#'     (one to two each, from the sizes written), `s<degrees>` or `r<x>x<y>` is one size at every zoom, and `z`
+#'     follows the zoom on `ladder`;
+#'   * `ladder`, `zoom_px`, `aspect`: those of `levels` a size following the zoom is drawn at (a cell's height), the
+#'     screen pixels such a cell is wide at the most, and how many times as wide as high it is (1 by default).
 #' @param overwrite Whether to replace a bundle already in `dir`.
 #' @return `dir`, invisibly, with the number of tiles written (`tiles`) and the bundle's size in bytes (`bytes`) as
 #'   attributes.
@@ -444,7 +445,7 @@ og_bundle <- function(
 # and the cell scale) in `filters`
 .og_map_bundle_grid_spec <- function(g, lc) {
   bad <- function(what) stop(sprintf("`grids$%s`: %s", lc$id, what), call. = FALSE)
-  allowed <- c("rows", "unit", "levels", "columns", "sums", "fields", "x", "y", "px", "per", "vessels")
+  allowed <- c("rows", "unit", "levels", "columns", "sums", "fields", "x", "y", "px", "ladder", "zoom_px", "aspect")
   if (!is.list(g) || is.null(names(g)) || length(setdiff(names(g), allowed))) {
     bad(sprintf("a list of any of %s.", paste(allowed, collapse = ", ")))
   }
@@ -480,10 +481,10 @@ og_bundle <- function(
   }
   fl <- g$fields
   ok <- is.list(fl) && length(fl) && !is.null(names(fl)) && all(vapply(fl, function(f) {
-    is.character(f) && length(f) %in% 1:2 && f[1] %in% g$sums && (length(f) == 1 || f[2] %in% c("km2", "ratio"))
+    is.character(f) && length(f) %in% 1:2 && f[1] %in% g$sums && (length(f) == 1 || identical(f[2], "km2"))
   }, logical(1)))
   if (!ok) {
-    bad("`fields` are the tile's fields by name, each a sum's column, c(<column>, \"km2\") per area, or c(<column>, \"ratio\").")
+    bad("`fields` are the tile's fields by name, each a sum's column, or c(<column>, \"km2\") per km\u00b2.")
   }
   metrics <- vapply(lc$metrics, `[[`, "", "field")
   if (!all(metrics %in% names(fl))) {
@@ -492,15 +493,21 @@ og_bundle <- function(
   if (!is.null(g$px) && !(is.character(g$px) && length(g$px) == 1 && g$px %in% fid)) {
     bad("`px` is the id of the layer's filter that scales its cells.")
   }
-  vs <- g$vessels
-  if (!is.null(vs) && !(is.list(vs) && is.character(vs$column) && vs$column %in% names(cl) &&
-                        is.character(vs$least) && vs$least %in% fid && (is.null(vs$follow) || vs$follow %in% fid))) {
-    bad("`vessels` is a list of `column` (the filter whose column names a vessel), `least` (the filter of the fewest) and optionally `follow`.")
+  ld <- g$ladder
+  if (!is.null(ld)) {
+    ld <- suppressWarnings(as.integer(unlist(ld)))
+    if (!length(ld) || anyNA(ld) || is.unsorted(ld, strictly = TRUE) || !all(ld %in% lv) ||
+          !(is.numeric(g$zoom_px) && length(g$zoom_px) == 1 && g$zoom_px > 0)) {
+      bad("`ladder` are those of `levels` a size following the zoom (the filter `px`'s value \"z\") is drawn at, rising, and `zoom_px` the pixels such a cell is wide at the most.")
+    }
+  }
+  if (!is.null(g$aspect) && !(is.numeric(g$aspect) && length(g$aspect) == 1 && g$aspect >= 1 && g$aspect == round(g$aspect))) {
+    bad("`aspect` is how many times as wide as high a cell following the zoom is, a whole number from 1.")
   }
   list(
     rows = g$rows, lazy = lazy, unit = g$unit, levels = as.integer(lv), columns = cl, sums = g$sums, fields = fl,
-    x = x, y = y, px = g$px, per = g$per, vessels = vs, range = names(cl) %in% fid[ftype == "range"],
-    filters = c(names(cl), fid[ftype == "metric"], g$px, g$per$id, vs$least, vs$follow)
+    x = x, y = y, px = g$px, ladder = ld, zoom_px = g$zoom_px, aspect = g$aspect, range = names(cl) %in% fid[ftype == "range"],
+    filters = c(names(cl), fid[ftype == "metric"], g$px)
   )
 }
 
@@ -578,7 +585,8 @@ og_bundle <- function(
     blocks[[as.character(L)]] <- as.list(sprintf("%.0f_%.0f", bl$blx, bl$bly))
   }
   list(
-    unit = spec$unit, levels = as.list(spec$levels), block = B, px = spec$px, per = spec$per, vessels = spec$vessels,
+    unit = spec$unit, levels = as.list(spec$levels), block = B, px = spec$px,
+    ladder = if (!is.null(spec$ladder)) as.list(spec$ladder), zoom_px = spec$zoom_px, aspect = spec$aspect,
     layer = .og_or(lc$source_layer, "cells"),
     sums = as.list(spec$sums), fields = lapply(spec$fields, as.list),
     columns = lapply(seq_along(cols), function(j) {

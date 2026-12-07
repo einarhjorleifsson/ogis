@@ -10,21 +10,43 @@
 #' and year. The page has a control for each column the cells are chosen by (all of a gear, one, or several from the
 #' address; a span of years), and the colours' own: the palette, the stretch, the floor and the cap on a histogram of
 #' the cells in view, fitted to the view. As the page asks for a tile, DuckDB sums the cells under it to the size
-#' chosen, the reader's choices applied; a cell's value is its sum over its area, so a colour holds across
-#' zooms. A click on a cell shows its values.
+#' chosen, the reader's choices applied; a cell's value is its sum over its area. A click on a cell shows its
+#' values.
 #'
-#' The area is a square kilometre unless `per` says otherwise, and the page's *Per* changes it: a square nautical
-#' mile, or the cell itself (its plain sum, which grows with the cell's size). The legend names it. A value that is itself an area in square kilometres, such as the area a trawl swept, is named by `ratio`:
-#' it is always drawn per square kilometre of its cell, the swept area ratio, a number with no unit.
+#' The area is always a square kilometre, and the page names a value so ("Hours per km²"). Another measure is a
+#' column you make before the map: the area a trawl swept, in square kilometres, is drawn per square kilometre of
+#' its cell, which is the swept area ratio.
 #'
-#' The page's *Cells* sets their size, live, one size at every zoom: 0.05 degrees (a c-square, the ICES VMS
-#' datacall's), 0.01, which the page opens on, 0.005 and 0.001 (those the cells' own size allows), so the reader
-#' sees what a grid's resolution does to the picture. Other sizes are given by `sizes`, and `ices` adds the ICES
-#' statistical rectangle (1 by 0.5 degrees). A size narrower than half a pixel at the zoom is drawn at a whole number of it that is not. Where the cells also carry their H3 cell (`h3`), the same control
-#' offers H3's hexagons: at a resolution following the zoom (about eight pixels across), or at one resolution at every
-#' zoom, from the cells' own to coarser; a square and a hexagon are two grids over the same values. Where the cells name their vessel (`vessels`), the page also hides
-#' the cells of fewer than a number of vessels chosen there (all by default), as a confidentiality rule would, and a
-#' click shows each cell's.
+#' The page's *Cells* sets their size, live. Four sizes are each one size at every zoom: squares of 0.05 degrees (a
+#' c-square, the ICES VMS datacall's), 0.01, which the page opens on, 0.005 and 0.001 (those the cells' own size
+#' allows), so the reader sees what a grid's resolution does to the picture. Other sizes are given by `sizes`, a
+#' cell by both its sides too: `c(1, 0.5)` is the ICES statistical rectangle. Far out, a size narrower than half a
+#' screen pixel is drawn at a whole number of it that is not.
+#'
+#' A square in degrees is not square on the ground: a degree of longitude shrinks towards the poles, so the cell is
+#' 1.3 times as high as wide at 38 degrees north, 1.8 times at 56 and 2.4 times at 65. `aspect` makes every cell
+#' that many times as wide in degrees as it is high: with `aspect = 2`, which suits 45 to 69 degrees north, a size
+#' is the cell's height and its width twice that (0.02 by 0.01 degrees, about 0.6 by 0.6 nautical miles at 60
+#' degrees north). The height is the side named because a degree of latitude is the same distance everywhere: a
+#' minute of it is a nautical mile, so 0.05 degrees are 3 nautical miles (5.6 km) and 0.01 degrees 0.6 (1.1 km).
+#'
+#' The last choice, *following the zoom*, is a size that changes with the zoom: of round sizes (1, 2 and 5 times the
+#' cells' own, and ten times those: 0.001, 0.002, 0.005, 0.01, 0.02, 0.05 degrees and so on, each `aspect` times as
+#' wide) the largest that is no more than four screen pixels wide at the zoom, never finer than the cells' own. It is
+#' for looking around: a picture as fine as the screen can show, at every zoom. A value quoted from it is quoted with
+#' its size.
+#'
+#' Whatever the choice, the legend says under its bar which size is drawn now and its height in nautical miles
+#' ("Hours per km² · cells 0.02° (1.2 nmi)", or "cells 0.04° × 0.02° (1.2 nmi)", width by height, for a cell that is
+#' not a square). The page's choices name a size the same way. And as
+#' a cell's value per area changes with the cell's size (a small cell on a tow line holds a high value, a large
+#' cell around it the same hours over more sea), the colours are fitted to the view again each time the size drawn
+#' changes, unless the reader has set the floor and cap by hand.
+#'
+#' Where the cells also carry their H3 cell (`h3`), the same control offers H3's hexagons: at a resolution following
+#' the zoom (the finest whose hexagons are four screen pixels across or more, one resolution for the whole
+#' map at each zoom), or at one resolution at every zoom, from the cells' own to coarser; a square and a hexagon are
+#' two grids over the same values.
 #'
 #' The arguments are the starting look and choices; the page's controls change them, and a value in the page's address
 #' wins over both.
@@ -63,31 +85,21 @@
 #' @param range Columns of `by` chosen as a span of two values, from and to: `"year"` by default, where there is one.
 #' @param unit The degrees of one step of `ix` and `iy`.
 #' @param h3 The column of the cells' H3 index: by default `"h3"` where the cells have one; `FALSE`, none.
-#' @param sizes,ices The cell sizes in degrees the page offers, in the order given: those that are a whole number of
-#'   the cells' own (where none is, the cells' own size). A number is a square's side; a list holds rectangles too,
-#'   each its width and height, `list(c(0.01, 0.005), c(0.002, 0.001))`: at 60 to 66 degrees north a cell half as
-#'   high in degrees as it is wide is about square on the ground. `ices`, whether the ICES statistical rectangle (1 by 0.5
-#'   degrees) is one of them. A bundle carries every size offered.
-#' @param pixel Whether the page also offers cells whose size follows the zoom, a screen pixel or so each. `FALSE`
-#'   by default: the sizes alone (and H3's).
-#' @param per The area a value is drawn per when the page opens: `"km2"`, a square kilometre; `"nmi2"`, a square
-#'   nautical mile; or `"cell"`, the cell's sum, whatever its area. The page's *Per* changes it, and the legend names
-#'   it.
-#' @param ratio Columns of `values` that are areas in square kilometres, such as the area a gear swept (the distance
-#'   towed times the gear's width, which the user knows): each is drawn per square kilometre of its cell whatever
-#'   `per` is, a number with no unit, the swept area ratio.
+#' @param sizes The cell sizes in degrees the page offers, in the order given: those that are a whole number of
+#'   the cells' own (where none is, the cells' own size). A number is a square's side (a cell's height, its width
+#'   `aspect` times that, where `aspect` is given). A list also holds cells given by both sides, width and height,
+#'   drawn as given whatever `aspect` is: `list(c(0.02, 0.01), 0.01)`, or `c(1, 0.5)`, the ICES statistical
+#'   rectangle. A bundle carries every size offered.
+#' @param aspect How many times as wide as high a cell is, in degrees: a whole number, 1 by default, a square in
+#'   degrees. 2 makes a cell about square on the ground from 45 to 69 degrees north, 4 from 69 to 80. It is the width
+#'   of a size given as one number, and of the cells following the zoom. With 2 or more a cell drawn is two or more
+#'   of the cells' own, side by side.
+#' @param zoom Whether the page also offers a size following the zoom, after the sizes: round sizes, each cell at
+#'   most four screen pixels wide (see the details). `TRUE` by default; `FALSE`, the sizes alone (and H3's).
 #' @param cell The cells' size when the page opens: `NULL`, 0.01 degrees of the default sizes, the first of `sizes`
-#'   given (H3 following the zoom
-#'   where the cells have no squares); one of `sizes` (a rectangle as `c(0.01, 0.005)`); `"ices"`; `"h3"`, H3 following the zoom; or
-#'   `"h3_<resolution>"`, such as `"h3_9"`.
-#' @param vessels The column of `by` that names a vessel, for the cells' number of vessels: by default the first of
-#'   `vid`, `vessel_id`, `VESSEL_ID`, `vessel` and `mmsi` there is; `FALSE`, none.
-#' @param min_vessels The fewest vessels a cell shown has when the page opens: 1 (all), 2, 3, 5 or 10.
-#' @param follow On a map with a time panel ([og_time()]) whose groups are the cells' vessels, the cells shown follow
-#'   the vessel chosen there: `"vessel"`, its own; `"gear"`, its gear's (the gear of most of its first value); or
-#'   `"fleet"`, all of them. The page's *Show* changes it; `FALSE`, no such control. Needs `vessels`.
-#' @param gear The column of `by` that names a gear, for `follow`: by default the first of `gear`, `gid`, `GEAR`,
-#'   `gear_code` and `metier` there is.
+#'   given (H3 following the zoom where the cells have no squares); one of `sizes`, as given there (`0.01`, or both
+#'   sides, `c(0.02, 0.01)`); `"zoom"`, the size following the zoom (H3's where the cells have no squares); `"h3"`,
+#'   H3 following the zoom; or `"h3_<resolution>"`, such as `"h3_9"`.
 #' @param filter The choices when the page opens, by column: `list(gid = 6, year = c(2015, 2020))`, a value or several
 #'   of a list (several, comma-separated in the address), the first and last of a span. Those not given: all, the
 #'   whole span, or the first of `one_of`.
@@ -108,8 +120,9 @@
 #' @param section The sidebar's box the layer sits in, by its title.
 #' @param visible Whether the cells are on when the page opens.
 #' @return The map, with the layer. A map has one such layer at most. [og_bundle()] carries it with no further word,
-#'   summed by the browser from the cells at sizes from 0.01 degrees up; H3's hexagons are drawn on a served map only,
-#'   so a bundle offers the squares alone, and leaves out cells that have no squares.
+#'   summed by the browser from the cells at the sizes offered; a size following the zoom is there never finer than
+#'   0.01 degrees or the finest size offered. H3's hexagons are drawn on a served map only, so a bundle offers the
+#'   squares alone, and leaves out cells that have no squares.
 #' @seealso [og_layer()]'s `"grid"`, which it makes; [og_relief()] and [og_names()], for a sea floor and its names
 #'   under it.
 #' @export
@@ -125,13 +138,21 @@
 #' og_cells(cells, filter = list(gear = "trawl", year = c(2021, 2021)), limits = c(0.5, 50),
 #'          palette = "blues")
 #'
-#' # per square nautical mile; and the area swept (made up here: 0.3 square km an hour) as a ratio
+#' # your own measure, made before the map: the area swept (made up here: 0.3 square km an hour),
+#' # which per square km of its cell is the swept area ratio
 #' cells$swept <- cells$hours * 0.3
-#' og_cells(cells, per = "nmi2", ratio = "swept",
-#'          labels = c(hours = "Hours", swept = "Swept area ratio"))
+#' og_cells(cells, labels = c(hours = "Hours", swept = "Swept area (km²)"))
 #'
-#' # your own sizes, the first the one the page opens on: a rectangle (width, height), then a square
-#' og_cells(cells, sizes = list(c(0.02, 0.01), 0.01))
+#' # these cells lie at 65 degrees north, where a square in degrees is a tall strip on the ground:
+#' # every cell twice as wide in degrees as high, about square there
+#' og_cells(cells, aspect = 2)
+#'
+#' # your own sizes, the first the one the page opens on: a square of 0.02 degrees,
+#' # and a cell given by both its sides (width, height)
+#' og_cells(cells, sizes = list(0.02, c(0.1, 0.05)))
+#'
+#' # opened on the size following the zoom: round sizes, a cell at most four pixels wide
+#' og_cells(cells, cell = "zoom")
 #'
 #' # the same hours on H3's hexagons too, beside the squares (each row a square and the hexagon it meets)
 #' \dontrun{
@@ -141,6 +162,8 @@
 #' hex <- DBI::dbGetQuery(con, "SELECT ix, iy, h3_latlng_to_cell_string((iy + 5) / 1000, (ix + 5) / 1000, 8) AS h3,
 #'                                     gear, year, hours FROM cells")
 #' og_cells(hex, cell = "h3_7", name = "Fishing effort")
+#' # the hexagons following the zoom
+#' og_cells(hex, cell = "h3", name = "Fishing effort")
 #' }
 #'
 #' # cells named once, by OGIS_CELLS in .Renviron, over the sea floor:
@@ -148,15 +171,11 @@
 og_cells <- function(
   map = NULL, cells = NULL,
   values = NULL, count = "n", by = NULL, one_of = NULL, range = "year", unit = 0.001, h3 = NULL,
-  sizes = c(0.05, 0.01, 0.005, 0.001), ices = FALSE, pixel = FALSE, cell = NULL,
-  per = c("km2", "nmi2", "cell"), ratio = NULL, vessels = NULL, min_vessels = 1,
-  follow = "vessel",
-  gear = NULL,
+  sizes = c(0.05, 0.01, 0.005, 0.001), zoom = TRUE, aspect = 1, cell = NULL,
   filter = list(), metric = NULL, palette = NULL, opacity = 85, limits = NULL, stretch = c("even", "equal"),
   labels = NULL, codes = NULL, name = "Cells", id = "cells", info = NULL, section = name, visible = TRUE
 ) {
   stretch <- match.arg(stretch)
-  per <- match.arg(per)
   s <- .og_cells_start(map, cells)
   map <- s$map
   .og_seafloor_common(TRUE, visible, "og_cells")
@@ -219,44 +238,22 @@ og_cells <- function(
   by <- union(by, one_of)
   range <- intersect(intersect(range, by), cols[whole])
   named <- c(by, values, count)
-  if (length(bad <- named[!grepl("^[A-Za-z][A-Za-z0-9_]*$", named) | named %in% c("px", "atleast", "follow", "per")])) {
-    stop(sprintf("og_cells(): a column of the cells' is named with letters, digits and _, and not px, atleast, follow or per (the page's own): rename %s.",
+  if (length(bad <- named[!grepl("^[A-Za-z][A-Za-z0-9_]*$", named) | named %in% "px"])) {
+    stop(sprintf("og_cells(): a column of the cells' is named with letters, digits and _, and not px (the page's own): rename %s.",
                  paste(bad, collapse = ", ")), call. = FALSE)
-  }
-  vcol <- if (isFALSE(vessels)) NULL else if (is.null(vessels)) {
-    intersect(c("vid", "vessel_id", "VESSEL_ID", "vessel", "mmsi"), by)[1]
-  } else {
-    vessels
-  }
-  if (identical(vcol, NA_character_)) vcol <- NULL
-  if (!is.null(vcol) && !(is.character(vcol) && length(vcol) == 1 && vcol %in% by)) {
-    stop("og_cells(): `vessels` names the column of `by` that names a vessel, or is FALSE.", call. = FALSE)
-  }
-  gcol <- if (is.null(gear)) intersect(c("gear", "gid", "GEAR", "gear_code", "metier"), by)[1] else gear
-  if (identical(gcol, NA_character_)) gcol <- NULL
-  if (!is.null(gcol) && !(is.character(gcol) && length(gcol) == 1 && gcol %in% by)) {
-    stop("og_cells(): `gear` names the column of `by` that names a gear.", call. = FALSE)
-  }
-  if (!isFALSE(follow) && !(is.character(follow) && length(follow) == 1 && follow %in% c("vessel", "gear", "fleet"))) {
-    stop("og_cells(): `follow` is \"vessel\", \"gear\", \"fleet\" or FALSE.", call. = FALSE)
-  }
-  if (identical(follow, "gear") && is.null(gcol)) {
-    stop("og_cells(): `follow = \"gear\"` needs the cells' gear (`gear`).", call. = FALSE)
-  }
-  if (is.null(vcol)) follow <- FALSE
-  if (!(is.numeric(min_vessels) && length(min_vessels) == 1 && min_vessels %in% c(1, 2, 3, 5, 10))) {
-    stop("og_cells(): `min_vessels` is 1, 2, 3, 5 or 10.", call. = FALSE)
   }
   # a size: a square's side, or a rectangle's two (across, up)
   own_sizes <- !missing(sizes)
   sizes <- if (is.list(sizes)) sizes else as.list(sizes)
-  if (!length(sizes) || !all(vapply(sizes, function(d) is.numeric(d) && length(d) %in% 1:2 && !anyNA(d) && all(d > 0), NA)) ||
-        !isTRUE(ices) && !isFALSE(ices)) {
+  if (!length(sizes) || !all(vapply(sizes, function(d) is.numeric(d) && length(d) %in% 1:2 && !anyNA(d) && all(d > 0), NA))) {
     stop("og_cells(): `sizes` are cell sizes in degrees, above 0, each a square's side or a rectangle's two, ",
-         "list(c(0.01, 0.005), 0.001); `ices` is TRUE or FALSE.", call. = FALSE)
+         "list(c(0.01, 0.005), 0.001).", call. = FALSE)
   }
-  sizes <- lapply(sizes, function(d) if (length(d) == 2 && isTRUE(all.equal(d[1], d[2]))) d[1] else d)
-  if (ices) sizes <- c(sizes, list(c(1, 0.5)))
+  if (!(is.numeric(aspect) && length(aspect) == 1 && !is.na(aspect) && aspect >= 1 && aspect <= 20 &&
+        aspect == round(aspect))) {
+    stop("og_cells(): `aspect` is how many times as wide as high a cell is in degrees, a whole number from 1 (a ",
+         "square, the default): 2 suits 45 to 69 degrees north.", call. = FALSE)
+  }
   if (!is.null(metric) && !(is.character(metric) && length(metric) == 1 && metric %in% values)) {
     stop("og_cells(): `metric` is one of `values`.", call. = FALSE)
   }
@@ -293,6 +290,13 @@ og_cells <- function(
     ext <- c(stats::quantile(smp$x, 0.005), stats::quantile(smp$y, 0.005),
              stats::quantile(smp$x, 0.995) + finest, stats::quantile(smp$y, 0.995) + finest) * unit
   }
+  aspect <- as.integer(aspect)
+  # a size given as one number is a cell's height: its width is `aspect` times that. One given as two is as given
+  shape <- function(d) {
+    if (length(d) == 1) return(if (aspect > 1) c(aspect * d, d) else d)
+    if (isTRUE(all.equal(d[1], d[2]))) d[1] else d
+  }
+  sizes <- lapply(sizes, shape)
   # the H3 cells' own resolution, the finest drawn, and every resolution's mean edge and area
   if (!is.null(hcol)) {
     .og_h3(con)
@@ -314,6 +318,9 @@ og_cells <- function(
     }
   }
   ext <- pmin(pmax(unname(ext), c(-180, -85, -180, -85)), c(180, 85, 180, 85))
+  # one latitude for the whole layer, the middle of the cells': a hexagon's size on the screen is taken there, so every
+  # tile of a zoom draws one resolution (taken at each tile's own latitude, two rows of one view drew two)
+  h3_lat <- mean(ext[c(2, 4)])
 
   # the controls: a list of each column's values (all first, but for one_of), a span for a range, the value coloured,
   # and the cells' size
@@ -334,78 +341,56 @@ og_cells <- function(
     k <- d / unit
     all(abs(k - round(k)) < 1e-6 & round(k) >= finest & round(k) %% finest == 0)
   }
-  if (!isTRUE(pixel) && !isFALSE(pixel)) stop("og_cells(): `pixel` is TRUE or FALSE.", call. = FALSE)
-  pixel <- pixel && !is.null(xy)
+  if (!isTRUE(zoom) && !isFALSE(zoom)) stop("og_cells(): `zoom` is TRUE or FALSE.", call. = FALSE)
+  zoom <- zoom && !is.null(xy)
   # in the order given: the page lists them so, and opens on the first
   sq <- if (!is.null(xy)) unique(Filter(fits, sizes)) else list()
   # none of the sizes a whole number of the cells' own (cells of 0.02 or 0.05 degrees): the cells' own size
-  if (!is.null(xy) && !length(sq) && !pixel) sq <- list(finest * unit)
+  if (!is.null(xy) && !length(sq)) sq <- list(finest * unit)
   num <- function(d) format(d, scientific = FALSE, drop0trailing = TRUE)
   size_value <- function(d) if (length(d) == 1) paste0("s", num(d)) else paste0("r", num(d[1]), "x", num(d[2]))
+  # a size's height in nautical miles, after its degrees: a minute of latitude is a nautical mile
+  nmi <- function(d) paste0(format(signif(d[length(d)] * 60, 2), scientific = FALSE, drop0trailing = TRUE), " nmi")
   fixed <- lapply(sq, function(d) {
     list(value = size_value(d),
          label = if (length(d) == 1) {
-           paste0(num(d), "\u00b0", if (isTRUE(all.equal(d, 0.05))) " (c-square)")
+           paste0(num(d), "\u00b0 (", if (isTRUE(all.equal(d, 0.05))) "c-square, ", nmi(d), ")")
          } else {
-           paste0(num(d[1]), "\u00b0 \u00d7 ", num(d[2]), "\u00b0", if (isTRUE(all.equal(d, c(1, 0.5)))) " (ICES rectangle)")
+           paste0(num(d[1]), "\u00b0 \u00d7 ", num(d[2]), "\u00b0 (", if (isTRUE(all.equal(d, c(1, 0.5)))) "ICES rectangle, ", nmi(d), ")")
          })
   })
+  h3_label <- function(r) sprintf("H3 resolution %d (%s km\u00b2)", r,
+                                  format(signif(h3_size$km2[r + 1], 2), big.mark = ",", scientific = FALSE))
   # H3's hexagons: a resolution following the zoom, or one at every zoom, from the cells' own down to seven coarser
   hexes <- if (!is.null(hcol)) {
-    c(list(list(value = "h", label = "H3, following the zoom", tip = "Hexagons about eight screen pixels across")),
-      lapply(seq(h3_res, max(0, h3_res - 7)), function(r) {
-        list(value = paste0("h", r), label = sprintf("H3 resolution %d (%s km\u00b2)", r,
-                                                     format(signif(h3_size$km2[r + 1], 2), big.mark = ",", scientific = FALSE)))
-      }))
+    c(list(list(value = "h", label = "H3, following the zoom",
+                tip = "Hexagons a few screen pixels across: a coarser resolution as you zoom out. The legend says which")),
+      lapply(seq(h3_res, max(0, h3_res - 7)), function(r) list(value = paste0("h", r), label = h3_label(r))))
   }
-  # the size the page opens on where `cell` gives none: the first size offered (about a pixel with `pixel`), else H3's
-  # of the default sizes, 0.01 degrees where the cells allow it
-  px_default <- if (pixel) "1" else if (length(fixed)) fixed[[1]]$value else "h"
-  if (!pixel && !own_sizes && "s0.01" %in% vapply(fixed, `[[`, "", "value")) px_default <- "s0.01"
+  # a size following the zoom, `z`: of round sizes (1, 2 and 5 times the cells' own, and ten times those) the largest
+  # no wider than some screen pixels (.og_zoom_px) at the tile's zoom
+  ladder <- if (!is.null(finest)) {
+    k <- finest * c(1, 2, 5, 10, 20, 50, 100, 200, 500, 1000)
+    # none wider than a degree: four pixels are 0.7 degrees at the least zoom drawn
+    k[k == finest | k * unit <= 1]
+  }
+  follows <- if (zoom) {
+    list(list(value = "z", label = "following the zoom",
+              tip = "Cells a few screen pixels wide: a larger round size as you zoom out. The legend says which"))
+  }
+  # the size the page opens on where `cell` gives none: the first size offered, else H3's; of the default sizes,
+  # 0.01 degrees where the cells allow it
+  px_default <- if (length(fixed)) fixed[[1]]$value else "h"
+  if (!own_sizes && size_value(shape(0.01)) %in% vapply(fixed, `[[`, "", "value")) px_default <- size_value(shape(0.01))
   filters <- c(filters, list(list(
     id = px_id, label = "Cells", default = px_default,
-    options = c(if (pixel) {
-      list(list(value = "1", label = "about a pixel"),
-           list(value = "0.5", label = "finer (heavy)", tip = "Each cell about half a screen pixel"),
-           list(value = "2", label = "coarser"))
-    }, fixed, hexes)
+    options = c(fixed, follows, hexes)
   )))
-  # the area a value is drawn per: a square kilometre, a square nautical mile, or the cell (its sum). A `ratio` is
-  # an area in km² (the area swept): always per km² of its cell, a number with no unit
-  if (!is.null(ratio) && (!is.character(ratio) || !all(ratio %in% values))) {
-    stop("og_cells(): `ratio` names columns of `values` that are areas in km\u00b2, such as the area swept.", call. = FALSE)
-  }
-  per_id <- fid("per")
-  if (!all(values %in% ratio)) {
-    filters <- c(filters, list(list(
-      id = per_id, label = "Per", default = per,
-      options = list(list(value = "km2", label = "km\u00b2"),
-                     list(value = "nmi2", label = "nmi\u00b2", tip = "A square nautical mile, 3.43 km\u00b2"),
-                     list(value = "cell", label = "cell (its sum)", tip = "The cell's sum, whatever its area"))
-    )))
-  }
-  least_id <- fid("atleast")
-  follow_id <- fid("follow")
-  if (!isFALSE(follow)) {
-    filters <- c(filters, list(list(
-      id = follow_id, label = "Show", default = follow,
-      options = c(list(list(value = "vessel", label = "the panel's vessel")),
-                  if (!is.null(gcol)) list(list(value = "gear", label = "its gear")),
-                  list(list(value = "fleet", label = "the fleet")))
-    )))
-  }
-  if (!is.null(vcol)) {
-    filters <- c(filters, list(list(
-      id = least_id, label = "Vessels, at least", default = format(min_vessels),
-      options = lapply(c(1, 2, 3, 5, 10), function(v) list(value = format(v), label = if (v == 1) "1 (every cell)" else format(v)))
-    )))
-  }
-  # a field keeps its name, `<value>_km2`, whatever it is per: the page's addresses name it
-  metrics <- lapply(values, function(v) list(field = paste0(v, "_km2"), label = label(v), per = !(v %in% ratio)))
+  # a value is drawn per square kilometre of its cell, and the page names it so ("Hours per km²")
+  metrics <- lapply(values, function(v) list(field = paste0(v, "_km2"), label = label(v), per = TRUE))
   popup <- list(fields = c(
     lapply(metrics, function(m) list(field = m$field, label = m$label, format = "value", per = m$per)),
-    if (!is.null(count)) list(list(field = count, label = label(count), format = "count")),
-    if (!is.null(vcol)) list(list(field = "vessels", label = "vessels", format = "count"))
+    if (!is.null(count)) list(list(field = count, label = label(count), format = "count"))
   ))
 
   # the first of each one_of, a tile's choice where none is given; the lists' values, by their share of the first
@@ -428,18 +413,15 @@ og_cells <- function(
       r <- DBI::dbGetQuery(con, sprintf("SELECT min(%1$s) AS a, max(%1$s) AS b FROM %2$s s", q(cn), src))
       ranges[[fid(cn)]] <- c(r$a, r$b)
     }
-    # each vessel's gear, the one of most of its first value, for the cells that follow a time panel's vessel
-    follow_gear <- if (!isFALSE(follow) && !is.null(gcol)) {
-      g <- DBI::dbGetQuery(con, sprintf(
-        "SELECT CAST(%1$s AS VARCHAR) AS v, CAST(arg_max(%2$s, h) AS VARCHAR) AS g
-         FROM (SELECT %1$s, %2$s, sum(%3$s) AS h FROM %4$s s WHERE %1$s IS NOT NULL AND %2$s IS NOT NULL GROUP BY ALL)
-         GROUP BY 1 ORDER BY 1", q(vcol), q(gcol), q(values[1]), src))
-      as.list(stats::setNames(g$g, g$v))
-    }
-    Filter(Negate(is.null), list(options = options, ranges = ranges, follow = follow_gear, v = d$v()))
+    # the tiles' version, in their address: the cells' own, ogis's, and what this layer makes of them. A browser keeps
+    # a tile a day by its address, and would show one made by an older ogis's rule, or from the same file with other
+    # columns summed
+    list(options = options, ranges = ranges, v = paste0(d$v(), "_", utils::packageVersion("ogis"), "_", how))
   }
 
-  auto_k <- if (!is.null(finest)) .og_cell_k[.og_cell_k %% finest == 0]
+  # what the tiles are made with, beside the cells and the page's choices: as a short text, for their version
+  how <- substr(rlang::hash(list(values, count, by, one_of, range, unit, xy, hcol, ladder, aspect, .og_zoom_px,
+                                 if (!is.null(hcol)) h3_lat)), 1, 8)
   lit <- function(cn, v) {
     if (whole[[cn]] || fraction[[cn]]) {
       n <- suppressWarnings(as.numeric(v))
@@ -457,7 +439,7 @@ og_cells <- function(
     bd <- c(x / n2 * 360 - 180, lat(y + 1), (x + 1) / n2 * 360 - 180, lat(y))
     if (hex) {
       if (!grepl("^h[0-9]*$", v)) v <- "h"
-      r <- .og_h3_res(v, z, bd, h3_res, h3_size$edge_m)
+      r <- .og_h3_res(v, z, h3_lat, h3_res, h3_size$edge_m)
       # every cell of a hexagon that meets the tile: the cells within three of its edges of the tile
       my <- 3 * h3_size$edge_m[r + 1] / 110574
       mx <- 3 * h3_size$edge_m[r + 1] / (111320 * cos(min(85, max(abs(bd[c(2, 4)]))) * pi / 180))
@@ -470,7 +452,7 @@ og_cells <- function(
                 q(hcol), bd[1] - mx, bd[3] + mx, bd[2] - my, bd[4] + my)
       }, sprintf("%s IS NOT NULL", q(hcol)))
     } else {
-      kxy <- .og_cell_size(v, z, unit, finest, auto_k)
+      kxy <- .og_cell_size(v, z, unit, finest, ladder, aspect)
       kx <- kxy[1]
       ky <- kxy[2]
       b <- bd / unit
@@ -498,33 +480,27 @@ og_cells <- function(
       }
     }
     sums <- paste(c(sprintf("sum(%1$s) AS %1$s", vapply(values, q, "")),
-                    if (!is.null(count)) sprintf("CAST(sum(%1$s) AS BIGINT) AS %1$s", q(count)),
-                    if (!is.null(vcol)) sprintf("count(DISTINCT %s) AS og_vessels", q(vcol))), collapse = ", ")
-    area <- switch(.og_or(params[[per_id]], per), nmi2 = "(km2 / 3.429904)", cell = "1", "km2")
-    fields <- paste(c(sprintf("'%s_km2': CAST(%s / %s AS FLOAT)", values, vapply(values, q, ""),
-                              ifelse(values %in% ratio, "km2", area)),
-                      if (!is.null(count)) sprintf("'%s': %s", count, q(count)),
-                      if (!is.null(vcol)) "'vessels': og_vessels"), collapse = ", ")
-    least <- suppressWarnings(as.integer(.og_or(params[[least_id]], "1")))
-    having <- if (!is.null(vcol) && !is.na(least) && least > 1) sprintf(" HAVING count(DISTINCT %s) >= %d", q(vcol), least) else ""
+                    if (!is.null(count)) sprintf("CAST(sum(%1$s) AS BIGINT) AS %1$s", q(count))), collapse = ", ")
+    fields <- paste(c(sprintf("'%s_km2': CAST(%s / km2 AS FLOAT)", values, vapply(values, q, "")),
+                      if (!is.null(count)) sprintf("'%s': %s", count, q(count))), collapse = ", ")
     if (hex) {
       # the cells summed to the H3 cell that holds them at the resolution drawn, each hexagon on its exact area
       sql <- sprintf("
-        WITH c AS (SELECT h3_cell_to_parent(%1$s, %2$d) AS og_h3, %3$s FROM %4$s s WHERE %5$s GROUP BY 1%6$s),
+        WITH c AS (SELECT h3_cell_to_parent(%1$s, %2$d) AS og_h3, %3$s FROM %4$s s WHERE %5$s GROUP BY 1),
         m AS (SELECT *, h3_cell_area(og_h3, 'km^2') AS km2,
                      ST_Transform(ST_GeomFromText(h3_cell_to_boundary_wkt(og_h3)), 'EPSG:4326', 'EPSG:3857',
                                   always_xy := true) AS env
               FROM c)
-        SELECT ST_AsMVT({'geometry': ST_AsMVTGeom(env, ST_Extent(ST_TileEnvelope(%7$d, %8$d, %9$d)), 4096, 64, true), %10$s},
+        SELECT ST_AsMVT({'geometry': ST_AsMVTGeom(env, ST_Extent(ST_TileEnvelope(%6$d, %7$d, %8$d)), 4096, 64, true), %9$s},
                         'cells', 4096) AS tile
-        FROM m", q(hcol), as.integer(r), sums, src, paste(where, collapse = " AND "), having,
+        FROM m", q(hcol), as.integer(r), sums, src, paste(where, collapse = " AND "),
         as.integer(z), as.integer(x), as.integer(y), fields)
       t <- DBI::dbGetQuery(con, sql)$tile[[1]]
       return(if (is.null(t)) raw(0) else t)
     }
     sql <- sprintf("
       WITH c AS (
-        SELECT floor(%1$s / %3$d) AS cx, floor(%2$s / %12$d) AS cy, %4$s FROM %5$s s WHERE %6$s GROUP BY ALL%13$s),
+        SELECT floor(%1$s / %3$d) AS cx, floor(%2$s / %12$d) AS cy, %4$s FROM %5$s s WHERE %6$s GROUP BY ALL),
       g AS (SELECT *, cx * %3$d * %7$.10g AS lon0, (cx + 1) * %3$d * %7$.10g AS lon1,
                       cy * %12$d * %7$.10g AS lat0, (cy + 1) * %12$d * %7$.10g AS lat1 FROM c),
       m AS (
@@ -535,7 +511,7 @@ og_cells <- function(
       SELECT ST_AsMVT({'geometry': ST_AsMVTGeom(env, ST_Extent(ST_TileEnvelope(%8$d, %9$d, %10$d)), 4096, 64, true), %11$s},
                       'cells', 4096) AS tile
       FROM m", q(xy[1]), q(xy[2]), as.integer(kx), sums, src, paste(where, collapse = " AND "), unit,
-      as.integer(z), as.integer(x), as.integer(y), fields, as.integer(ky), having)
+      as.integer(z), as.integer(x), as.integer(y), fields, as.integer(ky))
     r <- DBI::dbGetQuery(con, sql)$tile[[1]]
     if (is.null(r)) raw(0) else r
   }
@@ -550,15 +526,17 @@ og_cells <- function(
   start <- list(palette = palette, stretch = stretch, opacity = opacity)
   if (!is.null(metric)) start$metric <- paste0(metric, "_km2")
   if (!is.null(cell)) {
-    v <- if (identical(cell, "ices")) "r1x0.5" else if (is.numeric(cell) && length(cell) %in% 1:2) size_value(cell)
+    v <- if (is.numeric(cell) && length(cell) %in% 1:2) size_value(shape(cell))
     if (is.character(cell) && length(cell) == 1 && grepl("^h3(_[0-9]+)?$", cell)) v <- sub("^h3_?", "h", cell)
-    if (is.null(v) || !v %in% vapply(c(fixed, hexes), `[[`, "", "value")) {
-      stop("og_cells(): `cell` is one of `sizes` (a whole number of the cells' own), \"ices\", or with H3 cells \"h3\" ",
-           "or \"h3_<resolution>\" (the cells' own or coarser).", call. = FALSE)
+    # following the zoom: the squares', or H3's where the cells have no squares
+    if (identical(cell, "zoom")) v <- if (is.null(xy) && !is.null(hcol)) "h" else "z"
+    if (is.null(v) || !v %in% vapply(c(fixed, follows, hexes), `[[`, "", "value")) {
+      stop("og_cells(): `cell` is one of `sizes` (a whole number of the cells' own), \"zoom\" (following the zoom, ",
+           "unless `zoom = FALSE`), or with H3 cells \"h3\" or \"h3_<resolution>\" (the cells' own or coarser).",
+           call. = FALSE)
     }
     start[[px_id]] <- v
   }
-  if (min_vessels > 1 && !is.null(vcol)) start[[least_id]] <- format(min_vessels)
   if (!is.null(limits)) start[c("floor", "cap")] <- as.list(limits)
   for (cn in names(filter)) {
     v <- filter[[cn]]
@@ -576,40 +554,45 @@ og_cells <- function(
     }
   }
   layer$config$start <- start
-  layer$config$per <- list(id = per_id, default = per)
-  if (!isFALSE(follow)) {
-    layer$config$follow <- Filter(Negate(is.null), list(id = follow_id, vessel = fid(vcol), gear = if (!is.null(gcol)) fid(gcol)))
-  }
+  # what the page needs to say which size is drawn at a zoom, as the tiles choose it
+  layer$config$size <- Filter(Negate(is.null), list(
+    id = px_id, px = .og_zoom_px,
+    square = if (!is.null(xy)) list(unit = unit, ladder = as.list(ladder), aspect = aspect),
+    h3 = if (!is.null(hcol)) list(res = h3_res, edge_m = as.list(h3_size$edge_m), lat = h3_lat,
+                                  labels = lapply(0:15, h3_label))
+  ))
   # a bundle's: the cells summed by the browser, at sizes from 0.01 degrees up; squares only (H3's are a served map's)
   if (!is.null(xy)) {
     base <- finest * max(1, ceiling(0.01 / unit / finest))
     # every size offered, a finer one than the base too (drawn at another size before, as no level divided it)
     # a rectangle is drawn from the level that divides both its sides
     gcd <- function(a, b) if (b == 0) a else gcd(b, a %% b)
-    levels <- sort(unique(c(base * c(1, 2, 4, 10, 20, 50),
-                            unlist(lapply(sq, function(d) Reduce(gcd, round(d / unit)))))))
+    # and the round sizes a size following the zoom is drawn at, from the finest of those up: the same as a served map's
+    own <- unlist(lapply(sq, function(d) Reduce(gcd, round(d / unit))))
+    levels <- sort(unique(c(own, ladder[ladder >= min(c(base, own))])))
     layer$bundle_grid <- list(
       rows = d$tbl, unit = unit, levels = levels, x = xy[1], y = xy[2],
-      vessels = if (!is.null(vcol)) Filter(Negate(is.null), list(column = fid(vcol), least = least_id,
-                                                                     follow = if (!isFALSE(follow)) follow_id)),
       columns = stats::setNames(by, vapply(by, fid, "")), sums = c(values, count),
-      per = list(id = per_id, default = per),
-      fields = c(stats::setNames(lapply(values, function(v) c(v, if (v %in% ratio) "ratio" else "km2")), paste0(values, "_km2")),
+      fields = c(stats::setNames(lapply(values, function(v) c(v, "km2")), paste0(values, "_km2")),
                  if (!is.null(count)) stats::setNames(list(count), count)),
-      px = px_id
+      px = px_id, ladder = as.list(levels), zoom_px = .og_zoom_px, aspect = aspect
     )
   }
   og_add_layer(map, layer, section = section)
 }
 
-# A cell's side, in steps of the corners' unit: a few round sizes, from which a tile takes the one nearest a screen
-# pixel at its zoom that is a whole number of the cells' own (fishycode's effort map's)
+# The cells' own size is read as the largest of these steps that every corner is a whole number of
 .og_cell_k <- c(1, 2, 3, 4, 5, 7, 10, 15, 20, 30, 40, 50, 70, 100, 150, 200, 300, 500, 1000)
 
-# A tile's cell, in steps of the unit across and up: about a pixel (`px` times one, of the round sizes that are a whole
-# number of the cells' own), or a size chosen (`s<degrees>`, `r<x>x<y>`), at a whole number of it no narrower than half
-# a pixel at the zoom
-.og_cell_size <- function(v, z, unit, finest, auto_k) {
+# How many screen pixels wide a cell following the zoom may be, at the most, at a tile's own zoom (between two zooms
+# the same cells are drawn up to twice as wide). Chosen by measure on a large table of effort (4 million cells): at
+# one pixel a view held 275,000 cells in megabytes of tiles, at four 55,000
+.og_zoom_px <- 4
+
+# A tile's cell, in steps of the unit across and up. Following the zoom (`z`, or a number, as the page's addresses
+# held before): the largest of `ladder` no wider than .og_zoom_px screen pixels at the tile's zoom, the finest where
+# none is. A size chosen (`s<degrees>`, `r<x>x<y>`): that size, at a whole number of it no narrower than half a pixel
+.og_cell_size <- function(v, z, unit, finest, ladder, aspect = 1) {
   pix <- 360 / 2^z / 512 / unit
   m <- regmatches(v, regexec("^([sr])([0-9.]+)(?:x([0-9.]+))?$", v))[[1]]
   if (length(m)) {
@@ -617,17 +600,18 @@ og_cells <- function(
     k <- round(d / unit)
     if (!anyNA(k) && all(k >= 1)) return(k * max(1, ceiling(pix / 2 / min(k))))
   }
-  px <- suppressWarnings(as.numeric(v))
-  if (is.na(px) || px <= 0) px <- 1
-  rep(max(auto_k[auto_k <= max(pix * px, finest)]), 2)
+  k <- max(ladder[ladder <= max(pix * .og_zoom_px / aspect, finest)])
+  c(aspect * k, k)
 }
 
-# The H3 resolution a tile draws: `h`, following the zoom, the finest whose mean edge is four pixels or more (a hexagon
-# about eight across), at most the cells' own; `h<r>`, that one, coarser where its edge is under half a pixel
-.og_h3_res <- function(v, z, bd, finest, edge_m) {
-  pix_m <- 40075016.686 * cos(mean(bd[c(2, 4)]) * pi / 180) / 2^z / 512
+# The H3 resolution drawn at a zoom, one for every tile of it: a hexagon's size on the screen is taken at one latitude,
+# the middle of the cells'. `h`, following the zoom: the finest whose hexagons are .og_zoom_px screen pixels across or
+# more (a mean edge of half that), at most the cells' own, as fine as the squares following the zoom; `h<r>`, that
+# one, coarser where its edge is under half a pixel
+.og_h3_res <- function(v, z, lat, finest, edge_m) {
+  pix_m <- 40075016.686 * cos(lat * pi / 180) / 2^z / 512
   if (identical(v, "h")) {
-    ok <- which(edge_m[seq_len(finest + 1)] >= 4 * pix_m) - 1L
+    ok <- which(edge_m[seq_len(finest + 1)] >= .og_zoom_px / 2 * pix_m) - 1L
     return(if (length(ok)) max(ok) else 0L)
   }
   r <- min(as.integer(sub("^h", "", v)), finest)

@@ -62,13 +62,12 @@ case), or \code{TRUE} in a logical column.}
 \item{effort}{The effort by cell: \code{TRUE}, summed from the fishing pings' \code{hours} by vessel, gear and year, and
 drawn at the sizes of \code{sizes} (the page's \emph{Cells}); \code{FALSE}, none; or a table of cells for \code{\link[=og_cells]{og_cells()}}.}
 
-\item{sizes}{The effort's cell sizes in degrees that the page offers, in the order given: by default 0.05 (a
-c-square, the ICES VMS datacall's), 0.01, 0.005 and 0.001; \code{c(0.02, 0.01)} for others. A number is a square's side; a list holds rectangles too, each
-its width and height: \code{list(c(0.01, 0.005), c(0.002, 0.001))}, cells half as high in degrees as they are wide,
-about square on the ground at 60 to 66 degrees north.}
+\item{sizes}{The effort's cell sizes in degrees that the page offers, in the order given: by default 0.05, 0.01,
+0.005 and 0.001; \code{c(0.02, 0.01)} for others. A number is a square's side. A list also holds cells given by both
+sides, width and height: \code{list(c(0.02, 0.01), 0.01)}.}
 
-\item{cell}{The effort's cell size when the page opens: one of \code{sizes}; by default 0.01 of the default sizes, the
-first of sizes given.}
+\item{cell}{The effort's cell size when the page opens: one of \code{sizes}, or \code{"zoom"}, a size following the zoom
+(see \code{\link[=og_cells]{og_cells()}}); by default 0.01 of the default sizes, the first of sizes given.}
 
 \item{span_open}{With \code{trip}, what a vessel opens on: \code{"whole"}, its whole series (the default), \code{"first"}, its
 first trip, or \code{"last"}, its latest; as \code{\link[=og_time]{og_time()}}'s.}
@@ -85,8 +84,8 @@ file whose zone is not known).}
 
 \item{title}{The page's title.}
 
-\item{...}{More for \code{\link[=og_cells]{og_cells()}}: \code{palette} (on a dark map \code{"moss"} by default, dim to pale), \code{per} (what the hours are
-per: \code{"km2"}, \code{"nmi2"} or \code{"cell"}), \code{follow}, ...}
+\item{...}{More for \code{\link[=og_cells]{og_cells()}}: \code{palette} (on a dark map \code{"moss"} by default, dim to pale), \code{aspect} (how many times
+as wide in degrees as high a cell is: 2 is about square on the ground from 45 to 69 degrees north), \code{opacity}, ...}
 }
 \value{
 The map.
@@ -97,7 +96,7 @@ under the map with a vessel's speed over time and lanes of what it was doing and
 there, then one of its trips), the map showing the path and pings of the window shown on the chart, the pings
 coloured by speed, the slowest the lightest, or by what the vessel was doing, and slow or fast pings on top (\emph{On
 top}); a band under the stretches where it was fishing, hauling or setting; and the fishing effort by cell, summed
-from the fishing pings' hours, showing the chosen vessel's, its gear's or the fleet's (\code{\link[=og_cells]{og_cells()}}'s \code{follow}).
+from the fishing pings' hours: the whole fleet's, or a vessel's or a gear's chosen in the sidebar (\code{\link[=og_cells]{og_cells()}}).
 }
 \details{
 The map opens on a dark base map, and the colours are chosen for it. A slow ping is what a reader looks for, so

@@ -44,59 +44,127 @@ og_cells(effort, filter = list(gid = 6, year = c(2015, 2020)), one_of = "preset"
 
 ## Cell sizes
 
-The page's *Cells* draws the cells at 0.05, 0.01, 0.005 or 0.001 degrees, and opens on 0.01. The first is the
-c-square of the ICES VMS datacall. A size is offered only where the table's own cells allow it: a table of
-0.01-degree cells is drawn at 0.05 and 0.01, never finer. `sizes` lists your own, in the order the page shows them,
-and the page then opens on the first, or on `cell`:
+The page's *Cells* draws the cells as squares of four sizes, 0.05, 0.01, 0.005 or 0.001 degrees, and opens on
+0.01. A size is offered only where the table's own cells allow it: a table of 0.01-degree cells is drawn at 0.05
+and 0.01, never finer. The page's choices and the legend name a size in degrees and, after it, its height in
+nautical miles: "0.01° (0.6 nmi)". A minute of latitude is a nautical mile, so 0.05 degrees are 3 nautical miles
+(5.6 km), 0.01 degrees 0.6 (1.1 km), 0.005 degrees 0.3 (0.56 km) and 0.001 degrees 0.06 (0.11 km).
+
+### Cells wider than high
+
+A square in degrees is not square on the ground. A degree of latitude is the same distance everywhere, and a
+degree of longitude is not: it is 60 nautical miles (111 km) at the equator, 47 (88 km) at 38 degrees north, 34
+(62 km) at 56 and 25 (47 km) at 65. So in northern waters a square in degrees is a tall strip, on the ground and on
+the map: 2.4 times as high as wide at 65 degrees north.
+
+`aspect` makes every cell that many times as wide in degrees as it is high. A size then names the cell's height,
+the side that is one distance everywhere, and the width follows:
+
+```{r}
+#| eval: false
+og_cells(effort, aspect = 2)
+```
+
+| Where the cells are | `aspect` that suits | The 0.01 cell | On the ground, nautical miles (km) |
+|---|---|---|---|
+| south of 45° (38° N) | 1, the default | 0.01° × 0.01° | 0.5 × 0.6 (0.9 × 1.1) |
+| 45° to 69° (56° N) | 2 | 0.02° × 0.01° | 0.7 × 0.6 (1.2 × 1.1) |
+| 45° to 69° (65° N) | 2 | 0.02° × 0.01° | 0.5 × 0.6 (0.9 × 1.1) |
+| 69° to 80° (74° N) | 4 | 0.04° × 0.01° | 0.7 × 0.6 (1.2 × 1.1) |
+
+The choice is yours: `og_cells()` draws squares unless told otherwise. With 2 or more, the page's choices and the
+legend name both sides ("0.02° × 0.01° (0.6 nmi)"), and the table's own cells are drawn two or more side by side,
+never singly.
+
+### Your own sizes
+
+`sizes` lists your own, in the order the page shows them, and the page then opens on the first, or on `cell`. A
+number is a square's side (with `aspect`, the cell's height). A size given by both its sides, width and height,
+is drawn as given:
 
 ```{r}
 #| eval: false
 og_cells(effort, sizes = c(0.02, 0.01, 0.002))
 og_cells(effort, sizes = c(0.02, 0.01, 0.002), cell = 0.002)
+# a cell twice as wide as high, beside two squares
+og_cells(effort, sizes = list(c(0.02, 0.01), 0.05, 0.01))
+# the c-square and the ICES statistical rectangle (1 by 0.5 degrees)
+og_cells(effort, sizes = list(0.05, c(1, 0.5)))
 ```
 
-A size may be a rectangle, its width and height in degrees. A degree of longitude is shorter than one of latitude,
-by half at 60 degrees north, so a cell half as high as wide is about square on the ground from 60 to 66 degrees
-north:
+Every side must be a whole number of the table's cells, so cells summed at 0.001 degrees allow most choices.
+`og_tracks()` takes `sizes`, `cell` and `aspect` too, and sums its effort in the largest cells that every size is
+a whole number of.
+
+Far out, a small size cannot be drawn: at zoom 5 a screen pixel is 0.02 degrees wide. A size narrower than half a
+pixel is then drawn at a whole number of it (0.001 degrees as 0.003 at zoom 7), and the legend says so.
+
+### Following the zoom
+
+The last choice in *Cells*, *following the zoom*, is not one size. At each zoom it draws the largest round size
+that is no more than four screen pixels wide, never finer than the table's own cells. The round sizes are 1, 2 and
+5 times the table's cell, and ten times those, each `aspect` times as wide. For cells of 0.001 degrees, the cell
+drawn (width × height, degrees):
+
+| Zoom | Squares | `aspect = 2` |
+|---|---|---|
+| 3 | 0.2 × 0.2 | 0.2 × 0.1 |
+| 4 | 0.1 × 0.1 | 0.1 × 0.05 |
+| 5 | 0.05 × 0.05 | 0.04 × 0.02 |
+| 6 | 0.02 × 0.02 | 0.04 × 0.02 |
+| 7 | 0.02 × 0.02 | 0.02 × 0.01 |
+| 8 | 0.01 × 0.01 | 0.01 × 0.005 |
+| 9 | 0.005 × 0.005 | 0.004 × 0.002 |
+| 10 | 0.002 × 0.002 | 0.002 × 0.001 |
+| 11 and closer | 0.001 × 0.001 | 0.002 × 0.001 |
+
+It is the choice for looking around: the picture is as fine as the screen can show at every zoom, and never
+heavier than the screen needs. Three things keep it honest:
+
+- **The legend says which size is drawn.** Under the colour bar, after the value and its unit: "Hours per km² ·
+  cells 0.02° (1.2 nmi)", the size and its height in nautical miles (or "cells 0.04° × 0.02° (1.2 nmi)", width by
+  height, with `aspect`). It changes as you zoom, and it is there for the fixed sizes too.
+- **The colours are fitted again when the size changes.** A cell's value per km² depends on the cell's size: a
+  0.001-degree cell on a tow line holds a high value, and the 0.02-degree cell around it holds the same hours
+  over 400 times the sea. Colours fitted at one size say little at the next (on a large table of effort, colours
+  fitted at zoom 5 left a tenth of the cells above the cap at zoom 7), so the floor and cap are fitted to the
+  view each time the size drawn changes. A floor or cap you set by hand is kept.
+- **A value is quoted with its size.** "3 hours per km² in 0.02-degree cells" is a statement; "3 hours per km²"
+  from a map following the zoom is not. For a number to quote or compare, choose one of the fixed sizes.
+
+`cell = "zoom"` opens the page on it, and `zoom = FALSE` leaves it out:
 
 ```{r}
 #| eval: false
-og_cells(effort, sizes = list(c(0.02, 0.01), c(0.01, 0.005), c(0.002, 0.001)))
+og_cells(effort, cell = "zoom")
+og_cells(effort, zoom = FALSE)
 ```
 
-Every size must be a whole number of the table's cells, so cells summed at 0.001 degrees allow most choices.
-`og_tracks()` takes `sizes` and `cell` too, and sums its effort in the largest cells that every size is a whole
-number of.
+In a bundle ([Share a map](share.html)) the browser sums the cells itself, from the sizes the bundle holds: there,
+following the zoom stops at 0.01 degrees, or at the finest size offered where that is finer.
 
 ## The unit of a value
 
 A cell's sum depends on the cell. Ten hours in a 0.05-degree cell and ten hours in a 0.001-degree cell are not the
 same intensity of fishing: the first cell is 2,500 times the larger. And cells of one size in degrees are not one
 size on the ground: a 0.01-degree cell is about 0.56 km² at 63 degrees north and 0.48 km² at 67. So `og_cells()`
-divides a value by its cell's area, and the colours mean the same at every size and latitude. What the area is
-counted in is the reader's choice, the page's *Per*, and `per` says where the page starts:
+divides a value by its cell's area in square kilometres, and the colours mean the same at every size and
+latitude. The legend names the value and its unit under the bar ("Hours per km²"), and so do the *Value* list and
+a cell's popup.
 
-| `per` | A value is drawn | Use |
-|---|---|---|
-| `"km2"` | per square kilometre (the default) | intensity, in the unit most reports use |
-| `"nmi2"` | per square nautical mile | the same picture, 3.43 times the numbers |
-| `"cell"` | as the cell's plain sum | totals, to be read at one cell size |
+A total, such as the hours in an ICES rectangle, is not read from the map: sum the table itself.
 
-The legend names the value and its unit under the bar ("Hours per km²"), and so do the *Value* list and a cell's
-popup. Between a square kilometre and a square nautical mile only the numbers change: the floor and the cap of the
-colours move by the same factor, and the map looks the same. The cell's sum is another picture, which grows with
-the cell's size, so the colours are fitted to the view again. Choose it when the number wanted is a total, such as
-the hours in an ICES rectangle; do not compare it between cell sizes.
+### Your own measure: the swept area ratio
 
-### Swept area ratio
+`og_cells()` draws what the table holds, per km². Any other measure is a column you make before the map.
 
 For a towed gear the value often wanted is the swept area ratio: the area the gear swept in a cell over the cell's
 own area. It has no unit; 1 says the gear swept an area as large as the cell, 2 that it did so twice. It says
 nothing of where in the cell: half of it may have been swept four times and the rest never.
 
 ogis does not know a gear's width, so the swept area is yours to make, as a column in square kilometres: the
-distance towed times the gear's width. `ratio` names that column. It is then always divided by its cell's area in
-km², whatever *Per* is, and labelled with no unit.
+distance towed times the gear's width. Drawn per km² of its cell like any value, it is the ratio: square
+kilometres swept per square kilometre of sea.
 
 Here the survey's hauling pings, each given the time to the next ping (ten minutes; never over fifteen), in 0.005-degree
 cells. The width, 100 m between the trawl doors, is made up for the example:
@@ -114,13 +182,66 @@ swept <- positions |>
                 swept = speed * 1.852 * hours * width_km) |>
   dplyr::summarise(hours = sum(hours), swept = sum(swept), .by = c(vid, ix, iy))
 og_map() |>
-  og_cells(swept, ratio = "swept", name = "Trawling",
-           labels = c(vid = "Vessel", hours = "Hours", swept = "Swept area ratio"))
+  og_cells(swept, name = "Trawling",
+           labels = c(vid = "Vessel", hours = "Hours", swept = "Swept area (km²)"))
 ```
 
-*Value* has the two: the hours follow *Per*, the ratio does not. Change *Cells* from 0.01 to 0.05: the hours per
-km² fall where a few tows lie in a large cell, and the sum (*Per*: cell) rises.
+*Value* has the two: the hours per km², and the swept area per km², which is the ratio. Change *Cells* from 0.01
+to 0.05: both fall where a few tows lie in a large cell.
 
+
+## Hexagons: H3
+
+[H3](https://h3geo.org) is a grid of hexagons over the globe, in sixteen resolutions, each cell with an index. A
+hexagon has the same area wherever it lies, which a square in degrees has not, and its six neighbours are all
+equally near. `og_cells()` draws hexagons where the table has a column `h3`, the H3 index of each row's cell, all of
+one resolution: the finest that can be drawn. *Cells* then offers:
+
+- **H3, following the zoom**: the finest resolution whose hexagons are four screen pixels across or more, one
+  resolution for the whole map at each zoom. H3's resolutions lie a factor of seven in area apart, so the hexagons
+  are from four to about twenty pixels across, coarser on the screen than the squares following the zoom.
+- **H3 resolution 9, 8, 7 ...**: one resolution at every zoom, from the table's own to seven coarser, each with its
+  area.
+
+The legend says which resolution is drawn ("H3 resolution 7 (5.2 km²)"), the colours are fitted again when it
+changes, and a value is per km² of its own hexagon's area.
+
+A table may hold hexagons alone, or a square and a hexagon on each row: a row for each pair that meets. *Cells*
+then offers both grids over the same values. Here the survey's positions, each with its 0.001-degree square and
+its resolution 9 hexagon (about 0.1 km²), counted by pair. DuckDB's `h3` extension makes the index. Run it in R:
+this site's maps are bundles, which have no hexagons (see below).
+
+```{r}
+#| eval: false
+con <- DBI::dbConnect(duckdb::duckdb())
+DBI::dbExecute(con, "INSTALL h3 FROM community; LOAD h3")
+duckdb::duckdb_register(con, "positions", dplyr::collect(positions))
+both <- DBI::dbGetQuery(con, "
+  SELECT vid, behaviour,
+         CAST(floor(lon * 1000) AS INTEGER) AS ix, CAST(floor(lat * 1000) AS INTEGER) AS iy,
+         h3_latlng_to_cell_string(lat, lon, 9) AS h3,
+         CAST(count(*) AS DOUBLE) AS positions
+  FROM positions GROUP BY ALL")
+DBI::dbDisconnect(con, shutdown = TRUE)
+og_map() |>
+  og_cells(both, cell = "h3", name = "Positions, hexagons and squares",
+           labels = c(vid = "Vessel", behaviour = "Doing", positions = "Positions"))
+```
+
+Change *Cells* between *H3, following the zoom*, a resolution, and the squares. `cell = "h3"` opens on the
+hexagons following the zoom, `cell = "h3_7"` on resolution 7, and `h3 = FALSE` treats the column as any other.
+
+What to know before choosing hexagons:
+
+- **A server draws them.** A map served from R (`og_serve()`, or printed in a session) has them; a bundle has the
+  squares alone, and says so when it is written.
+- **The extension is fetched once.** `og_cells()` uses DuckDB's community extension `h3`, installed from the
+  internet the first time; after that it works with no network.
+- **A coarser hexagon is not made of whole finer ones.** Seven hexagons make about, not exactly, their parent, so
+  a value near a coarse hexagon's edge is summed into the parent of its own fine cell. The sum over the map is
+  kept; the picture at the edges is approximate. Squares in degrees nest exactly.
+- **`og_tracks()` sums its effort in squares.** For effort on hexagons, sum the fishing pings by their H3 cell
+  yourself and give the table to `og_cells()`.
 
 ## Place names
 

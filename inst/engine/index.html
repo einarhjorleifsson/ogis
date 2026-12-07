@@ -281,7 +281,8 @@ const ENGINE_TEXTS = {
   sAuto: "intensity from the view", sAutoTip: "The intensity fitted to the view's relief each time the map settles: stronger where the seabed is gentle; setting it by hand stops it", cAutoTip: "Fit the floor and cap to the view each time it settles; setting either by hand stops it",
   loading: "loading tiles…", zoom: "zoom", refused: "the server refused tiles (HTTP {1})",
   noBase: "the base map's style could not be fetched (no network?): drawn without it",
-  perKm2: "per km²", perNmi2: "per nmi²", perCell: "per cell",
+  perKm2: "per km²",
+  sizeCells: "cells {1}",
   older: "the server is an older version ({1}) than this page ({2}): restart it", colour: "Colour",
   colours: "Colours", stretch: "Stretch", stretchTip: "How the colours are spread between floor and cap",
   sEven: "even on a log scale", sEqual: "equal shares of the cells in view", floor: "Floor", cap: "Cap",
@@ -450,7 +451,6 @@ const layerTiles =(l, ext, v) => BUNDLE ? `bundle://${bundleTiles(l)}/{z}/{x}/{y
 // pixels (the `px` filter times that), their rows kept by the filters in the tile's address and summed by cell, sent
 // as a vector tile with the server's fields. The blocks read are kept, 256 MB at most, the least recently used let go
 const GRID = (G && BUNDLE?.grids?.[G.id]) || null;
-const NMI2 = 3.429904;   // a square nautical mile in km²
 const gridBlocks = new Map();
 let gridBytes = 0;
 function gridBlock(L, b) {
@@ -477,25 +477,61 @@ function gridBlock(L, b) {
   gridBlocks.set(key, e);
   return e.p;
 }
+// The cells' size at a tile's zoom, in steps of the unit across and up, as og_cells()'s tiles choose it
+// (.og_cell_size): a size chosen (`s<degrees>`, `r<x>x<y>`) at a whole number of it no narrower than half a pixel;
+// following the zoom (`z`), the largest of the ladder's round sizes no wider than `px` screen pixels, its finest
+// where none is
+function cellSteps(sv, z, unit, ladder, px, aspect = 1) {
+  const pix = 360 / 2 ** z / 512 / unit, fixed = /^([sr])([0-9.]+)(?:x([0-9.]+))?$/.exec(sv);
+  if (fixed) {
+    const kk = (fixed[1] === "s" ? [fixed[2], fixed[2]] : [fixed[2], fixed[3]]).map(v => Math.round(+v / unit));
+    if (kk.every(k => k >= 1)) { const k = Math.max(1, Math.ceil(pix / 2 / Math.min(...kk))); return [kk[0] * k, kk[1] * k]; }
+  }
+  if (!ladder?.length) return null;
+  const k = [...ladder].reverse().find(l => l <= Math.max(pix * px / aspect, ladder[0])) ?? ladder[0];
+  return [aspect * k, k];
+}
+// The H3 resolution drawn at a zoom (.og_h3_res): following the zoom (`h`), the finest whose hexagons are `px` pixels
+// across or more at the layer's latitude; one chosen (`h<r>`), coarser where its edge is under half a pixel
+function h3Res(sv, z, h, px) {
+  const pixM = 40075016.686 * Math.cos(h.lat * Math.PI / 180) / 2 ** z / 512;
+  if (sv === "h") { let r = 0; for (let i = 0; i <= h.res; i++) if (h.edge_m[i] >= px / 2 * pixM) r = i; return r; }
+  let r = Math.min(+sv.slice(1), h.res);
+  while (r > 0 && h.edge_m[r] < pixM / 2) r--;
+  return r;
+}
+// A bundle's cells at a tile's zoom: their size across (kx) and up (ky) and the level L written they are summed from.
+// A size chosen, from the largest level that divides it; following the zoom (`z`), on the bundle's ladder; a number
+// (a grid layer's own filter), the level that makes a cell one to two pixels, that many times
+function gridSteps(sv, z) {
+  const pix = 360 / 2 ** z / 512 / GRID.unit, lv = [...GRID.levels].reverse();
+  const fixed = /^[sr]/.test(sv) ? cellSteps(sv, z, GRID.unit, null, 1) : null;
+  if (fixed) { const L = lv.find(l => fixed[0] % l === 0 && fixed[1] % l === 0); if (L) return [...fixed, L]; }
+  if (GRID.ladder?.length && (sv === "z" || fixed)) { const a = GRID.aspect ?? 1, k = cellSteps("z", z, GRID.unit, GRID.ladder, GRID.zoom_px ?? 4, a)[1]; return [a * k, k, k]; }
+  const px = Math.max(0.25, fixed ? 1 : +sv || 1), L = lv.find(l => l <= pix * px * 2) ?? GRID.levels[0];
+  return [L, L, L];
+}
+// The size of the cells drawn now, for the legend and for fitting the colours again when it changes: `key` tells
+// two sizes apart, `text` says it
+function sizeDrawn() {
+  const S = G?.size;
+  if (!S || !$(S.id)) return null;
+  const sv = $(S.id).value, z = Math.max(G.minzoom ?? 2, Math.min(G.maxzoom ?? 12, Math.floor(map.getZoom())));
+  const deg = k => `${+(k * (GRID?.unit ?? S.square.unit)).toFixed(6)}°`;
+  if (/^h/.test(sv) || !S.square) {
+    if (!S.h3) return null;
+    const r = h3Res(/^h/.test(sv) ? sv : "h", z, S.h3, S.px);
+    return { key: `h${r}`, text: tr(S.h3.labels[r]) };
+  }
+  const k = GRID ? gridSteps(sv, z) : cellSteps(sv, z, S.square.unit, S.square.ladder, S.px, S.square.aspect ?? 1);
+  if (!k) return null;
+  // with the cell's height in nautical miles: a minute of latitude is one
+  const nmi = +(k[1] * (GRID?.unit ?? S.square.unit) * 60).toPrecision(2);
+  return { key: `${k[0]}x${k[1]}`, text: tr("sizeCells", `${k[0] === k[1] ? deg(k[0]) : `${deg(k[0])} × ${deg(k[1])}`} (${nmi} nmi)`) };
+}
 async function gridTile(url) {
   const m = url.match(/\/(\d+)\/(\d+)\/(\d+)(?:\?(.*))?$/), z = +m[1], x = +m[2], y = +m[3], q = new URLSearchParams(m[4] ?? "");
-  // the cells' size, in steps of the unit across (kx) and up (ky), made from the level L written: a size chosen
-  // (`s<degrees>`, `r<x>x<y>`) at a whole number of it no narrower than half a pixel, from the largest level that
-  // divides it; else about a pixel, the level that makes a cell one to two pixels (`px` times that)
-  const sv = (GRID.px ? q.get(GRID.px) : null) ?? "1", pix = 360 / 2 ** z / 512 / GRID.unit;
-  const fixed = /^([sr])([0-9.]+)(?:x([0-9.]+))?$/.exec(sv);
-  let kx = 0, ky = 0, L;
-  if (fixed) {
-    const kk = (fixed[1] === "s" ? [fixed[2], fixed[2]] : [fixed[2], fixed[3]]).map(v => Math.round(+v / GRID.unit));
-    const k = Math.max(1, Math.ceil(pix / 2 / Math.min(...kk)));
-    [kx, ky] = [kk[0] * k, kk[1] * k];
-    L = [...GRID.levels].reverse().find(l => kx % l === 0 && ky % l === 0);
-  }
-  if (!L) {
-    const px = Math.max(0.25, fixed ? 1 : +sv || 1);
-    L = [...GRID.levels].reverse().find(l => l <= pix * px * 2) ?? GRID.levels[0];
-    kx = ky = L;
-  }
+  const [kx, ky, L] = gridSteps((GRID.px ? q.get(GRID.px) : null) ?? "1", z);
   const fx = kx / L, fy = ky / L, sideX = kx * GRID.unit, sideY = ky * GRID.unit;
   const n = 2 ** z, B = GRID.block, S = GRID.sums.length;
   const lon0 = x / n * 360 - 180, lon1 = (x + 1) / n * 360 - 180;
@@ -527,11 +563,8 @@ async function gridTile(url) {
       if (want.has(`${bx}_${by}`)) jobs.push([bx, by]);
   const blocks = await Promise.all(jobs.map(([bx, by]) => gridBlock(L, `${bx}_${by}`)));
   const acc = new Float64Array(W * H * S), got = new Uint8Array(W * H * S), seen = new Uint8Array(W * H);
-  // each cell's vessels, where the cells name them: their codes, counted, and the fewest a cell shown has
-  const V = GRID.vessels, vesselsOf = V ? new Map() : null, least = V ? Math.max(1, +q.get(V.least) || 1) : 1;
   blocks.forEach((b, j) => {
     const tests = GRID.columns.map((c, i) => keep[i] && [b.codes[c.id], keep[i]]).filter(Boolean);
-    const vcodes = V && b.codes[V.column];
     const ax0 = jobs[j][0] * B, ay0 = jobs[j][1] * B;
     for (let i = 0; i < b.n; i++) {
       const gx = Math.floor((ax0 + b.cell[i] % B) / fx) - cx0, gy = Math.floor((ay0 + ((b.cell[i] / B) | 0)) / fy) - cy0;
@@ -542,16 +575,13 @@ async function gridTile(url) {
       const at = gy * W + gx;
       seen[at] = 1;
       for (let s = 0; s < S; s++) { const v = b.sums[s][i]; if (v === v) { acc[at * S + s] += v; got[at * S + s] = 1; } }
-      if (vcodes) { let set = vesselsOf.get(at); if (!set) vesselsOf.set(at, set = new Set()); set.add(vcodes[i]); }
     }
   });
   // each cell a rectangle in the tile's units (4,096, 64 beyond its edges), its fields a sum or a sum per km²
   const ext = 4096, clamp = v => Math.max(-64, Math.min(ext + 64, v));
   const merc = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)), mN = merc(lat1), mS = merc(lat0);
   const tx = lon => clamp(Math.round((lon - lon0) / (lon1 - lon0) * ext)), ty = lat => clamp(Math.round((mN - merc(lat)) / (mN - mS) * ext));
-  // a field per area: a square kilometre, a square nautical mile or the cell (its sum), by the page's Per; a ratio is
-  // per km², always
-  const perUnit = GRID.per ? q.get(GRID.per.id) ?? GRID.per.default : "km2", perArea = km2 => perUnit === "nmi2" ? km2 / NMI2 : perUnit === "cell" ? 1 : km2;
+  // a field per square kilometre of its cell ("km2"), or the cell's sum (a count)
   const names = Object.keys(GRID.fields), from = names.map(k => [GRID.sums.indexOf(GRID.fields[k][0]), GRID.fields[k][1]]);
   const feats = [];
   for (let gy = 0; gy < H; gy++) {
@@ -561,16 +591,13 @@ async function gridTile(url) {
     for (let gx = 0; gx < W; gx++) {
       const at = gy * W + gx;
       if (!seen[at]) continue;
-      const nv = V ? vesselsOf.get(at)?.size ?? 0 : null;
-      if (V && nv < least) continue;
       const left = tx((cx0 + gx) * sideX), right = tx((cx0 + gx + 1) * sideX);
       if (left === right) continue;
-      const vals = from.map(([s, per]) => !got[at * S + s] ? null : per === "km2" ? acc[at * S + s] / perArea(km2)
-                                                               : per === "ratio" ? acc[at * S + s] / km2 : acc[at * S + s]);
-      feats.push([left, top, right, bottom, V ? [...vals, nv] : vals]);
+      const vals = from.map(([s, per]) => !got[at * S + s] ? null : per === "km2" ? acc[at * S + s] / km2 : acc[at * S + s]);
+      feats.push([left, top, right, bottom, vals]);
     }
   }
-  return mvtRectangles(GRID.layer, V ? [...names, "vessels"] : names, feats);
+  return mvtRectangles(GRID.layer, names, feats);
 }
 // A vector tile of one layer of rectangles, each [left, top, right, bottom, values] in tile units, its values doubles
 function pbfWriter() {
@@ -654,7 +681,7 @@ const fmt = v => v >= 100 ? Math.round(v).toLocaleString(loc())
   : v >= 1 ? v.toLocaleString(loc(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })
   : (+v.toPrecision(2)).toLocaleString(loc(), { maximumSignificantDigits: 2 });
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-let fitted = false, popup = null, tileError = "", gridMeta = {};
+let fitted = false, fitKey = "", popup = null, tileError = "", gridMeta = {};   // fitKey: the cells' size the colours were last fitted at
 let viewVals = [];   // log10 of the metric in the cells in view, sorted, from the last fit
 let histVals = [];   // the same, for the histogram, from the last time the map settled
 
@@ -672,7 +699,7 @@ function filterRow(f) {
            `<select id="${f.params[1]}"></select></div>`;
   const opts = f.type === "metric" ? G.metrics.map(m => ({ value: m.field, label: m.label })) : f.options ?? [];
   const id = f.type === "metric" ? "metric" : f.id;
-  // a metric's text names what it is per, which the page's Per changes: written by metricTexts()
+  // a metric's text says what it is per ("Hours per km²"): written by metricTexts()
   return `<div class="row"><label for="${id}" data-t="${f.label}"></label><select id="${id}">` +
          opts.map(o => `<option value="${esc(o.value)}" ${f.type === "metric" ? "" : `data-t="${o.label}"`}${o.tip ? ` data-tt="${o.tip}"` : ""}` +
                        `${o.value === f.default ? " selected" : ""}></option>`).join("") + "</select></div>";
@@ -1201,15 +1228,14 @@ if (G) $("opacity").value = G.opacity ?? 85;
 
 // The grid layer: its tiles, colours and histogram -------------------------------------------------------------------
 const metric = () => $("metric")?.value ?? G.metrics[0].field;
-// What a value is per: the page's Per (og_cells(per = )), a square kilometre where a grid has none; a metric's text
-// with it ("Hours per km²"), a ratio's alone
-const perNow = () => (G.per && $(G.per.id)?.value) || G.per?.default || "km2";
-const perText = () => tr({ km2: "perKm2", nmi2: "perNmi2", cell: "perCell" }[perNow()] ?? "perKm2");
-const metricLabel = m => m.per === false ? tr(m.label) : `${tr(m.label)} ${perText()}`;
+// A value is drawn per square kilometre of its cell: a metric's text says so ("Hours per km²"), unless it is `per: false`
+const metricLabel = m => m.per === false ? tr(m.label) : `${tr(m.label)} ${tr("perKm2")}`;
 function metricTexts() {
   if (!G) return;
   for (const o of $("metric")?.options ?? []) o.textContent = metricLabel(G.metrics.find(m => m.field === o.value));
-  if ($("unitlab")) $("unitlab").textContent = metricLabel(G.metrics.find(m => m.field === metric()) ?? G.metrics[0]);
+  // under the bar: what is coloured, per what, and the size of the cells drawn at this zoom
+  if ($("unitlab")) $("unitlab").textContent = [metricLabel(G.metrics.find(m => m.field === metric()) ?? G.metrics[0]),
+                                                 typeof map !== "undefined" ? sizeDrawn()?.text : null].filter(Boolean).join(" · ");
 }
 function tileUrl() {
   const q = new URLSearchParams();
@@ -1478,6 +1504,8 @@ Promise.all([BUNDLE ? BUNDLE.meta : fetch("/meta").then(r => r.json()), styleLoa
     // the first view from the address: a value the page does not offer is left out
     const sel = [...(G.filters ?? []).flatMap(f => f.type === "range" ? f.params : [f.type === "metric" ? "metric" : f.id]),
                  "palette", "stretch"];
+    // a size following the zoom was a number of pixels in older addresses
+    if (G.size && /^[0-9.]+$/.test(gq.get(G.size.id) ?? "") && [...$(G.size.id).options].some(o => o.value === "z")) gq.set(G.size.id, "z");
     for (const k of sel) if (gq.get(k) !== null && [...$(k).options].some(o => o.value === gq.get(k))) $(k).value = gq.get(k);
     for (const f of G.filters ?? []) if (f.type === "range" && +$(f.params[0]).value > +$(f.params[1]).value)
       [$(f.params[0]).value, $(f.params[1]).value] = [$(f.params[1]).value, $(f.params[0]).value];
@@ -1533,7 +1561,6 @@ Promise.all([BUNDLE ? BUNDLE.meta : fetch("/meta").then(r => r.json()), styleLoa
   FONT = fonts.find(f => !/bold|italic|oblique/i.test(f[0])) ?? fonts[0] ?? FONT;
   FACES = facesOf(fontStyle, !map.getStyle().glyphs);
   if (G) {
-    G.followNow?.();   // the cells following the time panel's vessel, before their first tiles
     const firstSymbol = map.getStyle().layers.find(l => l.type === "symbol")?.id;
     map.addSource(G.id, { type: "vector", tiles: [tileUrl()], minzoom: G.minzoom ?? 2, maxzoom: G.maxzoom ?? 12 });
     map.addLayer({ id: G.id, type: "fill", source: G.id, "source-layer": G.source_layer ?? "cells",
@@ -2617,20 +2644,6 @@ function notesSetup() {
 
 // The grid's controls --------------------------------------------------------------------------------------------------
 if (G) {
-  // what the values are per (og_cells(per = )): between a square kilometre and a square nautical mile every value
-  // changes by one factor, so the floor and cap move with it and the picture stays; to or from the cell's sum the
-  // colours are fitted to the view again, once its tiles have come. Set before the listener below asks for the new
-  // tiles: a colour changed right after left the old tiles drawn
-  if (G.per && $(G.per.id)) {
-    let was = perNow();
-    $(G.per.id).addEventListener("change", () => {
-      const now = perNow(), k = { km2: 0, nmi2: Math.log10(NMI2) };
-      if (now in k && was in k) { for (const x of ["lo", "hi"]) $(x).value = +$(x).value + k[now] - k[was]; viewVals = viewVals.map(v => v + k[now] - k[was]); }
-      else { userColour = false; fitted = false; viewVals = []; }
-      was = now;
-      paint();
-    });
-  }
   for (const f of G.filters ?? []) {
     if (f.type === "metric") continue;
     for (const p of f.type === "range" ? f.params : [f.id])
@@ -2641,35 +2654,6 @@ if (G) {
         tileError = "";
         map.getSource(G.id)?.setTiles([tileUrl()]);   // before the first load, the start reads the filters itself
       });
-  }
-  // the cells following the time panel's vessel (og_cells(follow = )): its own, its gear's, or the fleet's, by setting
-  // the cells' own vessel and gear choices; a map with no panel has nothing to follow, and no such control
-  if (G.follow) {
-    if (!TP) $(G.follow.id).closest(".row").hidden = true;
-    const put = (id, v) => {
-      const s = id && $(id);
-      if (!s || s.value === v) return false;
-      if (![...s.options].some(o => o.value === v)) s.add(new Option(v, v));
-      s.value = v;
-      return true;
-    };
-    G.followNow = () => {
-      if (!TP) return false;
-      // before the panel is set up, the vessel it opens on: the address's, else its first
-      const mode = $(G.follow.id).value, v = $("t-vessel").value ||
-        (TP.vessels.find(x => x.value === new URLSearchParams(location.search).get("tv")) ?? TP.vessels[0])?.value;
-      const a = put(G.follow.vessel, mode === "vessel" ? v : "");
-      const b = put(G.follow.gear, mode === "gear" ? String(gridMeta.follow?.[v] ?? "") : "");
-      return a || b;
-    };
-    const follow = () => {
-      if (!G.followNow()) return;
-      popup?.remove();
-      map.getSource(G.id)?.setTiles([tileUrl()]);
-      writeAddress();
-    };
-    $(G.follow.id).addEventListener("change", follow);
-    if (TP) $("t-vessel").addEventListener("change", follow);
   }
   $("metric")?.addEventListener("change", () => { userColour = false; sampleView(); paint(); fitToView(); });
   $("lo").addEventListener("input", () => { userColour = true; paint(); });
@@ -2733,8 +2717,15 @@ function sampleView() {
 map.on("idle", () => {
   sampleView();
   $("status").textContent = tileError || (baseError ? `${baseError} · ${zoomText()}` : zoomText());
-  // the first fit waits for cells to fit to: a page opened with the grid off fits when it is turned on
-  if (G && !fitted && map.getLayer(G.id) && $(G.id).checked) fitted = fitToView();
+  // the first fit waits for cells to fit to: a page opened with the grid off fits when it is turned on. And the colours
+  // are fitted again when the size of the cells drawn changes (a size following the zoom, or one drawn coarser far
+  // out): a cell's value per area changes with its size, and colours fitted at one size told little at the next.
+  // A floor and cap set by hand or given are kept
+  if (G && map.getLayer(G.id) && $(G.id).checked) {
+    const key = sizeDrawn()?.key ?? "";
+    metricTexts();
+    if ((!fitted || (!userColour && key !== fitKey)) && fitToView()) { fitted = true; fitKey = key; }
+  }
 });
 
 if (G) {
